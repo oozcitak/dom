@@ -45,25 +45,25 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
   static DOCUMENT_POSITION_CONTAINED_BY = 0x10
   static DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC = 0x20
 
-  ELEMENT_NODE = 1
-  ATTRIBUTE_NODE = 2
-  TEXT_NODE = 3
-  CDATA_SECTION_NODE = 4
-  ENTITY_REFERENCE_NODE = 5
-  ENTITY_NODE = 6
-  PROCESSING_INSTRUCTION_NODE = 7
-  COMMENT_NODE = 8
-  DOCUMENT_NODE = 9
-  DOCUMENT_TYPE_NODE = 10
-  DOCUMENT_FRAGMENT_NODE = 11
-  NOTATION_NODE = 12
+  declare readonly ELEMENT_NODE: number
+  declare readonly ATTRIBUTE_NODE: number
+  declare readonly TEXT_NODE: number
+  declare readonly CDATA_SECTION_NODE: number
+  declare readonly ENTITY_REFERENCE_NODE: number
+  declare readonly ENTITY_NODE: number
+  declare readonly PROCESSING_INSTRUCTION_NODE: number
+  declare readonly COMMENT_NODE: number
+  declare readonly DOCUMENT_NODE: number
+  declare readonly DOCUMENT_TYPE_NODE: number
+  declare readonly DOCUMENT_FRAGMENT_NODE: number
+  declare readonly NOTATION_NODE: number
 
-  DOCUMENT_POSITION_DISCONNECTED = 0x01
-  DOCUMENT_POSITION_PRECEDING = 0x02
-  DOCUMENT_POSITION_FOLLOWING = 0x04
-  DOCUMENT_POSITION_CONTAINS = 0x08
-  DOCUMENT_POSITION_CONTAINED_BY = 0x10
-  DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC = 0x20
+  declare readonly DOCUMENT_POSITION_DISCONNECTED: number
+  declare readonly DOCUMENT_POSITION_PRECEDING: number
+  declare readonly DOCUMENT_POSITION_FOLLOWING: number
+  declare readonly DOCUMENT_POSITION_CONTAINS: number
+  declare readonly DOCUMENT_POSITION_CONTAINED_BY: number
+  declare readonly DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: number
 
   private __childNodes?: NodeList
   get _childNodes(): NodeList {

@@ -14,10 +14,10 @@ export class EventImpl implements Event {
   static AT_TARGET = 2
   static BUBBLING_PHASE = 3
 
-  NONE = 0
-  CAPTURING_PHASE = 1
-  AT_TARGET = 2
-  BUBBLING_PHASE = 3
+  declare readonly NONE: number
+  declare readonly CAPTURING_PHASE: number
+  declare readonly AT_TARGET: number
+  declare readonly BUBBLING_PHASE: number
 
   _target: PotentialEventTarget = null
   _relatedTarget: PotentialEventTarget = null
