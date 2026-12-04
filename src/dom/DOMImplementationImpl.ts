@@ -15,7 +15,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class DOMImplementationImpl implements DOMImplementation {
 
-  _ID = "@oozcitak/dom"
+  declare readonly _ID: string
   _associatedDocument: Document
 
   /**

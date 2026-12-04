@@ -29,10 +29,10 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
   static END_TO_END = 2
   static END_TO_START = 3
 
-  START_TO_START = 0
-  START_TO_END = 1
-  END_TO_END = 2
-  END_TO_START = 3
+  declare readonly START_TO_START: number
+  declare readonly START_TO_END: number
+  declare readonly END_TO_END: number
+  declare readonly END_TO_START: number
 
   _start: BoundaryPoint
   _end: BoundaryPoint
