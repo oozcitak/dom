@@ -165,7 +165,7 @@ export class XMLStringLexer implements XMLLexer {
       return { type: TokenType.PI, target: target, data: '' }
     }
 
-    const data = this.takeUntilStartsWith('?>')
+    const data = XMLStringLexer.normalizeLineEnds(this.takeUntilStartsWith('?>'))
     if (this.eof()) {
       this.throwError('Missing processing instruction end symbol `?>`')
     }
@@ -179,7 +179,7 @@ export class XMLStringLexer implements XMLLexer {
    * 
    */
   private text(): TextToken {
-    const data = this.takeUntil('<')
+    const data = XMLStringLexer.normalizeLineEnds(this.takeUntil('<'))
 
     return { type: TokenType.Text, data: data }
   }
@@ -189,7 +189,7 @@ export class XMLStringLexer implements XMLLexer {
    * 
    */
   private comment(): CommentToken {
-    const data = this.takeUntilStartsWith('-->')
+    const data = XMLStringLexer.normalizeLineEnds(this.takeUntilStartsWith('-->'))
     if (this.eof()) {
       this.throwError('Missing comment end symbol `-->`')
     }
@@ -203,7 +203,7 @@ export class XMLStringLexer implements XMLLexer {
    * 
    */
   private cdata(): CDATAToken {
-    const data = this.takeUntilStartsWith(']]>')
+    const data = XMLStringLexer.normalizeLineEnds(this.takeUntilStartsWith(']]>'))
     if (this.eof()) {
       this.throwError('Missing CDATA end symbol `]>`')
     }
@@ -291,7 +291,7 @@ export class XMLStringLexer implements XMLLexer {
       this.throwError('Missing end quote character after quoted value')
     }
 
-    return value
+    return XMLStringLexer.normalizeAttributeValue(value)
   }
 
   /**
@@ -445,6 +445,24 @@ export class XMLStringLexer implements XMLLexer {
         break
       }
     }
+  }
+
+  /**
+   * Normalizes line ends: `\r\n` and `\r` become `\n`.
+   *
+   * @param str - the string to normalize
+   */
+  private static normalizeLineEnds(str: string): string {
+    return str.indexOf('\r') === -1 ? str : str.replace(/\r\n?/g, '\n')
+  }
+
+  /**
+   * Normalizes literal whitespace in an attribute value into a space.
+   *
+   * @param str - the attribute value to normalize
+   */
+  private static normalizeAttributeValue(str: string): string {
+    return /[\t\r\n]/.test(str) ? str.replace(/\r\n|[\t\r\n]/g, ' ') : str
   }
 
   /**
