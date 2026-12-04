@@ -19,7 +19,8 @@ export class ParentNodeImpl implements ParentNode {
      * The children attribute’s getter must return an HTMLCollection collection 
      * rooted at context object matching only element children.
      */
-    return create_htmlCollection(Cast.asNode(this))
+    const node = Cast.asNode(this)
+    return create_htmlCollection(node, (ele) => ele._parent === node)
   }
 
   /** @inheritdoc */
