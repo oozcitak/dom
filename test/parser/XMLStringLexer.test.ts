@@ -326,4 +326,21 @@ $$.suite('XMLStringLexer', () => {
     $$.deepEqual(lexer._index, 3)
   })
 
+  $$.test('normalizes line ends in text, CDATA, comments and PIs', () => {
+    const lexer = new $$.XMLStringLexer('<a>p\r\nq\rr\ts&#13;&#10;<![CDATA[x\r\ny\rz]]><!--x\r\ny\rz--><?t x\r\ny\rz?></a>')
+    const tokens = Array.from(lexer) as any[]
+    $$.deepEqual(tokens[1], { type: TokenType.Text, data: 'p\nq\nr\ts&#13;&#10;' })
+    $$.deepEqual(tokens[2], { type: TokenType.CDATA, data: 'x\ny\nz' })
+    $$.deepEqual(tokens[3], { type: TokenType.Comment, data: 'x\ny\nz' })
+    $$.deepEqual(tokens[4], { type: TokenType.PI, target: 't', data: 'x\ny\nz' })
+  })
+
+  $$.test('normalizes whitespace in attribute values', () => {
+    for (const q of ['"', "'"]) {
+      const lexer = new $$.XMLStringLexer(`<a b=${q}x\ty\nz\r\nw\rv&#9;&#10;&#13;${q}/>`)
+      const tokens = Array.from(lexer) as any[]
+      $$.deepEqual(tokens[0].attributes, [['b', 'x y z w v&#9;&#10;&#13;']])
+    }
+  })
+
 })
