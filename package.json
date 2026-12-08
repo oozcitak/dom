@@ -19,7 +19,7 @@
   },
   "main": "./lib/index",
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22.0"
   },
   "files": [
     "lib/**/*"
