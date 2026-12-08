@@ -29,7 +29,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class ElementImpl extends NodeImpl implements Element {
 
-  _nodeType = NodeType.Element
+  declare _nodeType: NodeType
   _children: any = new Set<Node>()
 
   _namespace: string | null = null
@@ -47,8 +47,8 @@ export class ElementImpl extends NodeImpl implements Element {
 
   _attributeChangeSteps: AttributeChangeStep[] = []
 
-  _name: string = ''
-  _assignedSlot: Slot | null = null
+  declare _name: string
+  declare _assignedSlot: Slot | null
 
   /**
    * Initializes a new instance of `Element`.

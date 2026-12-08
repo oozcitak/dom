@@ -8,10 +8,10 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class TextImpl extends CharacterDataImpl implements Text {
 
-  _nodeType = NodeType.Text
+  declare _nodeType: NodeType
 
-  _name: string = ''
-  _assignedSlot: Slot | null = null
+  declare _name: string
+  declare _assignedSlot: Slot | null
 
   /**
    * Initializes a new instance of `Text`.

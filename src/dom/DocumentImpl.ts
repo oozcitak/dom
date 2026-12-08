@@ -30,7 +30,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class DocumentImpl extends NodeImpl implements Document {
 
-  _nodeType = NodeType.Document
+  declare _nodeType: NodeType
   _children: any = new Set<Node>()
 
   _encoding = {
