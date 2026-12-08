@@ -123,7 +123,7 @@ $$.suite('CharacterData', () => {
     node1.data = 'a long night'
 
 		const callback = (mutations: MutationRecord[]) => {
-      for (let mutation of mutations) {
+      for (const mutation of mutations) {
         if (mutation.type === 'characterData') {
           $$.deepEqual(mutation.target, node1)
           $$.deepEqual([...mutation.addedNodes], [])
@@ -150,7 +150,7 @@ $$.suite('CharacterData', () => {
 
     let fired = false
 		const callback = (mutations: MutationRecord[]) => {
-      for (let mutation of mutations) {
+      for (const mutation of mutations) {
         if (mutation.type === 'characterData' && mutation.target === node1) {
           fired = true
         }

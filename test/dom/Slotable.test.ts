@@ -7,14 +7,14 @@ $$.suite('Slotable', () => {
     $$.deepEqual(doc.createElementNS('http://www.w3.org/1999/xhtml', 'div').assignedSlot, null)
 
     const shadowHost = doc.createElementNS('http://www.w3.org/1999/xhtml', 'div')
-    var shadowRoot = shadowHost.attachShadow({mode: 'open'})
-    var childElement = doc.createElementNS('http://www.w3.org/1999/xhtml', 'b')
+    const shadowRoot = shadowHost.attachShadow({mode: 'open'})
+    const childElement = doc.createElementNS('http://www.w3.org/1999/xhtml', 'b')
     shadowHost.appendChild(childElement)
     $$.deepEqual(childElement.assignedSlot, null)
-    var childTextNode = doc.createTextNode('')
+    const childTextNode = doc.createTextNode('')
     shadowHost.appendChild(childTextNode)
     $$.deepEqual(childTextNode.assignedSlot, null)
-    var slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot') as any
+    const slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot') as any
     slot._name = 'foo'
     shadowRoot.appendChild(slot)
     $$.deepEqual(childElement.assignedSlot, null)
@@ -28,8 +28,8 @@ $$.suite('Slotable', () => {
     shadowHost.appendChild(childElement)
     const childTextNode = doc.createTextNode('')
     shadowHost.appendChild(childTextNode)
-    var shadowRoot = shadowHost.attachShadow({mode: 'open'})
-    var slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
+    const shadowRoot = shadowHost.attachShadow({mode: 'open'})
+    const slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
     const htmlSlot = slot as any
     htmlSlot._name = ''
     htmlSlot._assignedNodes = []
@@ -46,8 +46,8 @@ $$.suite('Slotable', () => {
     shadowHost.appendChild(childElement)
     const childTextNode = doc.createTextNode('')
     shadowHost.appendChild(childTextNode)
-    var shadowRoot = shadowHost.attachShadow({mode: 'closed'})
-    var slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
+    const shadowRoot = shadowHost.attachShadow({mode: 'closed'})
+    const slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
     const htmlSlot = slot as any
     htmlSlot._name = ''
     htmlSlot._assignedNodes = []

@@ -75,7 +75,7 @@ $$.suite('NodeList', () => {
 
   $$.test('iteration()', () => {
     if (list === undefined) throw new Error("List is undefined")
-    let arr = []
+    const arr = []
     for (const ele of list) {
       arr.push(ele)
     }
@@ -84,7 +84,7 @@ $$.suite('NodeList', () => {
 
   $$.test('forEach()', () => {
     if (list === undefined) throw new Error("List is undefined")
-    let arr: Array<[number, any]> = []
+    const arr: Array<[number, any]> = []
     list.forEach((node, index) => {
       arr.push([index, node])
     })

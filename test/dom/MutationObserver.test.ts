@@ -12,7 +12,7 @@ $$.suite('MutationObserver', () => {
 		root.append(node1, node2, node3)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'childList') {
 					$$.deepEqual(mutation.target, root)
 					$$.deepEqual([...mutation.addedNodes], [node4])
@@ -40,7 +40,7 @@ $$.suite('MutationObserver', () => {
 		root.append(node1, node2, node3)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'childList') {
 					$$.deepEqual(mutation.target, root)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -67,7 +67,7 @@ $$.suite('MutationObserver', () => {
 		root.append(node1, node2, node3)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'childList') {
 					$$.deepEqual(mutation.target, root)
 					$$.deepEqual([...mutation.addedNodes], [node4])
@@ -95,7 +95,7 @@ $$.suite('MutationObserver', () => {
 		root.append(node1, node2, node3)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'childList') {
 					$$.deepEqual(mutation.target, root)
 					$$.deepEqual([...mutation.addedNodes], [node4])
@@ -121,7 +121,7 @@ $$.suite('MutationObserver', () => {
 		root.append(text)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'characterData') {
 					$$.deepEqual(mutation.target, text)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -147,7 +147,7 @@ $$.suite('MutationObserver', () => {
 		root.append(text)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'characterData') {
 					$$.deepEqual(mutation.target, text)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -174,7 +174,7 @@ $$.suite('MutationObserver', () => {
     node.setAttributeNS('ns', 'att', 'val')
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'attributes') {
 					$$.deepEqual(mutation.target, node)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -203,7 +203,7 @@ $$.suite('MutationObserver', () => {
     node.setAttributeNS('ns', 'att', 'val')
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'attributes') {
 					$$.deepEqual(mutation.target, node)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -233,7 +233,7 @@ $$.suite('MutationObserver', () => {
     node.setAttributeNS('ns', 'att2', 'val')
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'attributes') {
 					$$.deepEqual(mutation.target, node)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -264,7 +264,7 @@ $$.suite('MutationObserver', () => {
 		node.append(text)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'characterData') {
 					$$.deepEqual(mutation.target, text)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -301,7 +301,7 @@ $$.suite('MutationObserver', () => {
 		root.append(text)
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'characterData') {
 					$$.deepEqual(mutation.target, text)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -328,7 +328,7 @@ $$.suite('MutationObserver', () => {
     node.setAttributeNS('ns', 'att', 'val')
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'attributes') {
 					$$.deepEqual(mutation.target, node)
 					$$.deepEqual([...mutation.addedNodes], [])
@@ -357,7 +357,7 @@ $$.suite('MutationObserver', () => {
     node.setAttributeNS('ns', 'att', 'val')
 
 		const callback = (mutations: MutationRecord[]) => {
-			for (let mutation of mutations) {
+			for (const mutation of mutations) {
 				if (mutation.type === 'attributes') {
 					$$.deepEqual(mutation.attributeName, 'att')
 				}

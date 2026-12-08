@@ -221,11 +221,11 @@ export class XMLSerializerImpl implements XMLSerializer {
     let qualifiedName = ''
     let skipEndTag = false
     let ignoreNamespaceDefinitionAttribute = false
-    let map = prefixMap.copy()
-    let localPrefixesMap: { [key: string]: string } = {}
-    let localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
+    const map = prefixMap.copy()
+    const localPrefixesMap: { [key: string]: string } = {}
+    const localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
     let inheritedNS = namespace
-    let ns = node.namespaceURI
+    const ns = node.namespaceURI
 
     /** 11. If inherited ns is equal to ns, then: */
     if (inheritedNS === ns) {
@@ -851,7 +851,7 @@ export class XMLSerializerImpl implements XMLSerializer {
        * 3.4. Let candidate prefix be null.
        */
       if (requireWellFormed && localNameSet) localNameSet.set(attr.namespaceURI, attr.localName)
-      let attributeNamespace = attr.namespaceURI
+      const attributeNamespace = attr.namespaceURI
       let candidatePrefix: string | null = null
 
       /** 3.5. If attribute namespace is not null, then run these sub-steps: */
@@ -1044,9 +1044,9 @@ export class XMLSerializerImpl implements XMLSerializer {
        */
 
       /** 2.1. Let attribute namespace be the value of attr's namespaceURI value. */
-      let attributeNamespace = attr.namespaceURI
+      const attributeNamespace = attr.namespaceURI
       /** 2.2. Let attribute prefix be the value of attr's prefix. */
-      let attributePrefix = attr.prefix
+      const attributePrefix = attr.prefix
 
       /** 2.3. If the attribute namespace is the XMLNS namespace, then: */
       if (attributeNamespace === infraNamespace.XMLNS) {
@@ -1066,7 +1066,7 @@ export class XMLSerializerImpl implements XMLSerializer {
            */
         } else {
           /** 2.3.2.1. Let prefix definition be the value of attr's localName. */
-          let prefixDefinition = attr.localName
+          const prefixDefinition = attr.localName
           /** 2.3.2.2. Let namespace definition be the value of attr's value. */
           let namespaceDefinition: string | null = attr.value
 
@@ -1151,7 +1151,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Add to map the generated prefix given the new namespace namespace.
      * 4. Return the value of generated prefix.
      */
-    let generatedPrefix = "ns" + prefixIndex.value
+    const generatedPrefix = "ns" + prefixIndex.value
     prefixIndex.value++
     prefixMap.set(generatedPrefix, newNamespace)
     return generatedPrefix

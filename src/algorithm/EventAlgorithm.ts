@@ -551,7 +551,7 @@ export function event_invoke(struct: EventPathItem, event: Event,
   event._currentTarget = struct.invocationTarget
   const currentTarget = event._currentTarget
   const targetListeners: EventListenerEntry[] = currentTarget._eventListenerList
-  let listeners: EventListenerEntry[] = new Array(...targetListeners)
+  const listeners: EventListenerEntry[] = new Array(...targetListeners)
 
   /**
    * 7. Let found be the result of running inner invoke with event, listeners,

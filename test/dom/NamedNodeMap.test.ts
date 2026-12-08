@@ -37,7 +37,7 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('getNamedItem()', () => {
-    let attr = list.getNamedItem('att')
+    const attr = list.getNamedItem('att')
     $$.notDeepEqual(attr, null)
     if (attr) {
       $$.deepEqual(attr.value, 'val')
@@ -45,7 +45,7 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('getNamedItemNS()', () => {
-    let attr = list.getNamedItemNS('myns', 'att2')
+    const attr = list.getNamedItemNS('myns', 'att2')
     $$.notDeepEqual(attr, null)
     if (attr) {
       $$.deepEqual(attr.value, 'val2')
@@ -53,14 +53,14 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('setNamedItem()', () => {
-    let attr = doc.createAttribute('att')
+    const attr = doc.createAttribute('att')
     attr.value = 'newval'
-    let oldattr = list.setNamedItem(attr)
+    const oldattr = list.setNamedItem(attr)
     $$.notDeepEqual(oldattr, null)
     if (oldattr) {
       $$.deepEqual(oldattr.value, 'val')
     }
-    let newattr = list.getNamedItem('att')
+    const newattr = list.getNamedItem('att')
     $$.notDeepEqual(newattr, null)
     if (newattr) {
       $$.deepEqual(newattr.value, 'newval')
@@ -68,14 +68,14 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('setNamedItemNS()', () => {
-    let attr = doc.createAttributeNS('myns', 'd:att2')
+    const attr = doc.createAttributeNS('myns', 'd:att2')
     attr.value = 'newval'
-    let oldattr = list.setNamedItemNS(attr)
+    const oldattr = list.setNamedItemNS(attr)
     if (!oldattr)
       throw new Error("Atribute is null")
     $$.deepEqual(oldattr.value, 'val2')
     $$.deepEqual(list.setNamedItemNS(attr), attr)
-    let newattr = list.getNamedItemNS('myns', 'att2')
+    const newattr = list.getNamedItemNS('myns', 'att2')
     if (!newattr)
       throw new Error("Atribute is null")
     $$.deepEqual(newattr.value, 'newval')
@@ -86,7 +86,7 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('removeNamedItem()', () => {
-    let oldattr = list.removeNamedItem('att')
+    const oldattr = list.removeNamedItem('att')
     $$.notDeepEqual(oldattr, null)
     if (oldattr) {
       $$.deepEqual(oldattr.value, 'newval')
@@ -96,7 +96,7 @@ $$.suite('NamedNodeMap', () => {
   })
 
   $$.test('removeNamedItemNS()', () => {
-    let oldattr = list.removeNamedItemNS('myns', 'att2')
+    const oldattr = list.removeNamedItemNS('myns', 'att2')
     $$.notDeepEqual(oldattr, null)
     if (oldattr) {
       $$.deepEqual(oldattr.value, 'newval')
