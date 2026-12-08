@@ -67,7 +67,7 @@ export function observer_notifyMutationObservers(): void {
     if (!infraList.isEmpty(records)) {
       try {
         mo._callback.call(mo, records, mo)
-      } catch (err) {
+      } catch {
         // TODO: Report the exception
       }
     }

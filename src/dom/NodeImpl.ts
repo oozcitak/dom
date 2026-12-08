@@ -499,6 +499,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
     if (other === this) return Position.SameNode
 
     let node1: Node | null = other
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- node2 walks up the tree, as in the spec
     let node2: Node | null = this
 
     let attr1: Attr | null = null

@@ -1424,6 +1424,7 @@ export interface NonElementParentNode {
  * documents and shadow roots. This mixin is implemented by
  * {@link Document} and {@link ShadowRoot}.
  */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- placeholder mixin from the DOM spec
 export interface DocumentOrShadowRoot {
 
 }
