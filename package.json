@@ -26,9 +26,9 @@
   ],
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@oozcitak/infra": "^3.0.1",
-    "@oozcitak/url": "^4.0.1",
-    "@oozcitak/util": "^11.0.1"
+    "@oozcitak/infra": "^4.0.0",
+    "@oozcitak/url": "^5.0.0",
+    "@oozcitak/util": "^12.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
