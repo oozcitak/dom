@@ -8,7 +8,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class AttrImpl extends NodeImpl implements Attr {
 
-  _nodeType = NodeType.Attribute
+  declare _nodeType: NodeType
   _localName: string
   _namespace: string | null = null
   _namespacePrefix: string | null = null
@@ -27,7 +27,7 @@ export class AttrImpl extends NodeImpl implements Attr {
   }
 
   /** @inheritdoc */
-  specified!: boolean
+  declare readonly specified: boolean
 
   /** @inheritdoc */
   get ownerElement(): Element | null { return this._element }

@@ -7,7 +7,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class ProcessingInstructionImpl extends CharacterDataImpl implements ProcessingInstruction {
 
-  _nodeType = NodeType.ProcessingInstruction
+  declare _nodeType: NodeType
 
   _target: string
 

@@ -7,7 +7,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class CommentImpl extends CharacterDataImpl implements Comment {
 
-  _nodeType = NodeType.Comment
+  declare _nodeType: NodeType
 
   /**
    * Initializes a new instance of `Comment`.

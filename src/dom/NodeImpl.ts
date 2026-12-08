@@ -81,7 +81,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
 
   abstract _nodeType: NodeType
   _parent: Node | null = null
-  _children: any = new EmptySet<Node>
+  declare _children: any
   _firstChild: Node | null = null
   _lastChild: Node | null = null
   _previousSibling: Node | null = null

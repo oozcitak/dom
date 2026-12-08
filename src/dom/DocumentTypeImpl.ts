@@ -8,7 +8,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class DocumentTypeImpl extends NodeImpl implements DocumentType {
 
-  _nodeType = NodeType.DocumentType
+  declare _nodeType: NodeType
 
   _name: string = ''
   _publicId: string = ''

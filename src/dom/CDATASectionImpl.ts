@@ -7,7 +7,7 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
  */
 export class CDATASectionImpl extends TextImpl implements CDATASection {
 
-  _nodeType = NodeType.CData
+  declare _nodeType: NodeType
 
   /**
    * Initializes a new instance of `CDATASection`.
