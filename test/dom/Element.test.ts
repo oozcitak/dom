@@ -570,8 +570,8 @@ $$.suite('Element', () => {
     const childElement = doc.createElementNS('http://www.w3.org/1999/xhtml', 'b')
     shadowHost.appendChild(childElement)
     const slotableEle = childElement as any
-    var shadowRoot = shadowHost.attachShadow({mode: 'open'})
-    var slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
+    const shadowRoot = shadowHost.attachShadow({mode: 'open'})
+    const slot = doc.createElementNS('http://www.w3.org/1999/xhtml', 'slot')
     const htmlSlot = slot as any
     htmlSlot._name = ''
     htmlSlot._assignedNodes = []

@@ -8,7 +8,7 @@ $$.suite('NodeListStatic', () => {
   let list: NodeList | undefined = undefined
 
   const callback = (mutations: MutationRecord[]) => {
-    for (let mutation of mutations) {
+    for (const mutation of mutations) {
       if (mutation.type === 'childList') {
         list = mutation.addedNodes
       }
@@ -86,7 +86,7 @@ $$.suite('NodeListStatic', () => {
 
   $$.test('iteration()', () => {
     if (list === undefined) throw new Error("List is undefined")
-    let arr = []
+    const arr = []
     for (const ele of list) {
       arr.push(ele)
     }
@@ -95,7 +95,7 @@ $$.suite('NodeListStatic', () => {
 
   $$.test('forEach()', () => {
     if (list === undefined) throw new Error("List is undefined")
-    let arr: Array<[number, any]> = []
+    const arr: Array<[number, any]> = []
     list.forEach((node, index) => {
       arr.push([index, node])
     })

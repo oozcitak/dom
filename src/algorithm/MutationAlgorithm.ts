@@ -739,7 +739,7 @@ export function mutation_replace(child: Node, node: Node,
    */
   let referenceChild = child._nextSibling
   if (referenceChild === node) referenceChild = node._nextSibling
-  let previousSibling = child._previousSibling
+  const previousSibling = child._previousSibling
 
   /**
    * 10. Adopt node into parent’s node document.

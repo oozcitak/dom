@@ -99,7 +99,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * 3. Set the start of the context object to boundary point
      * (parent, node’s index).
      */
-    let parent = node._parent
+    const parent = node._parent
     if (parent === null)
       throw new InvalidNodeTypeError()
 
@@ -115,7 +115,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * 3. Set the start of the context object to boundary point
      * (parent, node’s index plus 1).
      */
-    let parent = node._parent
+    const parent = node._parent
     if (parent === null)
       throw new InvalidNodeTypeError()
 
@@ -131,7 +131,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * 3. Set the end of the context object to boundary point
      * (parent, node’s index).
      */
-    let parent = node._parent
+    const parent = node._parent
     if (parent === null)
       throw new InvalidNodeTypeError()
 
@@ -147,7 +147,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * 3. Set the end of the context object to boundary point
      * (parent, node’s index plus 1).
      */
-    let parent = node._parent
+    const parent = node._parent
     if (parent === null)
       throw new InvalidNodeTypeError()
 

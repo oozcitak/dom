@@ -31,15 +31,19 @@
     "@oozcitak/util": "^11.0.1"
   },
   "devDependencies": {
-    "@types/node": "^24.7.0",
+    "@eslint/js": "^10.0.1",
     "@types/dedent": "^0.7.2",
+    "@types/node": "^24.7.0",
+    "dedent": "^1.7.0",
+    "eslint": "^10.16.0",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
-    "dedent": "^1.7.0"
+    "typescript-eslint": "^8.75.0"
   },
   "scripts": {
     "test": "tsc && tsx --test --experimental-test-coverage test/**/*test.ts",
     "cover": "tsc && tsx --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=./coverage/lcov.info test/**/*test.ts",
-    "publish-public": "tsc && npm run cover && npm publish --access public"
+    "publish-public": "tsc && npm run cover && npm publish --access public",
+    "lint": "eslint ."
   }
 }

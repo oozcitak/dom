@@ -26,7 +26,7 @@ $$.suite('DocumentFragment', () => {
     $$.deepEqual(node.childNodes.length, 0)
     node.textContent = 'or is it?'
     $$.deepEqual(node.childNodes.length, 1)
-    let text = <any>node.childNodes.item(0)
+    const text = <any>node.childNodes.item(0)
     $$.deepEqual(text.nodeType, 3)
     $$.deepEqual(text.data, 'or is it?')
   })
