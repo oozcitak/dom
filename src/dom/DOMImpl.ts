@@ -1,14 +1,6 @@
 import { DOMFeatures, Window, Node, Range } from "./interfaces"
-import { CompareCache, FixedSizeSet, Lazy, isObject } from "@oozcitak/util"
+import { CompareCache, FixedSizeSet, isObject } from "@oozcitak/util"
 import { create_window } from "../algorithm/CreateAlgorithm"
-
-type RegExpDict = { 
-  Name: Lazy<RegExp> 
-  QName: Lazy<RegExp> 
-  PubidChar: Lazy<RegExp> 
-  InvalidChar_10: Lazy<RegExp> 
-  InvalidChar_11: Lazy<RegExp> 
-}
 
 /**
  * Represents an object implementing DOM algorithms.

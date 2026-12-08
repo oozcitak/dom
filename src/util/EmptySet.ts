@@ -50,7 +50,7 @@ class EmptySetIterator<T> {
     return this
   }
 
-  next() {
+  next(): IteratorResult<T, null> {
     return { done: true, value: null }
   }
 }

@@ -41,20 +41,19 @@ export class DOMTokenListImpl implements DOMTokenList {
     const value = element_getAnAttributeValue(element, localName)
 
     // define a closure to be called when the associated attribute's value changes
-    const thisObj = this
-    function updateTokenSet(element: Element, localName: string,
-      oldValue: string | null, value: string | null, namespace: string | null): void {
+    const updateTokenSet = (element: Element, localName: string,
+      oldValue: string | null, value: string | null, namespace: string | null): void => {
       /**
        * 1. If localName is associated attribute’s local name, namespace is null,
        * and value is null, then empty token set.
        * 2. Otherwise, if localName is associated attribute’s local name,
        * namespace is null, then set token set to value, parsed.
        */
-      if (localName === thisObj._attribute._localName && namespace === null) {
+      if (localName === this._attribute._localName && namespace === null) {
         if (!value)
-          thisObj._tokenSet.clear()
+          this._tokenSet.clear()
         else
-          thisObj._tokenSet = orderedSet_parse(value)
+          this._tokenSet = orderedSet_parse(value)
       }
     }
     // add the closure to the associated element's attribute change steps

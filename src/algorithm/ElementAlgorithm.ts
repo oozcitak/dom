@@ -536,7 +536,7 @@ export function element_createAnElement(document: Document, localName: string,
          */
         result._namespacePrefix = prefix
         result._is = null
-      } catch (e) {
+      } catch {
         /**
          * If any of these steps threw an exception, then:
          * - Report the exception.

@@ -687,7 +687,7 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
       if (listener.passive) event._inPassiveListenerFlag = true
       try {
         listener.callback.handleEvent.call(event._currentTarget, event)
-      } catch (err) {
+      } catch {
         /**
          * If this throws an exception, then:
          * 2.10.1. Report the exception.
