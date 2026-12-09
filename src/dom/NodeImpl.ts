@@ -5,7 +5,7 @@ import {
   Event, EventTarget
 } from "./interfaces"
 import { EventTargetImpl } from "./EventTargetImpl"
-import { Guard, EmptySet } from "../util"
+import { Guard } from "../util"
 import { NotSupportedError } from "./DOMException"
 import {
   tree_rootNode, tree_nodeLength, tree_index,
@@ -81,7 +81,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
 
   abstract _nodeType: NodeType
   _parent: Node | null = null
-  declare _children: any
+  _childCount = 0
   _firstChild: Node | null = null
   _lastChild: Node | null = null
   _previousSibling: Node | null = null
@@ -796,13 +796,6 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
   }
 
 }
-
-/**
- * A performance tweak to share an empty set between all node classes. This will
- * be overwritten by element, document and document fragment nodes to supply an
- * actual set of nodes.
- */
-NodeImpl.prototype._children = new EmptySet<Node>()
 
 /**
  * Define constants on prototype.

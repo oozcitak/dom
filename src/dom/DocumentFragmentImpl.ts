@@ -10,7 +10,6 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
 export class DocumentFragmentImpl extends NodeImpl implements DocumentFragment {
 
   declare _nodeType: NodeType
-  _children: any = new Set<Node>()
 
   _host: Element | null
 

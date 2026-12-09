@@ -10,7 +10,7 @@ import { Guard } from "../util"
 import { create_documentFragment, create_range } from "./CreateAlgorithm"
 import {
   tree_rootNode, tree_nodeLength, tree_isAncestorOf, tree_index,
-  tree_getFirstDescendantNode, tree_getNextDescendantNode
+  tree_getFirstDescendantNode, tree_getNextDescendantNode, tree_childNodes
 } from "./TreeAlgorithm"
 import { boundaryPoint_position } from "./BoundaryPointAlgorithm"
 import { characterData_substringData, characterData_replaceData } from "./CharacterDataAlgorithm"
@@ -247,7 +247,7 @@ export function range_extract(range: AbstractRange): DocumentFragment {
    */
   let firstPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalEndNode, originalStartNode, true)) {
-    for (const node of commonAncestor._children) {
+    for (let node = commonAncestor._firstChild; node !== null; node = node._nextSibling) {
       if (range_isPartiallyContained(node, range)) {
         firstPartiallyContainedChild = node
         break
@@ -263,7 +263,7 @@ export function range_extract(range: AbstractRange): DocumentFragment {
    */
   let lastPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalStartNode, originalEndNode, true)) {
-    const children = [...commonAncestor._children]
+    const children = tree_childNodes(commonAncestor)
     for (let i = children.length - 1; i > 0; i--) {
       const node = children[i]
       if (range_isPartiallyContained(node, range)) {
@@ -280,7 +280,7 @@ export function range_extract(range: AbstractRange): DocumentFragment {
    * "HierarchyRequestError" DOMException.
    */
   const containedChildren: Node[] = []
-  for (const child of commonAncestor._children) {
+  for (let child = commonAncestor._firstChild; child !== null; child = child._nextSibling) {
     if (range_isContained(child, range)) {
       if (Guard.isDocumentTypeNode(child)) {
         throw new HierarchyRequestError()
@@ -490,7 +490,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
    */
   let firstPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalEndNode, originalStartNode, true)) {
-    for (const node of commonAncestor._children) {
+    for (let node = commonAncestor._firstChild; node !== null; node = node._nextSibling) {
       if (range_isPartiallyContained(node, range)) {
         firstPartiallyContainedChild = node
         break
@@ -506,7 +506,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
    */
   let lastPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalStartNode, originalEndNode, true)) {
-    const children = [...commonAncestor._children]
+    const children = tree_childNodes(commonAncestor)
     for (let i = children.length - 1; i > 0; i--) {
       const node = children[i]
       if (range_isPartiallyContained(node, range)) {
@@ -523,7 +523,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
    * "HierarchyRequestError" DOMException.
    */
   const containedChildren: Node[] = []
-  for (const child of commonAncestor._children) {
+  for (let child = commonAncestor._firstChild; child !== null; child = child._nextSibling) {
     if (range_isContained(child, range)) {
       if (Guard.isDocumentTypeNode(child)) {
         throw new HierarchyRequestError()
@@ -650,7 +650,7 @@ export function range_insert(node: Node, range: AbstractRange): void {
     referenceNode = range._startNode
   } else {
     let index = 0
-    for (const child of range._startNode._children) {
+    for (let child = range._startNode._firstChild; child !== null; child = child._nextSibling) {
       if (index === range._startOffset) {
         referenceNode = child
         break

@@ -103,7 +103,7 @@ export function tree_getDescendantNodes(node: Node, self: boolean = false,
   shadow: boolean = false, filter?: ((childNode: Node) => boolean)):
   Iterable<Node> {
 
-  if (!self && node._children.size === 0) {
+  if (!self && node._firstChild === null) {
     return _emptyIterator<Node>()
   }
 
@@ -144,7 +144,7 @@ export function tree_getDescendantElements(node: Node, self: boolean = false,
   shadow: boolean = false, filter?: ((childNode: Element) => boolean)):
   Iterable<Element> {
 
-  if (!self && node._children.size === 0) {
+  if (!self && node._firstChild === null) {
     return _emptyIterator<Element>()
   }
 
@@ -184,7 +184,7 @@ export function tree_getSiblingNodes(node: Node, self: boolean = false,
   filter?: ((childNode: Node) => boolean)):
   Iterable<Node> {
 
-  if (!node._parent || node._parent._children.size === 0) {
+  if (!node._parent || node._parent._firstChild === null) {
     return _emptyIterator<Node>()
   }
 
@@ -402,7 +402,7 @@ export function tree_isConstrained(node: Node): boolean {
     case NodeType.Document:
       let hasDocType = false
       let hasElement = false
-      for (const childNode of node._children) {
+      for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
         switch (childNode._nodeType) {
           case NodeType.ProcessingInstruction:
           case NodeType.Comment:
@@ -422,7 +422,7 @@ export function tree_isConstrained(node: Node): boolean {
       break
     case NodeType.DocumentFragment:
     case NodeType.Element:
-      for (const childNode of node._children) {
+      for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
         switch (childNode._nodeType) {
           case NodeType.Element:
           case NodeType.Text:
@@ -443,7 +443,7 @@ export function tree_isConstrained(node: Node): boolean {
       return (!node.hasChildNodes())
   }
 
-  for (const childNode of node._children) {
+  for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
     // recursively check child nodes
     if (!tree_isConstrained(childNode))
       return false
@@ -473,7 +473,7 @@ export function tree_nodeLength(node: Node): number {
   } else if (Guard.isCharacterDataNode(node)) {
     return node._data.length
   } else {
-    return node._children.size
+    return node._childCount
   }
 }
 
@@ -756,6 +756,19 @@ export function tree_lastChild(node: Node): Node | null {
 		* children.
 		*/
   return node._lastChild
+}
+
+/**
+ * Returns the children of `node` in tree order as a new array.
+ *
+ * @param node - a node
+ */
+export function tree_childNodes(node: Node): Node[] {
+  const children: Node[] = []
+  for (let child = node._firstChild; child !== null; child = child._nextSibling) {
+    children.push(child)
+  }
+  return children
 }
 
 /**

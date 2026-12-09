@@ -14,8 +14,6 @@ $$.suite('Issues', () => {
     for (const node of [doc, ele, attr, text, doc.createComment('c'), doc.createDocumentFragment()]) {
       $$.deepEqual(Object.hasOwn(node, '_nodeType'), false)
     }
-    // leaf nodes share NodeImpl.prototype._children
-    $$.deepEqual(Object.hasOwn(text, '_children'), false)
     for (const node of [ele, text]) {
       $$.deepEqual(Object.hasOwn(node, '_name'), false)
       $$.deepEqual(Object.hasOwn(node, '_assignedSlot'), false)

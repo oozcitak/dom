@@ -98,7 +98,7 @@ export function shadowTree_findSlotables(slot: Slot): Slotable[] {
    * 4. For each slotable child of host, slotable, in tree order:
    */
   const host = root._host
-  for (const slotable of host._children) {
+  for (let slotable = host._firstChild; slotable !== null; slotable = slotable._nextSibling) {
     if (Guard.isSlotable(slotable)) {
       /**
        * 4.1. Let foundSlot be the result of finding a slot given slotable.
@@ -138,7 +138,7 @@ export function shadowTree_findFlattenedSlotables(slot: Slot): Slotable[] {
    */
   const slotables = shadowTree_findSlotables(slot)
   if (isEmpty(slotables)) {
-    for (const slotable of slot._children) {
+    for (let slotable = slot._firstChild; slotable !== null; slotable = slotable._nextSibling) {
       if (Guard.isSlotable(slotable)) {
         slotables.push(slotable)
       }
