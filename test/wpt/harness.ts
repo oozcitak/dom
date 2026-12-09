@@ -20,7 +20,6 @@ const todos: Record<string, string> = {
   "[TENTATIVE] check XMLSerializer.serializeToString escapes attribute values for roundtripping": "see w3c/DOM-Parsing#59",
   "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",
   "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "xmlns=\"\" is dropped",
-  "Attribute nodes are serialized as the empty string": "throws InvalidStateError",
   "ProcessingInstruction: empty data": "no space before ?> when data is empty",
 }
 

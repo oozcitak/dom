@@ -124,6 +124,9 @@ export class XMLSerializerImpl implements XMLSerializer {
           requireWellFormed)
       case NodeType.CData:
         return this._serializeCData(<CDATASection>node, requireWellFormed)
+      case NodeType.Attribute:
+        // not in the spec, browsers serialize attribute nodes as the empty string
+        return ""
       default:
         throw new Error(`Unknown node type: ${node.nodeType}`)
     }
@@ -156,6 +159,9 @@ export class XMLSerializerImpl implements XMLSerializer {
           requireWellFormed)
       case NodeType.CData:
         return this._serializeCData(<CDATASection>node, requireWellFormed)
+      case NodeType.Attribute:
+        // not in the spec, browsers serialize attribute nodes as the empty string
+        return ""
       default:
         throw new Error(`Unknown node type: ${node.nodeType}`)
     }
