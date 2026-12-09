@@ -432,14 +432,21 @@ export function node_locateANamespacePrefix(element: Element,
 export function node_locateANamespace(node: Node, prefix: string | null): string | null {
   if (Guard.isElementNode(node)) {
     /**
-     * 1. If its namespace is not null and its namespace prefix is prefix,
+     * 1. If prefix is "xml", then return the XML namespace.
+     * 2. If prefix is "xmlns", then return the XMLNS namespace.
+     */
+    if (prefix === "xml") return infraNamespace.XML
+    if (prefix === "xmlns") return infraNamespace.XMLNS
+
+    /**
+     * 3. If its namespace is not null and its namespace prefix is prefix,
      * then return namespace.
      */
     if (node._namespace !== null && node._namespacePrefix === prefix) {
       return node._namespace
     }
     /**
-     * 2. If it has an attribute whose namespace is the XMLNS namespace, 
+     * 4. If it has an attribute whose namespace is the XMLNS namespace,
      * namespace prefix is "xmlns", and local name is prefix, or if prefix 
      * is null and it has an attribute whose namespace is the XMLNS namespace,
      * namespace prefix is null, and local name is "xmlns", then return its

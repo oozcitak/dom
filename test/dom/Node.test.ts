@@ -481,6 +481,14 @@ $$.suite('Node', () => {
     $$.deepEqual($$.Node.ELEMENT_NODE, 1)
   })
 
+  $$.test('lookupNamespaceURI() resolves xml and xmlns prefixes', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const root = doc.documentElement!
+    $$.deepEqual(root.lookupNamespaceURI('xml'), 'http://www.w3.org/XML/1998/namespace')
+    $$.deepEqual(root.lookupNamespaceURI('xmlns'), 'http://www.w3.org/2000/xmlns/')
+    $$.deepEqual(doc.lookupNamespaceURI('xml'), 'http://www.w3.org/XML/1998/namespace')
+  })
+
   $$.test('cloneNode() deep clones the whole subtree', () => {
     const doc = $$.dom.createDocument(null, 'root')
     const root = doc.documentElement!
