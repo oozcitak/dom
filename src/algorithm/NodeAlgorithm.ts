@@ -36,13 +36,16 @@ export function node_stringReplaceAll(str: string, parent: Node): void {
 
 /**
  * Clones a node.
- * 
+ *
  * @param node - a node to clone
  * @param document - the document to own the cloned node
- * @param cloneChildrenFlag - whether to clone node's children
+ * @param subtree - whether to clone node's descendants
+ * @param parent - a node to append the clone to
+ * @param excludeDescendant - a predicate to exclude descendants from cloning
  */
 export function node_clone(node: Node, document: Document | null = null,
-  cloneChildrenFlag: boolean = false): Node {
+  subtree: boolean = false, parent: Node | null = null,
+  excludeDescendant: ((node: Node) => boolean) | null = null): Node {
   /**
    * 1. If document is not given, let document be node’s node document.
    */
@@ -133,23 +136,34 @@ export function node_clone(node: Node, document: Document | null = null,
   }
 
   /**
-   * 5. Run any cloning steps defined for node in other applicable 
-   * specifications and pass copy, node, document and the clone children flag
-   * if set, as parameters.
+   * 5. Run any cloning steps defined for node in other applicable
+   * specifications and pass node, copy, and subtree as parameters.
    */
   if (dom.features.steps) {
-    dom_runCloningSteps(copy, node, document, cloneChildrenFlag)
+    dom_runCloningSteps(copy, node, document, subtree)
   }
 
   /**
-   * 6. If the clone children flag is set, clone all the children of node and
-   * append them to copy, with document as specified and the clone children
-   * flag being set.
+   * 6. If parent is non-null, then append copy to parent.
+   *
+   * Appending before the children are cloned keeps each append a leaf insert
+   * and avoids quadratic re-traversal of the copied subtree.
    */
-  if (cloneChildrenFlag) {
+  if (parent !== null) {
+    mutation_append(copy, parent)
+  }
+
+  /**
+   * 7. If subtree is true, then clone the children of node into copy: for
+   * each child of node’s children, in tree order, if excludeDescendant is
+   * non-null and returns true given child, then continue; otherwise clone a
+   * node given child with document, subtree set to true, parent set to copy
+   * and excludeDescendant.
+   */
+  if (subtree) {
     for (const child of node._children) {
-      const childCopy = node_clone(child, document, true)
-      mutation_append(childCopy, copy)
+      if (excludeDescendant !== null && excludeDescendant(child)) continue
+      node_clone(child, document, true, copy, excludeDescendant)
     }
   }
 

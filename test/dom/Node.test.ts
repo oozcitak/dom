@@ -481,4 +481,17 @@ $$.suite('Node', () => {
     $$.deepEqual($$.Node.ELEMENT_NODE, 1)
   })
 
+  $$.test('cloneNode() deep clones the whole subtree', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const root = doc.documentElement!
+    const a = doc.createElement('a')
+    a.setAttribute('x', '1')
+    a.append(doc.createElement('b'), 'text')
+    root.append(a)
+    const clone = root.cloneNode(true) as any
+    $$.deepEqual(clone.firstChild.getAttribute('x'), '1')
+    $$.deepEqual(clone.firstChild.childNodes.length, 2)
+    $$.deepEqual(clone.firstChild.parentNode, clone)
+  })
+
 })
