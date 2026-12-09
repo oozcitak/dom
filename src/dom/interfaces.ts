@@ -820,11 +820,6 @@ export interface Document extends Node, NonElementParentNode,
   readonly documentURI: string
 
   /**
-   * Returns the document's origin.
-   */
-  readonly origin: string
-
-  /**
    * Returns whether the document is rendered in Quirks mode or
    * Standards mode.
    */
@@ -969,11 +964,12 @@ export interface Document extends Node, NonElementParentNode,
   /**
    * Returns a copy of `node`.
    *
-   * @param deep - true to include descendant nodes.
+   * @param options - true to include descendant nodes, or an options
+   * dictionary whose `selfOnly` is false to include descendant nodes.
    *
    * @returns clone of node
    */
-  importNode(node: Node, deep?: boolean): Node
+  importNode(node: Node, options?: boolean | ImportNodeOptions): Node
 
   /**
    * Moves `node` from another document into this document and returns
@@ -2539,6 +2535,13 @@ export type EventPathItem = {
   touchTargetList: PotentialEventTarget[]
   rootOfClosedTree: boolean
   slotInClosedTree: boolean
+}
+
+/**
+ * Defines the options for `Document.importNode()`.
+ */
+export interface ImportNodeOptions {
+  selfOnly?: boolean
 }
 
 /**
