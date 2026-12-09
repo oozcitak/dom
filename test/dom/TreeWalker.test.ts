@@ -231,4 +231,13 @@ $$.suite('TreeWalker', () => {
     $$.deepEqual(iter.previousSibling(), child1)
   })
 
+  $$.test('nextNode() from a node outside root returns null', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const root = doc.documentElement!
+    root.append(doc.createElement('a'))
+    const walker = doc.createTreeWalker(root)
+    walker.currentNode = doc.createElement('detached')
+    $$.deepEqual(walker.nextNode(), null)
+  })
+
 })

@@ -2019,6 +2019,7 @@ export interface NodeIterator extends Traverser {
   _iteratorCollection: Collection
   _reference: Node
   _pointerBeforeReference: boolean
+  _candidateReference: [Node, boolean] | null
 }
 
 /**
