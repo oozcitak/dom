@@ -15,6 +15,9 @@ export class DOMParserImpl implements DOMParser {
     if (mimeType === "text/html")
       throw new Error('HTML parser not implemented.')
 
+    // DOMParser replaces lone surrogates with U+FFFD
+    source = source.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
+
     try {
       const parser = new XMLParserImpl()
       const doc = parser.parse(source)

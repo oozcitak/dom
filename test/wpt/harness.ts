@@ -17,7 +17,7 @@ const todos: Record<string, string> = {
   "DOMParser: <parsererror> element added on error, <span x:test=\"testing\">1</span>": "undeclared prefix is not an error",
   "DOMParser: <parsererror> element added on error, < span>2</span>": "bad start tag is not an error",
   "DOMParser: <parsererror> element added on error, <span>8</ span>": "bad end tag is not an error",
-  "A lone surrogate is replaced with U+FFFD": "lone surrogate is an error instead of U+FFFD",
+  "A lone surrogate is replaced with U+FFFD": "querySelector is not supported",
   "A valid surrogate pair is preserved": "querySelector is not supported",
   "Drop inconsistent xmlns=\"...\" by matching on local name": "xmlns set with setAttribute is kept",
   "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
