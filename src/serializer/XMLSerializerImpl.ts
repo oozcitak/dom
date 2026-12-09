@@ -124,6 +124,9 @@ export class XMLSerializerImpl implements XMLSerializer {
           requireWellFormed)
       case NodeType.CData:
         return this._serializeCData(<CDATASection>node, requireWellFormed)
+      case NodeType.Attribute:
+        // not in the spec, browsers serialize attribute nodes as the empty string
+        return ""
       default:
         throw new Error(`Unknown node type: ${node.nodeType}`)
     }
@@ -156,6 +159,9 @@ export class XMLSerializerImpl implements XMLSerializer {
           requireWellFormed)
       case NodeType.CData:
         return this._serializeCData(<CDATASection>node, requireWellFormed)
+      case NodeType.Attribute:
+        // not in the spec, browsers serialize attribute nodes as the empty string
+        return ""
       default:
         throw new Error(`Unknown node type: ${node.nodeType}`)
     }
@@ -774,7 +780,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3.5. "?>" (U+003F QUESTION MARK, U+003E GREATER-THAN SIGN).
      * 4. Return the value of markup.
      */
-    return "<?" + (node.data === "" ? node.target : node.target + " " + node.data) + "?>"
+    return "<?" + node.target + " " + node.data + "?>"
   }
 
   /**
@@ -826,6 +832,10 @@ export class XMLSerializerImpl implements XMLSerializer {
      * they are specified in the element's attribute list: 
      */
     for (const attr of node.attributes) {
+      // not in the spec, browsers drop an xmlns attribute without a namespace
+      // since it would change the element's namespace when parsed back
+      if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue
+
       // Optimize common case
       if (!ignoreNamespaceDefinitionAttribute && !requireWellFormed && attr.namespaceURI === null) {
         result += " " + attr.localName + "=\"" +
@@ -1204,6 +1214,13 @@ export class XMLSerializerImpl implements XMLSerializer {
         result += "&lt;"
       else if (c === ">")
         result += "&gt;"
+      // not in the spec, browsers escape these so that they survive attribute value normalization
+      else if (c === "\t")
+        result += "&#x9;"
+      else if (c === "\n")
+        result += "&#xA;"
+      else if (c === "\r")
+        result += "&#xD;"
       else
         result += c
     }
@@ -1434,6 +1451,10 @@ export class XMLSerializerImpl implements XMLSerializer {
      * they are specified in the element's attribute list: 
      */
     for (const attr of node.attributes) {
+      // not in the spec, browsers drop an xmlns attribute without a namespace
+      // since it would change the element's namespace when parsed back
+      if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue
+
       /**
        * 3.1. If the require well-formed flag is set (its value is true), and the 
        * localname set contains a tuple whose values match those of a new tuple 
