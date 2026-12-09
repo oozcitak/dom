@@ -39,4 +39,71 @@ $$.suite('ProcessingInstruction', () => {
     $$.deepEqual(node1.data, 'data')
   })
 
+  $$.test('attributes from data', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const pi = doc.createProcessingInstruction('xml-stylesheet',
+      ' href="a&amp;b.css"  type=\'text/css\' title = "x&#x41;&#66;" ')
+    $$.deepEqual(pi.hasAttributes(), true)
+    $$.deepEqual(pi.getAttributeNames(), ['href', 'type', 'title'])
+    $$.deepEqual(pi.getAttribute('href'), 'a&b.css')
+    $$.deepEqual(pi.getAttribute('type'), 'text/css')
+    $$.deepEqual(pi.getAttribute('title'), 'xAB')
+    $$.deepEqual(pi.getAttribute('none'), null)
+    $$.deepEqual(pi.hasAttribute('type'), true)
+  })
+
+  $$.test('invalid pseudo-attributes give no attributes', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    for (const data of ['a', 'a="1"b="2"', 'a="<"', 'a="&foo;"', 'a="&amp"', '1a="x"', 'a="x\'']) {
+      const pi = doc.createProcessingInstruction('t', data)
+      $$.deepEqual(pi.hasAttributes(), false, data)
+    }
+    const empty = doc.createProcessingInstruction('t', '  ')
+    $$.deepEqual(empty.hasAttributes(), false)
+  })
+
+  $$.test('setAttribute() and removeAttribute() update data', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const pi = doc.createProcessingInstruction('t', 'a="1"')
+    pi.setAttribute('b', '<&>"')
+    $$.deepEqual(pi.data, 'a="1" b="&lt;&amp;&gt;&quot;"')
+    $$.deepEqual(pi.getAttribute('b'), '<&>"')
+    pi.removeAttribute('a')
+    $$.deepEqual(pi.data, 'b="&lt;&amp;&gt;&quot;"')
+    pi.removeAttribute('missing')
+    $$.deepEqual(pi.data, 'b="&lt;&amp;&gt;&quot;"')
+    $$.throws(() => pi.setAttribute('a=b', 'x'))
+  })
+
+  $$.test('setAttribute() keeps names the data parser would reject', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const pi = doc.createProcessingInstruction('t', '')
+    pi.setAttribute('1a', 'x')
+    $$.deepEqual(pi.getAttribute('1a'), 'x')
+    $$.deepEqual(pi.data, '1a="x"')
+  })
+
+  $$.test('toggleAttribute()', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const pi = doc.createProcessingInstruction('t', '')
+    $$.deepEqual(pi.toggleAttribute('a'), true)
+    $$.deepEqual(pi.data, 'a=""')
+    $$.deepEqual(pi.toggleAttribute('a', true), true)
+    $$.deepEqual(pi.toggleAttribute('a'), false)
+    $$.deepEqual(pi.data, '')
+    $$.deepEqual(pi.toggleAttribute('a', false), false)
+    $$.throws(() => pi.toggleAttribute('a b'))
+  })
+
+  $$.test('changing data updates attributes', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const pi = doc.createProcessingInstruction('t', 'a="1"')
+    $$.deepEqual(pi.getAttribute('a'), '1')
+    pi.data = 'b="2"'
+    $$.deepEqual(pi.getAttribute('a'), null)
+    $$.deepEqual(pi.getAttribute('b'), '2')
+    const clone = pi.cloneNode() as any
+    $$.deepEqual(clone.getAttribute('b'), '2')
+  })
+
 })

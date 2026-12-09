@@ -13,9 +13,11 @@ import { dom_runChildrenChangedSteps } from "./DOMAlgorithm"
  * @param offset - start offset
  * @param count - count of characters to replace
  * @param data - new data
+ * @param piAttributesAlreadyUpdated - whether a processing instruction's
+ * attribute map is already up to date
  */
 export function characterData_replaceData(node: CharacterData, offset: number, count: number,
-  data: string): void {
+  data: string, piAttributesAlreadyUpdated: boolean = false): void {
 
   /**
    * 1. Let length be node’s length.
@@ -83,7 +85,15 @@ export function characterData_replaceData(node: CharacterData, offset: number, c
   }
 
   /**
-   * 12. If node’s parent is non-null, then run the children changed steps
+   * 12. If node is a ProcessingInstruction node and piAttributesAlreadyUpdated
+   * is false, then update attributes from data given node.
+   */
+  if (Guard.isProcessingInstructionNode(node) && !piAttributesAlreadyUpdated) {
+    node._attributeMap = null
+  }
+
+  /**
+   * 13. If node’s parent is non-null, then run the children changed steps
    * for node’s parent.
    */
   if (dom.features.steps) {

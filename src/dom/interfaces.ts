@@ -1949,7 +1949,58 @@ export interface ProcessingInstruction extends CharacterData {
    */
   readonly target: string
 
+  /**
+   * Determines whether the node has any attributes.
+   */
+  hasAttributes(): boolean
+
+  /**
+   * Returns the names of all attributes.
+   */
+  getAttributeNames(): string[]
+
+  /**
+   * Returns the value of the attribute with the given name, or `null` if
+   * there is no such attribute.
+   *
+   * @param name - attribute name
+   */
+  getAttribute(name: string): string | null
+
+  /**
+   * Sets the value of the attribute with the given name.
+   *
+   * @param name - attribute name
+   * @param value - attribute value
+   */
+  setAttribute(name: string, value: string): void
+
+  /**
+   * Removes the attribute with the given name.
+   *
+   * @param name - attribute name
+   */
+  removeAttribute(name: string): void
+
+  /**
+   * Toggles the attribute with the given name.
+   *
+   * @param name - attribute name
+   * @param force - `true` to add the attribute, `false` to remove it
+   *
+   * @returns `true` if the attribute is now present; otherwise `false`
+   */
+  toggleAttribute(name: string, force?: boolean): boolean
+
+  /**
+   * Determines whether the node has an attribute with the given name.
+   *
+   * @param name - attribute name
+   */
+  hasAttribute(name: string): boolean
+
   _target: string
+  _attributeMap: Map<string, string> | null
 }
 
 /**
