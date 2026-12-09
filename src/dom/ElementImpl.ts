@@ -600,6 +600,10 @@ export class ElementImpl extends NodeImpl implements Element {
   /* istanbul ignore next */
   querySelector(selectors: string): Element | null { throw new Error("Mixin: ParentNode not implemented.") }
   /* istanbul ignore next */
+  replaceChildren(...nodes: (Node | string)[]): void { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
+  moveBefore(node: Node, child: Node | null): void { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
   querySelectorAll(selectors: string): NodeList { throw new Error("Mixin: ParentNode not implemented.") }
 
   // MIXIN: NonDocumentTypeChildNode

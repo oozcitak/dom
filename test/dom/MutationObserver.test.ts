@@ -439,4 +439,25 @@ $$.suite('MutationObserver', () => {
 		observer.disconnect()
 	})
 
+	$$.test('moveBefore() queues remove and insert records', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		const c = doc.createElement('c')
+		root.append(a, b, c)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.moveBefore(c, a)
+		const records = observer.takeRecords()
+		$$.deepEqual(records.length, 2)
+		$$.deepEqual([...records[0].removedNodes], [c])
+		$$.deepEqual(records[0].previousSibling, b)
+		$$.deepEqual(records[0].nextSibling, null)
+		$$.deepEqual([...records[1].addedNodes], [c])
+		$$.deepEqual(records[1].previousSibling, null)
+		$$.deepEqual(records[1].nextSibling, a)
+		observer.disconnect()
+	})
+
 })

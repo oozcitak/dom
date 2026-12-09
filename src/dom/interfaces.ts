@@ -1476,6 +1476,24 @@ export interface ParentNode {
   append(...nodes: (Node | string)[]): void
 
   /**
+   * Replaces all child nodes with the list of nodes or strings.
+   * Strings are converted into {@link Text} nodes.
+   *
+   * @param nodes - the array of nodes or strings
+   */
+  replaceChildren(...nodes: (Node | string)[]): void
+
+  /**
+   * Moves a node before the given child node without removing and
+   * re-inserting it.
+   *
+   * @param node - the node to move
+   * @param child - the child node to move node before, or `null` to move it
+   * to the end
+   */
+  moveBefore(node: Node, child: Node | null): void
+
+  /**
    * Returns the first element that is a descendant of node that
    * matches selectors.
    *
