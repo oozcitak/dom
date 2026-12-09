@@ -4,13 +4,13 @@ import { xml_isName, xml_isQName } from "./XMLAlgorithm"
 
 /**
  * Validates the given qualified name.
- * 
+ *
  * @param qualifiedName - qualified name
  */
 export function namespace_validate(qualifiedName: string): void {
   /**
-   * To validate a qualifiedName, throw an "InvalidCharacterError" 
-   * DOMException if qualifiedName does not match the Name or QName 
+   * To validate a qualifiedName, throw an "InvalidCharacterError"
+   * DOMException if qualifiedName does not match the Name or QName
    * production.
    */
   if (!xml_isName(qualifiedName))
@@ -96,27 +96,36 @@ export function namespace_validateAndExtract(namespace: string | null, qualified
    */
   if (!namespace) namespace = null
 
-  let prefix: string | null = null
-  let localName = qualifiedName
-  const colon = qualifiedName.indexOf(':')
-  if (colon !== -1) {
-    prefix = qualifiedName.substring(0, colon)
-    localName = qualifiedName.substring(colon + 1)
-    if (!namespace_isValidNamespacePrefix(prefix))
-      throw new InvalidCharacterError(`Invalid namespace prefix: ${prefix}.`)
-  }
+  // steps 2 to 7 depend only on qualifiedName and context, so their result is cached
+  const cache = (context === "element" ? _elementNameCache : _attributeNameCache)
+  let parts = cache.get(qualifiedName)
+  if (parts === undefined) {
+    let prefix: string | null = null
+    let localName = qualifiedName
+    const colon = qualifiedName.indexOf(':')
+    if (colon !== -1) {
+      prefix = qualifiedName.substring(0, colon)
+      localName = qualifiedName.substring(colon + 1)
+      if (!namespace_isValidNamespacePrefix(prefix))
+        throw new InvalidCharacterError(`Invalid namespace prefix: ${prefix}.`)
+    }
 
-  /**
-   * 5. Assert: prefix is either null or a valid namespace prefix.
-   * 6. If context is "attribute" and localName is not a valid attribute local
-   * name, then throw an "InvalidCharacterError" DOMException.
-   * 7. If context is "element" and localName is not a valid element local
-   * name, then throw an "InvalidCharacterError" DOMException.
-   */
-  if (context === "attribute" && !namespace_isValidAttributeLocalName(localName))
-    throw new InvalidCharacterError(`Invalid attribute local name: ${localName}.`)
-  if (context === "element" && !namespace_isValidElementLocalName(localName))
-    throw new InvalidCharacterError(`Invalid element local name: ${localName}.`)
+    /**
+     * 5. Assert: prefix is either null or a valid namespace prefix.
+     * 6. If context is "attribute" and localName is not a valid attribute local
+     * name, then throw an "InvalidCharacterError" DOMException.
+     * 7. If context is "element" and localName is not a valid element local
+     * name, then throw an "InvalidCharacterError" DOMException.
+     */
+    if (context === "attribute" && !namespace_isValidAttributeLocalName(localName))
+      throw new InvalidCharacterError(`Invalid attribute local name: ${localName}.`)
+    if (context === "element" && !namespace_isValidElementLocalName(localName))
+      throw new InvalidCharacterError(`Invalid element local name: ${localName}.`)
+
+    parts = [prefix, localName]
+    _cacheSet(cache, qualifiedName, parts)
+  }
+  const [prefix, localName] = parts
 
   /**
    * 8. If prefix is non-null and namespace is null, then throw a
@@ -148,18 +157,38 @@ export function namespace_validateAndExtract(namespace: string | null, qualified
 
 /**
  * Extracts a prefix and localName from the given qualified name.
- * 
+ *
  * @param qualifiedName - qualified name
- * 
+ *
  * @returns an tuple with `prefix` and `localName`.
  */
 export function namespace_extractQName(qualifiedName: string): [string | null, string] {
 
-  namespace_validate(qualifiedName)
+  let result = _qNameCache.get(qualifiedName)
+  if (result === undefined) {
+    namespace_validate(qualifiedName)
 
-  const parts = qualifiedName.split(':')
-  const prefix = (parts.length === 2 ? parts[0] : null)
-  const localName = (parts.length === 2 ? parts[1] : qualifiedName)
+    const parts = qualifiedName.split(':')
+    const prefix = (parts.length === 2 ? parts[0] : null)
+    const localName = (parts.length === 2 ? parts[1] : qualifiedName)
 
-  return [prefix, localName]
+    result = [prefix, localName]
+    _cacheSet(_qNameCache, qualifiedName, result)
+  }
+
+  // a copy, so callers can not change the cached tuple
+  return [result[0], result[1]]
+}
+
+// cache names as they repeat heavily in XML documents
+const _maxCacheSize = 1000
+const _qNameCache = new Map<string, [string | null, string]>()
+const _elementNameCache = new Map<string, [string | null, string]>()
+const _attributeNameCache = new Map<string, [string | null, string]>()
+
+function _cacheSet(cache: Map<string, [string | null, string]>, key: string,
+  value: [string | null, string]): void {
+  // drops the whole cache when full
+  if (cache.size >= _maxCacheSize) cache.clear()
+  cache.set(key, value)
 }

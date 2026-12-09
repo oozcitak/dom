@@ -66,7 +66,7 @@ export function dom_runAttributeChangeSteps(element: Element, localName: string,
   updateAnElementID.call(element, element, localName, value, namespace)
 
   // run custom steps
-  for (const step of element._attributeChangeSteps) {
+  for (const step of element.__attributeChangeSteps || []) {
     step.call(element, element, localName, oldValue, value, namespace)
   }
 }
