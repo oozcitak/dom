@@ -17,7 +17,7 @@ const todos: Record<string, string> = {
   "A valid surrogate pair is preserved": "querySelector is not supported",
   "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
   "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",
-  "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "xmlns=\"\" is dropped",
+  "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "conflicts with the redundant xmlns test, see w3c/DOM-Parsing#47",
 }
 
 /** Runs a WPT test with node:test. */
