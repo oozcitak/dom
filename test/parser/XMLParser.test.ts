@@ -6,15 +6,7 @@ $$.suite('XMLParser', () => {
     const xmlStr = $$.t`
       <?xml version="1.0"?>
       <!DOCTYPE root PUBLIC "pubid" "sysid">
-      <root>
-        <node att="val"/>
-        <!-- same node below -->
-        <node att="val" att2='val2'/>
-        <?kidding itwas="different"?>
-        <?forreal?>
-        <![CDATA[here be dragons]]>
-        <text>alien's pinky toe</text>
-      </root>
+      <root><node att="val"/><!-- same node below --><node att="val" att2='val2'/><?kidding itwas="different"?><?forreal?><![CDATA[here be dragons]]><text>alien's pinky toe</text></root>
       `
     const parser = new $$.DOMParser()
     const doc = parser.parseFromString(xmlStr, "application/xml")
@@ -52,15 +44,7 @@ $$.suite('XMLParser', () => {
         <!ENTITY % ent SYSTEM "http://www.myspec.com/ent">
         <!ENTITY % ent PUBLIC "-//MY//SPEC ENT//EN" "http://www.myspec.com/ent">
       ]>
-      <root>
-        <node att="val"/>
-        <!-- same node below -->
-        <node att="val" att2='val2'/>
-        <?kidding itwas="different"?>
-        <?forreal?>
-        <![CDATA[here be dragons]]>
-        <text>alien's pinky toe</text>
-      </root>
+      <root><node att="val"/><!-- same node below --><node att="val" att2='val2'/><?kidding itwas="different"?><?forreal?><![CDATA[here be dragons]]><text>alien's pinky toe</text></root>
       `
     const parser = new $$.DOMParser()
     const doc = parser.parseFromString(xmlStr, "application/xml")
@@ -284,6 +268,30 @@ $$.suite('XMLParser', () => {
     )
   })
 
+  $$.test('decode entities and character references', () => {
+    const xmlStr = '<r a="&apos;&quot;&#9;&#x41;">&lt;&amp;&gt;&apos;&quot;&#32;&#xA;&#128512;&amp;#32;<a/></r>'
+    const doc = new $$.DOMParser().parseFromString(xmlStr, "application/xml")
+    const root = doc.documentElement as any
+
+    $$.deepEqual(root.getAttribute('a'), '\'"\tA')
+    $$.deepEqual(root.firstChild.data, '<&>\'" \n\u{1F600}&#32;')
+  })
+
+  $$.test('character reference to an invalid character', () => {
+    for (const ref of ['&#0;', '&#x110000;']) {
+      const doc = new $$.DOMParser().parseFromString(`<r>${ref}</r>`, "application/xml")
+      $$.deepEqual((doc.documentElement as any).localName, 'parsererror')
+    }
+  })
+
+  $$.test('whitespace-only text', () => {
+    const xmlStr = '<?xml version="1.0"?>\n<root>\n  <p>a <b>x</b> <i>y</i></p>\n</root>\n'
+    const doc = new $$.DOMParser().parseFromString(xmlStr, "application/xml")
+
+    $$.deepEqual(new $$.XMLSerializer().serializeToString(doc),
+      '<root>\n  <p>a <b>x</b> <i>y</i></p>\n</root>')
+  })
+
   $$.test('Tests from Canonical XML - 2', () => {
     const str = $$.t`
     <!DOCTYPE doc [<!ATTLIST e9 attr CDATA "default">]>
@@ -311,19 +319,19 @@ $$.suite('XMLParser', () => {
 
     $$.deepEqual(ser.serializeToString(doc),
       '<!DOCTYPE doc>' +
-      '<doc>' +
-         '<e1/>' +
-         '<e2/>' +
-         '<e3 name="elem3" id="elem3"/>' +
-         '<e4 name="elem4" id="elem4"/>' +
-         '<e5 a:attr="out" b:attr="sorted" attr2="all" attr="I\'m" xmlns:b="http://www.ietf.org" xmlns:a="http://www.w3.org" xmlns="http://example.org"/>' +
-         '<e6 xmlns:a="http://www.w3.org">' +
-            '<e7 xmlns="http://www.ietf.org">' +
-               '<e8 xmlns="">' +
-                  '<e9 xmlns:a="http://www.ietf.org"/>' +
-               '</e8>' +
-            '</e7>' +
-         '</e6>' +
+      '<doc>\n' +
+      '   <e1/>\n' +
+      '   <e2/>\n' +
+      '   <e3 name="elem3" id="elem3"/>\n' +
+      '   <e4 name="elem4" id="elem4"/>\n' +
+      '   <e5 a:attr="out" b:attr="sorted" attr2="all" attr="I\'m" xmlns:b="http://www.ietf.org" xmlns:a="http://www.w3.org" xmlns="http://example.org"/>\n' +
+      '   <e6 xmlns:a="http://www.w3.org">\n' +
+      '      <e7 xmlns="http://www.ietf.org">\n' +
+      '         <e8 xmlns="">\n' +
+      '            <e9 xmlns:a="http://www.ietf.org"/>\n' +
+      '         </e8>\n' +
+      '      </e7>\n' +
+      '   </e6>\n' +
       '</doc>'
     )
   })

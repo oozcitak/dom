@@ -12,20 +12,26 @@ import {
 } from "../algorithm"
 import { LocalNameSet } from "../serializer/LocalNameSet"
 
+// predefined entities and character references
+// first capture group is the entity name, second capture group is the hex value, third capture group is the decimal value
+const entityRegex = /&(?:(amp|lt|gt|apos|quot)|#x([0-9a-fA-F]+)|#([0-9]+));/g
+// decoded string lookups for serialized predefined entities
+const entityLookup: { [key: string]: string } = { amp: "&", lt: "<", gt: ">", apos: "'", quot: '"' }
+
 /**
  * Represents a parser for XML content.
- * 
+ *
  * See: https://html.spec.whatwg.org/#xml-parser
  */
 export class XMLParserImpl {
 
-  /** 
+  /**
    * Parses XML content.
-   * 
+   *
    * @param source - a string containing XML content
    */
   parse(source: string): Document {
-    const lexer = new XMLStringLexer(source, { skipWhitespaceOnlyText: true })
+    const lexer = new XMLStringLexer(source)
 
     const doc = create_document()
 
@@ -80,6 +86,8 @@ export class XMLParserImpl {
           break
         case TokenType.Text:
           const text = <TextToken>token
+          // whitespace outside the document element is not part of the tree
+          if (context === doc && /^[ \t\n\r]+$/.test(text.data)) break
           if (!xml_isLegalChar(text.data)) {
             throw new Error("Text data contains invalid characters.")
           }
@@ -185,24 +193,27 @@ export class XMLParserImpl {
   }
 
   /**
-   * Decodes serialized text.
-   * 
-   * @param text - text value to serialize
+   * Decodes predefined entities and character references in text.
+   *
+   * @param text - text value to decode
    */
   private _decodeText(text: string): string {
-    return text == null ? text : text.replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&')
+    return text == null ? text : text.replace(entityRegex, (_match, name, hex, dec) => {
+      if (name) return entityLookup[name]
+      const char = String.fromCodePoint(parseInt(hex || dec, hex ? 16 : 10))
+      if (!xml_isLegalChar(char)) {
+        throw new Error("Character reference refers to an invalid character.")
+      }
+      return char
+    })
   }
 
   /**
    * Decodes serialized attribute value.
-   * 
-   * @param text - attribute value to serialize
+   *
+   * @param text - attribute value to decode
    */
   private _decodeAttributeValue(text: string): string {
-    return text == null ? text : text.replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&')
+    return this._decodeText(text)
   }
 }
