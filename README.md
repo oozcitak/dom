@@ -8,7 +8,7 @@ A Javascript implementation of the [DOM Living Standard](https://dom.spec.whatwg
 [![Code Coverage](https://codecov.io/gh/oozcitak/dom/branch/master/graph/badge.svg)](https://codecov.io/gh/oozcitak/dom)
 
 # Version
-Current version implements the standard as of commit [57512fa](https://dom.spec.whatwg.org/commit-snapshots/57512fac17cf2f1c4c85be4aec178c8086ee5ee4/) (Last Updated 24 September 2019).
+Current version implements the standard as of commit [c970de8](https://dom.spec.whatwg.org/commit-snapshots/c970de8d8f9a5353f00074271aced123fd1b5948/) (Last Updated 8 December 2026).
 
 This DOM implementation is for _XML documents only_.
 
