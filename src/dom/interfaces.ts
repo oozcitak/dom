@@ -396,7 +396,7 @@ export interface AbortController {
    * Sets the aborted flag and signals any observers that the associated
    * activity is to be aborted.
    */
-  abort(): void
+  abort(reason?: any): void
 
   _signal: AbortSignal
 }
@@ -412,12 +412,25 @@ export interface AbortSignal extends EventTarget {
   readonly aborted: boolean
 
   /**
+   * Returns the abort reason.
+   */
+  readonly reason: any
+
+  /**
+   * Throws the abort reason if the signal is aborted; otherwise does nothing.
+   */
+  throwIfAborted(): void
+
+  /**
    * Raises an event when the controller has aborted.
    */
   onabort: EventHandler
 
-  _abortedFlag: boolean
+  _abortReason: any
   _abortAlgorithms: Set<(...args: any[]) => any>
+  _dependent: boolean
+  _sourceSignals: Set<AbortSignal>
+  _dependentSignals: Set<WeakRef<AbortSignal>>
 }
 
 /**

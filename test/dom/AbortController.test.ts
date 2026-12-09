@@ -49,4 +49,51 @@ $$.suite('AbortController', () => {
     controller.abort()
   })
 
+  $$.test('abort reason', () => {
+    const controller = new $$.AbortController()
+    controller.abort('why')
+    $$.deepEqual(controller.signal.aborted, true)
+    $$.deepEqual(controller.signal.reason, 'why')
+    $$.throws(() => controller.signal.throwIfAborted(), (e: any) => e === 'why')
+
+    const other = new $$.AbortController()
+    $$.deepEqual(other.signal.reason, undefined)
+    $$.doesNotThrow(() => other.signal.throwIfAborted())
+    other.abort()
+    $$.deepEqual(other.signal.reason instanceof AbortError, true)
+  })
+
+  $$.test('AbortSignal.abort()', () => {
+    const signal = $$.AbortSignal.abort()
+    $$.deepEqual(signal.aborted, true)
+    $$.deepEqual(signal.reason instanceof AbortError, true)
+    $$.deepEqual($$.AbortSignal.abort(42).reason, 42)
+  })
+
+  $$.test('AbortSignal.timeout()', async () => {
+    const signal = $$.AbortSignal.timeout(1)
+    $$.deepEqual(signal.aborted, false)
+    await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve()))
+    $$.deepEqual((signal.reason as any).name, 'TimeoutError')
+  })
+
+  $$.test('AbortSignal.any()', () => {
+    const c1 = new $$.AbortController()
+    const c2 = new $$.AbortController()
+    const any = $$.AbortSignal.any([c1.signal, c2.signal])
+    const nested = $$.AbortSignal.any([any])
+    let events = 0
+    any.addEventListener('abort', () => events++)
+    nested.addEventListener('abort', () => events++)
+    c2.abort('second')
+    $$.deepEqual(any.reason, 'second')
+    $$.deepEqual(nested.reason, 'second')
+    $$.deepEqual(events, 2)
+    c1.abort('first')
+    $$.deepEqual(any.reason, 'second')
+
+    const already = $$.AbortSignal.any([$$.AbortSignal.abort('x')])
+    $$.deepEqual(already.reason, 'x')
+  })
+
 })

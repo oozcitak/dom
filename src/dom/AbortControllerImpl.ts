@@ -24,8 +24,11 @@ export class AbortControllerImpl implements AbortController {
   get signal(): AbortSignal { return this._signal }
 
   /** @inheritdoc */
-  abort(): void {
-    abort_signalAbort(this._signal)
+  abort(reason?: any): void {
+    /**
+     * Signal abort on this’s signal with reason if it is given.
+     */
+    abort_signalAbort(this._signal, reason)
   }
 
 }
