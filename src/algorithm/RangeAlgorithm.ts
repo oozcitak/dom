@@ -1,3 +1,4 @@
+import { dom } from "../dom/DOMImpl"
 import {
   Node, AbstractRange, DocumentFragment, CharacterData, Range, BoundaryPoint,
   BoundaryPosition
@@ -325,6 +326,16 @@ export function range_extract(range: AbstractRange): DocumentFragment {
     newOffset = 1 + tree_index(referenceNode)
   }
 
+  /**
+   * 15. Set range’s start and end to (new node, new offset).
+   *
+   * The range is collapsed before mutating so that live range updates keep it
+   * valid; make sure it is tracked as a live range.
+   */
+  range._start = [newNode, newOffset]
+  range._end = [newNode, newOffset]
+  dom.rangeList.add(range as Range)
+
   if (Guard.isCharacterDataNode(firstPartiallyContainedChild)) {
     /**
      * 15. If first partially contained child is a Text, ProcessingInstruction, 
@@ -410,12 +421,6 @@ export function range_extract(range: AbstractRange): DocumentFragment {
     const subfragment = range_extract(subrange)
     mutation_append(subfragment, clone)
   }
-
-  /**
-   * 20. Set range’s start and end to (new node, new offset).
-   */
-  range._start = [newNode, newOffset]
-  range._end = [newNode, newOffset]
 
   /**
    * 21. Return fragment.
