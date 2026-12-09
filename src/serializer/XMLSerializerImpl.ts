@@ -1214,6 +1214,13 @@ export class XMLSerializerImpl implements XMLSerializer {
         result += "&lt;"
       else if (c === ">")
         result += "&gt;"
+      // not in the spec, browsers escape these so that they survive attribute value normalization
+      else if (c === "\t")
+        result += "&#x9;"
+      else if (c === "\n")
+        result += "&#xA;"
+      else if (c === "\r")
+        result += "&#xD;"
       else
         result += c
     }
