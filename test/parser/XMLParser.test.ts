@@ -262,7 +262,7 @@ $$.suite('XMLParser', () => {
       '<?xml-stylesheet href="doc.xsl"\n   type="text/xsl"   ?>' +
       '<!DOCTYPE doc SYSTEM "doc.dtd">' +
       '<doc>Hello, world!<!-- Comment 1 --></doc>' +
-      '<?pi-without-data?>' +
+      '<?pi-without-data ?>' +
       '<!-- Comment 2 -->' +
       '<!-- Comment 3 -->'
     )

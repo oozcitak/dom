@@ -18,7 +18,6 @@ const todos: Record<string, string> = {
   "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
   "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",
   "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "xmlns=\"\" is dropped",
-  "ProcessingInstruction: empty data": "no space before ?> when data is empty",
 }
 
 /** Runs a WPT test with node:test. */
