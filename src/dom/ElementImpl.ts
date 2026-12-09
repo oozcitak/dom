@@ -46,7 +46,11 @@ export class ElementImpl extends NodeImpl implements Element {
 
   _uniqueIdentifier?: string
 
-  _attributeChangeSteps: AttributeChangeStep[] = []
+  // created on first use since most elements never register any steps
+  __attributeChangeSteps?: AttributeChangeStep[]
+  get _attributeChangeSteps(): AttributeChangeStep[] {
+    return this.__attributeChangeSteps || (this.__attributeChangeSteps = [])
+  }
 
   declare _name: string
   declare _assignedSlot: Slot | null

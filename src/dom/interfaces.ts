@@ -1385,6 +1385,7 @@ export interface Element extends Node, ParentNode,
 
   _attributeList: NamedNodeMap
 
+  __attributeChangeSteps?: AttributeChangeStep[]
   _attributeChangeSteps: AttributeChangeStep[]
 
   _uniqueIdentifier?: string
