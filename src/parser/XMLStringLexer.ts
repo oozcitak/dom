@@ -217,7 +217,7 @@ export class XMLStringLexer implements XMLLexer {
    */
   private openTag(): ElementToken {
     // element name
-    this.skipSpace()
+    this.noSpaceBeforeTagName()
     const name = this.takeUntil2('>', '/', true)
     this.skipSpace()
     if (this.skipIfStartsWith('>')) {
@@ -249,7 +249,7 @@ export class XMLStringLexer implements XMLLexer {
    * 
    */
   private closeTag(): ClosingTagToken {
-    this.skipSpace()
+    this.noSpaceBeforeTagName()
     const name = this.takeUntil('>', true)
     this.skipSpace()
     if (!this.skipIfStartsWith('>')) {
@@ -342,6 +342,15 @@ export class XMLStringLexer implements XMLLexer {
   private skipSpace(): void {
     while (!this.eof() && (XMLStringLexer.isSpace(this._str[this._index]))) {
       this._index++
+    }
+  }
+
+  /**
+   * Throws if a tag name is preceded by whitespace.
+   */
+  private noSpaceBeforeTagName(): void {
+    if (XMLStringLexer.isSpace(this._str[this._index])) {
+      this.throwError('Whitespace is not allowed before tag name')
     }
   }
 

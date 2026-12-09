@@ -14,8 +14,6 @@ export const allowedTypes = ["text/xml", "application/xml", "application/xhtml+x
  */
 const todos: Record<string, string> = {
   "Parsing and serialization of doctype internal subset": "internal subset entities are not expanded",
-  "DOMParser: <parsererror> element added on error, < span>2</span>": "bad start tag is not an error",
-  "DOMParser: <parsererror> element added on error, <span>8</ span>": "bad end tag is not an error",
   "A lone surrogate is replaced with U+FFFD": "querySelector is not supported",
   "A valid surrogate pair is preserved": "querySelector is not supported",
   "Drop inconsistent xmlns=\"...\" by matching on local name": "xmlns set with setAttribute is kept",
