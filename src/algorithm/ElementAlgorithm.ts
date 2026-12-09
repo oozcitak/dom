@@ -32,153 +32,119 @@ export function element_has(attribute: Attr, element: Element): boolean {
 }
 
 /**
+ * Handles attribute changes: queues a mutation record, enqueues a custom
+ * element reaction and runs the attribute change steps.
+ *
+ * @param attribute - an attribute
+ * @param element - the element owning the attribute
+ * @param oldValue - attribute's old value
+ * @param newValue - attribute's new value
+ */
+function element_handleAttributeChanges(attribute: Attr, element: Element,
+  oldValue: string | null, newValue: string | null): void {
+  /**
+   * 1. Queue a mutation record of "attributes" for element with attribute’s
+   * local name, attribute’s namespace, oldValue, « », « », null, and null.
+   */
+  if (dom.features.mutationObservers) {
+    observer_queueAttributeMutationRecord(element,
+      attribute._localName, attribute._namespace, oldValue)
+  }
+
+  /**
+   * 2. If element is custom, then enqueue a custom element callback reaction
+   * with element, callback name "attributeChangedCallback", and « attribute’s
+   * local name, oldValue, newValue, attribute’s namespace ».
+   */
+  if (dom.features.customElements) {
+    if (Guard.isCustomElementNode(element)) {
+      customElement_enqueueACustomElementCallbackReaction(
+        element, "attributeChangedCallback",
+        [attribute._localName, oldValue, newValue, attribute._namespace])
+    }
+  }
+
+  /**
+   * 3. Run the attribute change steps with element, attribute’s local name,
+   * oldValue, newValue, and attribute’s namespace.
+   */
+  if (dom.features.steps) {
+    dom_runAttributeChangeSteps(element, attribute._localName,
+      oldValue, newValue, attribute._namespace)
+  }
+}
+
+/**
  * Changes the value of an attribute node.
- * 
+ *
  * @param attribute - an attribute node
  * @param element - an element node
  * @param value - attribute value
  */
 export function element_change(attribute: Attr, element: Element, value: string): void {
   /**
-   * 1. Queue an attribute mutation record for element with attribute’s 
-   * local name, attribute’s namespace, and attribute’s value.
+   * 1. Let oldValue be attribute’s value.
+   * 2. Set attribute’s value to value.
+   * 3. Handle attribute changes for attribute with attribute’s element,
+   * oldValue, and value.
    */
-  if (dom.features.mutationObservers) {
-    observer_queueAttributeMutationRecord(element,
-      attribute._localName, attribute._namespace, attribute._value)
-  }
-
-  /**
-   * 2. If element is custom, then enqueue a custom element callback reaction
-   * with element, callback name "attributeChangedCallback", and an argument
-   * list containing attribute’s local name, attribute’s value, value, and
-   * attribute’s namespace.
-   */
-  if (dom.features.customElements) {
-    if (Guard.isCustomElementNode(element)) {
-      customElement_enqueueACustomElementCallbackReaction(
-        element, "attributeChangedCallback",
-        [attribute._localName, attribute._value, value, attribute._namespace])
-    }
-  }
-
-  /**
-   * 3. Run the attribute change steps with element, attribute’s local name,
-   * attribute’s value, value, and attribute’s namespace.
-   * 4. Set attribute’s value to value.
-   */
-  if (dom.features.steps) {
-    dom_runAttributeChangeSteps(element, attribute._localName,
-      attribute._value, value, attribute._namespace)
-  }
-
+  const oldValue = attribute._value
   attribute._value = value
+  element_handleAttributeChanges(attribute, element, oldValue, value)
 }
 
 /**
  * Appends an attribute to an element node.
- * 
+ *
  * @param attribute - an attribute
  * @param element - an element to receive the attribute
  */
 export function element_append(attribute: Attr, element: Element): void {
   /**
-   * 1. Queue an attribute mutation record for element with attribute’s
-   * local name, attribute’s namespace, and null.
-   */
-  if (dom.features.mutationObservers) {
-    observer_queueAttributeMutationRecord(element,
-      attribute._localName, attribute._namespace, null)
-  }
-
-  /**
-   * 2. If element is custom, then enqueue a custom element callback reaction
-   * with element, callback name "attributeChangedCallback", and an argument
-   * list containing attribute’s local name, null, attribute’s value, and
-   * attribute’s namespace.
-   */
-  if (dom.features.customElements) {
-    if (Guard.isCustomElementNode(element)) {
-      customElement_enqueueACustomElementCallbackReaction(
-        element, "attributeChangedCallback",
-        [attribute._localName, null, attribute._value, attribute._namespace])
-    }
-  }
-
-  /**
-   * 3. Run the attribute change steps with element, attribute’s local name,
-   * null, attribute’s value, and attribute’s namespace.
-   */
-  if (dom.features.steps) {
-    dom_runAttributeChangeSteps(element, attribute._localName, null,
-      attribute._value, attribute._namespace)
-  }
-
-  /**
-   * 4. Append attribute to element’s attribute list.
-   * 5. Set attribute’s element to element.
+   * 1. Append attribute to element’s attribute list.
+   * 2. Set attribute’s element to element.
+   * 3. Set attribute’s node document to element’s node document.
    */
   element._attributeList._asArray().push(attribute)
   attribute._element = element
+  attribute._nodeDocument = element._nodeDocument
 
   // mark that the document has namespaces
   if (!element._nodeDocument._hasNamespaces && (attribute._namespace !== null ||
     attribute._namespacePrefix !== null || attribute._localName === "xmlns")) {
     element._nodeDocument._hasNamespaces = true
   }
+
+  /**
+   * 4. Handle attribute changes for attribute with element, null, and
+   * attribute’s value.
+   */
+  element_handleAttributeChanges(attribute, element, null, attribute._value)
 }
 
 /**
  * Removes an attribute from an element node.
- * 
+ *
  * @param attribute - an attribute
  * @param element - an element to receive the attribute
  */
 export function element_remove(attribute: Attr, element: Element): void {
   /**
-   * 1. Queue an attribute mutation record for element with attribute’s 
-   * local name, attribute’s namespace, and attribute’s value.
-   */
-  if (dom.features.mutationObservers) {
-    observer_queueAttributeMutationRecord(element,
-      attribute._localName, attribute._namespace, attribute._value)
-  }
-
-  /**
-   * 2. If element is custom, then enqueue a custom element callback reaction
-   * with element, callback name "attributeChangedCallback", and an argument
-   * list containing attribute’s local name, attribute’s value, null,
-   * and attribute’s namespace.
-   */
-  if (dom.features.customElements) {
-    if (Guard.isCustomElementNode(element)) {
-      customElement_enqueueACustomElementCallbackReaction(
-        element, "attributeChangedCallback",
-        [attribute._localName, attribute._value, null, attribute._namespace])
-    }
-  }
-
-  /**
-   * 3. Run the attribute change steps with element, attribute’s local name,
-   * attribute’s value, null, and attribute’s namespace.
-   */
-  if (dom.features.steps) {
-    dom_runAttributeChangeSteps(element, attribute._localName,
-      attribute._value, null, attribute._namespace)
-  }
-
-  /**
-   * 3. Remove attribute from element’s attribute list.
-   * 5. Set attribute’s element to null.
+   * 1. Let element be attribute’s element.
+   * 2. Remove attribute from element’s attribute list.
+   * 3. Set attribute’s element to null.
+   * 4. Handle attribute changes for attribute with element, attribute’s
+   * value, and null.
    */
   const index = element._attributeList._asArray().indexOf(attribute)
   element._attributeList._asArray().splice(index, 1)
   attribute._element = null
+  element_handleAttributeChanges(attribute, element, attribute._value, null)
 }
 
 /**
  * Replaces an attribute with another of an element node.
- * 
+ *
  * @param oldAttr - old attribute
  * @param newAttr - new attribute
  * @param element - an element to receive the attribute
@@ -186,54 +152,31 @@ export function element_remove(attribute: Attr, element: Element): void {
 export function element_replace(oldAttr: Attr, newAttr: Attr,
   element: Element): void {
   /**
-   * 1. Queue an attribute mutation record for element with oldAttr’s 
-   * local name, oldAttr’s namespace, and oldAttr’s value.
-   */
-  if (dom.features.mutationObservers) {
-    observer_queueAttributeMutationRecord(element,
-      oldAttr._localName, oldAttr._namespace, oldAttr._value)
-  }
-
-  /**
-   * 2. If element is custom, then enqueue a custom element callback reaction 
-   * with element, callback name "attributeChangedCallback", and an argument 
-   * list containing oldAttr’s local name, oldAttr’s value, newAttr’s value, 
-   * and oldAttr’s namespace.
-   */
-  if (dom.features.customElements) {
-    if (Guard.isCustomElementNode(element)) {
-      customElement_enqueueACustomElementCallbackReaction(
-        element, "attributeChangedCallback",
-        [oldAttr._localName, oldAttr._value, newAttr._value, oldAttr._namespace])
-    }
-  }
-
-  /**
-   * 3. Run the attribute change steps with element, oldAttr’s local name, 
-   * oldAttr’s value, newAttr’s value, and oldAttr’s namespace.
-   */
-  if (dom.features.steps) {
-    dom_runAttributeChangeSteps(element, oldAttr._localName,
-      oldAttr._value, newAttr._value, oldAttr._namespace)
-  }
-
-  /**
-   * 4. Replace oldAttr by newAttr in element’s attribute list.
-   * 5. Set oldAttr’s element to null.
-   * 6. Set newAttr’s element to element.
+   * 1. Let element be oldAttribute’s element.
+   * 2. Replace oldAttribute by newAttribute in element’s attribute list.
+   * 3. Set newAttribute’s element to element.
+   * 4. Set newAttribute’s node document to element’s node document.
+   * 5. Set oldAttribute’s element to null.
    */
   const index = element._attributeList._asArray().indexOf(oldAttr)
   if (index !== -1) {
     element._attributeList._asArray()[index] = newAttr
   }
-  oldAttr._element = null
   newAttr._element = element
+  newAttr._nodeDocument = element._nodeDocument
+  oldAttr._element = null
 
   // mark that the document has namespaces
   if (!element._nodeDocument._hasNamespaces && (newAttr._namespace !== null ||
     newAttr._namespacePrefix !== null || newAttr._localName === "xmlns")) {
     element._nodeDocument._hasNamespaces = true
   }
+
+  /**
+   * 6. Handle attribute changes for oldAttribute with element, oldAttribute’s
+   * value, and newAttribute’s value.
+   */
+  element_handleAttributeChanges(oldAttr, element, oldAttr._value, newAttr._value)
 }
 
 /**
