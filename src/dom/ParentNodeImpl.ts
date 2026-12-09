@@ -4,7 +4,7 @@ import {
   create_htmlCollection, create_nodeListStatic,
   parentNode_convertNodesIntoANode, selectors_scopeMatchASelectorsString,
   mutation_preInsert, mutation_append, mutation_ensurePreInsertionValidity,
-  mutation_replaceAll, mutation_move
+  mutation_replaceAll, mutation_move, tree_childNodes
 } from "../algorithm"
 
 /**
@@ -65,7 +65,7 @@ export class ParentNodeImpl implements ParentNode {
      * children of context object that are elements.
      */
     let count = 0
-    for (const childNode of Cast.asNode(this)._children) {
+    for (let childNode = Cast.asNode(this)._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       if (Guard.isElementNode(childNode))
         count++
     }
@@ -112,7 +112,7 @@ export class ParentNodeImpl implements ParentNode {
     const node = Cast.asNode(this)
 
     const childNode = parentNode_convertNodesIntoANode(nodes, node._nodeDocument)
-    mutation_ensurePreInsertionValidity(childNode, node, null, Array.from(node._children) as Node[])
+    mutation_ensurePreInsertionValidity(childNode, node, null, tree_childNodes(node))
     mutation_replaceAll(childNode, node)
   }
 

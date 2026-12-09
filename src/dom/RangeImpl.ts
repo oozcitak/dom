@@ -452,7 +452,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
     /**
      * 4. If newParent has children, then replace all with null within newParent.
      */
-    if ((newParent)._children.size !== 0) {
+    if ((newParent)._firstChild !== null) {
       mutation_replaceAll(null, newParent)
     }
 

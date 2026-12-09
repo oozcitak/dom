@@ -161,7 +161,7 @@ export function node_clone(node: Node, document: Document | null = null,
    * and excludeDescendant.
    */
   if (subtree) {
-    for (const child of node._children) {
+    for (let child = node._firstChild; child !== null; child = child._nextSibling) {
       if (excludeDescendant !== null && excludeDescendant(child)) continue
       node_clone(child, document, true, copy, excludeDescendant)
     }
@@ -235,17 +235,13 @@ export function node_equals(a: Node, b: Node): boolean {
    * 4. A and B have the same number of children.
    * 5. Each child of A equals the child of B at the identical index.
    */
-  if (a._children.size !== b._children.size) return false
-  const itA = a._children[Symbol.iterator]()
-  const itB = b._children[Symbol.iterator]()
-  let resultA = itA.next()
-  let resultB = itB.next()
-  while (!resultA.done && !resultB.done) {
-    const child1 = resultA.value
-    const child2 = resultB.value
+  if (a._childCount !== b._childCount) return false
+  let child1 = a._firstChild
+  let child2 = b._firstChild
+  while (child1 !== null && child2 !== null) {
     if (!node_equals(child1, child2)) return false
-    resultA = itA.next()
-    resultB = itB.next()
+    child1 = child1._nextSibling
+    child2 = child2._nextSibling
   }
 
   return true

@@ -30,7 +30,7 @@ export class NodeListImpl implements NodeList {
      * The length attribute must return the number of nodes represented 
      * by the collection.
      */
-    return this._root._children.size
+    return this._root._childCount
   }
 
   /** @inheritdoc */
@@ -124,7 +124,7 @@ export class NodeListImpl implements NodeList {
 
   /** @inheritdoc */
   [Symbol.iterator](): Iterator<Node> {
-    return this._root._children[Symbol.iterator]()
+    return new ChildNodesIterator(this._root._firstChild)
   }
 
   /** @inheritdoc */
@@ -135,7 +135,7 @@ export class NodeListImpl implements NodeList {
     }
 
     let index = 0
-    for (const node of this._root._children) {
+    for (let node = this._root._firstChild; node !== null; node = node._nextSibling) {
       callback.call(thisArg, node, index++, this)
     }
   }
@@ -188,4 +188,21 @@ export class NodeListImpl implements NodeList {
   static _create(root: Node): NodeListImpl {
     return new NodeListImpl(root)
   }
+}
+
+/**
+ * Iterates over children by following sibling links.
+ */
+class ChildNodesIterator implements IterableIterator<Node> {
+  constructor(private _next: Node | null) { }
+
+  next(): IteratorResult<Node> {
+    const value = this._next
+    if (value === null) return { done: true, value: undefined }
+    // read the next sibling now, so removing the current node does not end the iteration
+    this._next = value._nextSibling
+    return { done: false, value }
+  }
+
+  [Symbol.iterator](): IterableIterator<Node> { return this }
 }

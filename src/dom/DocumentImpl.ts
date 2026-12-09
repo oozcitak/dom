@@ -32,7 +32,6 @@ import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
 export class DocumentImpl extends NodeImpl implements Document {
 
   declare _nodeType: NodeType
-  _children: any = new Set<Node>()
 
   _encoding = {
     name: "UTF-8",
@@ -131,7 +130,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * The doctype attribute’s getter must return the child of the document
      * that is a doctype, and null otherwise.
      */
-    for (const child of this._children) {
+    for (let child = this._firstChild; child !== null; child = child._nextSibling) {
       if (Guard.isDocumentTypeNode(child))
         return child
     }

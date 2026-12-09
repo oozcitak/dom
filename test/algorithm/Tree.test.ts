@@ -7,6 +7,15 @@ import {
   tree_getCommonAncestor
 } from "../../src/algorithm"
 
+function appendUnchecked(parent: any, node: any): void {
+  // this is a hack to bypass the validation in appendChild() and build invalid trees for testing
+  node._parent = parent
+  node._previousSibling = parent._lastChild
+  if (parent._lastChild) parent._lastChild._nextSibling = node; else parent._firstChild = node
+  parent._lastChild = node
+  parent._childCount++
+}
+
 $$.suite('Tree', () => {
 
   $$.test('getDescendantNodes()', () => {
@@ -305,10 +314,8 @@ $$.suite('Tree', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const doctype1 = $$.dom.createDocumentType('root', 'pub', 'sys') as any
     const doctype2 = $$.dom.createDocumentType('root', 'pub', 'sys') as any
-    doc._children.add(doctype1)
-    doc._children.add(doctype2)
-    doctype1._parent = doc
-    doctype2._parent = doc
+    appendUnchecked(doc, doctype1)
+    appendUnchecked(doc, doctype2)
     $$.deepEqual(tree_isConstrained(doc as any), false)
   })
 
@@ -316,10 +323,8 @@ $$.suite('Tree', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const ele = doc.createElement('root') as any
     const doctype = $$.dom.createDocumentType('root', 'pub', 'sys') as any
-    doc._children.add(ele)
-    doc._children.add(doctype)
-    ele._parent = doc
-    doctype._parent = doc
+    appendUnchecked(doc, ele)
+    appendUnchecked(doc, doctype)
     $$.deepEqual(tree_isConstrained(doc), false)
   })
 
@@ -327,26 +332,22 @@ $$.suite('Tree', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const ele1 = doc.createElement('root') as any
     const ele2 = doc.createElement('root') as any
-    doc._children.add(ele1)
-    doc._children.add(ele2)
-    ele1._parent = doc
-    ele2._parent = doc
+    appendUnchecked(doc, ele1)
+    appendUnchecked(doc, ele2)
     $$.deepEqual(tree_isConstrained(doc), false)
   })
 
   $$.test('isConstrained() - text at root level', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const node = doc.createTextNode('root') as any
-    doc._children.add(node)
-    node._parent = doc
+    appendUnchecked(doc, node)
     $$.deepEqual(tree_isConstrained(doc), false)
   })
 
   $$.test('isConstrained() - CDATA at root level', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const node = doc.createCDATASection('root') as any
-    doc._children.add(node)
-    node._parent = doc
+    appendUnchecked(doc, node)
     $$.deepEqual(tree_isConstrained(doc), false)
   })
 
@@ -354,8 +355,7 @@ $$.suite('Tree', () => {
     const doc = $$.dom.createDocument('ns', '') as any
     const frag = doc.createDocumentFragment() as any
     const doctype = $$.dom.createDocumentType('root', 'pub', 'sys') as any
-    frag._children.add(doctype)
-    doctype._parent = frag
+    appendUnchecked(frag, doctype)
     $$.deepEqual(tree_isConstrained(frag), false)
   })
 
@@ -366,8 +366,7 @@ $$.suite('Tree', () => {
     const ele = doc.createElement('root') as any
     doc.appendChild(de)
     de.appendChild(ele)
-    de._children.add(doctype)
-    doctype._parent = ele
+    appendUnchecked(de, doctype)
     $$.deepEqual(tree_isConstrained(doc), false)
   })
 

@@ -511,7 +511,7 @@ export class XMLSerializerImpl implements XMLSerializer {
     if (isHTML && node.localName === "template") {
       // TODO: serialize template contents
     } else {
-      for (const childNode of node._children || node.childNodes) {
+      for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
         markup += this._serializeNodeNS(childNode, inheritedNS, map, prefixIndex, requireWellFormed)
       }
     }
@@ -567,7 +567,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Return the value of serialized document.
     */
     let serializedDocument = ""
-    for (const childNode of node._children || node.childNodes) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       serializedDocument += this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }
@@ -663,7 +663,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Return the value of markup.
      */
     let markup = ""
-    for (const childNode of node._children || node.childNodes) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       markup += this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }
@@ -1317,7 +1317,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * tag flag to true.
      * 16. Append ">" (U+003E GREATER-THAN SIGN) to markup.
      */
-    if (node._children.size === 0) {
+    if (node._firstChild === null) {
       markup += "/"
       skipEndTag = true
     }
@@ -1344,7 +1344,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * providing inherited ns, map, prefix index, and the require well-formed 
      * flag.
      */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       markup += this._serializeNode(childNode, requireWellFormed)
     }
 
@@ -1394,7 +1394,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Return the value of serialized document.
     */
     let serializedDocument = ""
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       serializedDocument += this._serializeNode(childNode, requireWellFormed)
     }
     return serializedDocument
@@ -1417,7 +1417,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Return the value of markup.
      */
     let markup = ""
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       markup += this._serializeNode(childNode, requireWellFormed)
     }
     return markup

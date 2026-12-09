@@ -3,13 +3,12 @@ import { HierarchyRequestError, NotFoundError } from "../dom/DOMException"
 import { NodeType, Node, Element } from "../dom/interfaces"
 import { Guard } from "../util"
 import { isEmpty } from "@oozcitak/util"
-import { set as infraSet } from "@oozcitak/infra"
 import {
   customElement_enqueueACustomElementCallbackReaction,
   customElement_tryToUpgrade
 } from "./CustomElementAlgorithm"
 import {
-  tree_index, tree_rootNode, tree_isDescendantOf,
+  tree_index, tree_rootNode, tree_isDescendantOf, tree_childNodes,
   tree_getFirstDescendantNode, tree_getNextDescendantNode,
   tree_isHostIncludingAncestorOf
 } from "./TreeAlgorithm"
@@ -98,7 +97,7 @@ export function mutation_ensurePreInsertionValidity(node: Node, parent: Node,
 
   const isExcluded = (n: Node) => childrenToExclude.includes(n)
   const hasChild = (type: NodeType) => {
-    for (const c of parent._children) {
+    for (let c = parent._firstChild; c !== null; c = c._nextSibling) {
       if (c._nodeType === type && !isExcluded(c)) return true
     }
     return false
@@ -112,7 +111,7 @@ export function mutation_ensurePreInsertionValidity(node: Node, parent: Node,
    */
   if (nodeNodeType === NodeType.DocumentFragment) {
     let eleCount = 0
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       if (childNode._nodeType === NodeType.Element)
         eleCount++
       else if (Guard.isTextNode(childNode))
@@ -220,7 +219,7 @@ export function mutation_insert(node: Node, parent: Node, child: Node | null,
    * 3. If count is 0, then return.
    */
   const nodes = node._nodeType === NodeType.DocumentFragment ?
-    Array.from(node._children) as Node[] : [node]
+    tree_childNodes(node) : [node]
   const count = nodes.length
   if (count === 0) return
 
@@ -275,7 +274,6 @@ export function mutation_insert(node: Node, parent: Node, child: Node | null,
    */
   const previousSibling = (child ? child._previousSibling : parent._lastChild)
 
-  let index = child === null ? -1 : tree_index(child)
   /**
    * 7. For each node in nodes, in tree order:
    */
@@ -285,12 +283,6 @@ export function mutation_insert(node: Node, parent: Node, child: Node | null,
      * 7.3. Otherwise, insert node into parent’s children before child’s
      * index.
      */
-    if (child === null) {
-      infraSet.append(parent._children, node)
-    } else {
-      infraSet.insert(parent._children, node, index)
-      index++
-    }
     linkChild(node, parent, child)
     runInsertSteps(node, parent)
   }
@@ -341,7 +333,6 @@ function mutation_insert_single(node: Node, parent: Node,
   /**
    * 7.2. Append node to parent’s children.
    */
-  parent._children.add(node)
   linkChild(node, parent, null)
   runInsertSteps(node, parent)
 
@@ -379,6 +370,7 @@ function linkChild(node: Node, parent: Node, child: Node | null): void {
   }
 
   node._parent = parent
+  parent._childCount++
   const prev = (child ? child._previousSibling : parent._lastChild)
   node._previousSibling = prev
   node._nextSibling = child
@@ -572,11 +564,6 @@ export function mutation_move(node: Node, newParent: Node, child: Node | null): 
    * index.
    */
   const newPreviousSibling = child !== null ? child._previousSibling : newParent._lastChild
-  if (child === null) {
-    infraSet.append(newParent._children, node)
-  } else {
-    infraSet.insert(newParent._children, node, tree_index(child))
-  }
   linkChild(node, newParent, child)
 
   if (dom.features.slots) {
@@ -680,7 +667,7 @@ export function mutation_replace(child: Node, node: Node,
    * otherwise « node ».
    */
   const nodes = node._nodeType === NodeType.DocumentFragment ?
-    Array.from(node._children) as Node[] : [node]
+    tree_childNodes(node) : [node]
 
   /**
    * 9. Insert node into parent before referenceChild with suppressObservers
@@ -717,10 +704,10 @@ export function mutation_replaceAll(node: Node | null, parent: Node): void {
    * children.
    * 4. Otherwise, if node is non-null, set addedNodes to « node ».
    */
-  const removedNodes: Node[] = Array.from(parent._children)
+  const removedNodes: Node[] = tree_childNodes(parent)
   let addedNodes: Node[] = []
   if (node && node._nodeType === NodeType.DocumentFragment) {
-    addedNodes = Array.from(node._children) as Node[]
+    addedNodes = tree_childNodes(node)
   } else if (node !== null) {
     addedNodes.push(node)
   }
@@ -870,7 +857,7 @@ function detachChild(node: Node, parent: Node): void {
    * Remove node from its parent’s children.
    */
   node._parent = null
-  parent._children.delete(node)
+  parent._childCount--
 
   const prev = node._previousSibling
   const next = node._nextSibling

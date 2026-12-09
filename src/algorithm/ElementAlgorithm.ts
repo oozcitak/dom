@@ -468,7 +468,7 @@ export function element_createAnElement(document: Document, localName: string,
          * a "NotSupportedError" DOMException.
          */
         if (result._attributeList.length !== 0) throw new NotSupportedError("Custom element already has attributes.")
-        if (result._children.size !== 0) throw new NotSupportedError("Custom element already has child nodes.")
+        if (result._firstChild !== null) throw new NotSupportedError("Custom element already has child nodes.")
         if (result._parent !== null) throw new NotSupportedError("Custom element already has a parent node.")
         if (result._nodeDocument !== document) throw new NotSupportedError("Custom element is already in a document.")
         if (result._localName !== localName) throw new NotSupportedError("Custom element has a different local name.")

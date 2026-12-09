@@ -681,7 +681,7 @@ export interface Node extends EventTarget {
    */
   _nodeType: NodeType
   _parent: Node | null
-  _children: any
+  _childCount: number
   _firstChild: Node | null
   _lastChild: Node | null
   _previousSibling: Node | null

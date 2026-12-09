@@ -91,4 +91,28 @@ $$.suite('NodeList', () => {
     $$.deepEqual(arr, [[0, ele1], [1, ele2], [2, ele3], [3, ele4], [4, ele5]])
   })
 
+  $$.test('children view tracks inserts and removals', () => {
+    const parent = doc.createElement('parent')
+    const a = doc.createElement('a')
+    const b = doc.createElement('b')
+    const c = doc.createElement('c')
+    parent.append(a, c)
+    parent.insertBefore(b, c)
+    $$.deepEqual(parent.childNodes.length, 3)
+    $$.deepEqual([...parent.childNodes], [a, b, c])
+    parent.removeChild(b)
+    $$.deepEqual(parent.childNodes.length, 2)
+    $$.deepEqual([...parent.childNodes], [a, c])
+  })
+
+  $$.test('removing each child while iterating', () => {
+    const parent = doc.createElement('parent')
+    parent.append(doc.createElement('a'), doc.createElement('b'), doc.createElement('c'))
+    for (const child of parent.childNodes) {
+      parent.removeChild(child)
+    }
+    $$.deepEqual(parent.childNodes.length, 0)
+    $$.deepEqual(parent.firstChild, null)
+  })
+
 })
