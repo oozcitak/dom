@@ -46,7 +46,8 @@ export interface Window extends EventTarget {
   _currentEvent?: Event
   _signalSlots: Set<Slot>
   _mutationObserverMicrotaskQueued: boolean
-  _mutationObservers: Set<MutationObserver>
+  _pendingMutationObservers: Set<MutationObserver>
+  _mutationObserverCounter: number
 
   _associatedDocument: Document
 
@@ -232,7 +233,9 @@ export interface MutationObserver {
   takeRecords(): MutationRecord[]
 
   _callback: MutationCallback
+  _creationIndex: number
   _nodeList: Node[]
+  _transientNodeSet: Set<Node>
   _recordQueue: MutationRecord[]
 }
 

@@ -3,7 +3,8 @@ import {
   Node, MutationObserverInit, MutationRecord, MutationCallback, MutationObserver
 } from "./interfaces"
 import { Guard } from "../util"
-import { list as infraList, set as infraSet } from "@oozcitak/infra"
+import { list as infraList } from "@oozcitak/infra"
+import { observer_removeTransientRegisteredObservers } from "../algorithm/MutationObserverAlgorithm"
 
 /**
  * Represents an object that can be used to observe mutations to the tree of
@@ -12,7 +13,9 @@ import { list as infraList, set as infraSet } from "@oozcitak/infra"
 export class MutationObserverImpl implements MutationObserver {
 
   _callback: MutationCallback
+  _creationIndex: number
   _nodeList: Node[] = []
+  _transientNodeSet = new Set<Node>()
   _recordQueue: MutationRecord[] = []
 
   /**
@@ -22,13 +25,14 @@ export class MutationObserverImpl implements MutationObserver {
    */
   public constructor(callback: MutationCallback) {
     /**
-     * 1. Let mo be a new MutationObserver object whose callback is callback.
-     * 2. Append mo to mo’s relevant agent’s mutation observers.
-     * 3. Return mo.
+     * 1. Set this's callback to callback.
+     * 2. Set this's creation index to this's relevant agent's mutation
+     * observer counter.
+     * 3. Increase this's relevant agent's mutation observer counter by 1.
      */
     this._callback = callback
     const window = dom.window
-    infraSet.append(window._mutationObservers, this)
+    this._creationIndex = window._mutationObserverCounter++
   }
 
   /** @inheritdoc */
@@ -74,38 +78,34 @@ export class MutationObserverImpl implements MutationObserver {
     }
 
     /**
-     * 7. For each registered of target’s registered observer list, if 
-     * registered’s observer is the context object:
+     * 7. Let registered be the registered observer in target's registered
+     * observer list that is not a transient registered observer and whose
+     * observer is this, if any; otherwise null.
      */
-    let isRegistered = false
-    const coptions = options
-    for (const registered of target._registeredObserverList) {
-      if (registered.observer === this) {
-        isRegistered = true
-        /**
-         * 7.1. For each node of the context object’s node list, remove all
-         * transient registered observers whose source is registered from node’s
-         * registered observer list.
-         */
-        for (const node of this._nodeList) {
-          infraList.remove(node._registeredObserverList, (ob) =>
-            Guard.isTransientRegisteredObserver(ob) && ob.source === registered
-          )
-        }
-        /**
-         * 7.2. Set registered’s options to options.
-         */
-        registered.options = coptions
-      }
-    }
+    const registered = target._registeredObserverList.find(ob =>
+      ob.observer === this && !Guard.isTransientRegisteredObserver(ob))
 
-    /**
-     * 8. Otherwise:
-     * 8.1. Append a new registered observer whose observer is the context
-     * object and options is options to target’s registered observer list.
-     * 8.2. Append target to the context object’s node list.
-     */
-    if (!isRegistered) {
+    if (registered !== undefined) {
+      /**
+       * 8. If registered is non-null:
+       * 8.1. For each node of this's transient node set: remove all transient
+       * registered observers whose source is registered from node's
+       * registered observer list.
+       * 8.2. Set registered's options to options.
+       */
+      for (const node of this._transientNodeSet) {
+        infraList.remove(node._registeredObserverList, (ob) =>
+          Guard.isTransientRegisteredObserver(ob) && ob.source === registered
+        )
+      }
+      registered.options = options
+    } else {
+      /**
+       * 9. Otherwise:
+       * 9.1. Append a new registered observer whose observer is this and
+       * options is options to target's registered observer list.
+       * 9.2. Append target to this's node list.
+       */
       target._registeredObserverList.push({ observer: this, options: options })
       this._nodeList.push(target)
     }
@@ -125,8 +125,12 @@ export class MutationObserverImpl implements MutationObserver {
     }
 
     /**
-     * 2. Empty the context object’s record queue.
+     * 2. Remove transient registered observers for this.
+     * 3. Empty this's node list.
+     * 4. Empty this's record queue.
      */
+    observer_removeTransientRegisteredObservers(this)
+    this._nodeList = []
     this._recordQueue = []
   }
 

@@ -383,4 +383,15 @@ $$.suite('MutationObserver', () => {
     observer2.disconnect()
   })
 
+	$$.test('attributeFilter matches first listed attribute', () => {
+		const root = $$.newDoc
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { attributeFilter: ['a', 'b'] })
+		root.setAttribute('a', '1')
+		root.setAttribute('b', '1')
+		root.setAttribute('c', '1')
+		$$.deepEqual(observer.takeRecords().map(r => r.attributeName), ['a', 'b'])
+		observer.disconnect()
+	})
+
 })
