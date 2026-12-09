@@ -383,4 +383,81 @@ $$.suite('MutationObserver', () => {
     observer2.disconnect()
   })
 
+	$$.test('attributeFilter matches first listed attribute', () => {
+		const root = $$.newDoc
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { attributeFilter: ['a', 'b'] })
+		root.setAttribute('a', '1')
+		root.setAttribute('b', '1')
+		root.setAttribute('c', '1')
+		$$.deepEqual(observer.takeRecords().map(r => r.attributeName), ['a', 'b'])
+		observer.disconnect()
+	})
+
+	$$.test('appending an empty fragment or replacing nothing queues no record', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.appendChild(doc.createDocumentFragment())
+		root.textContent = ''
+		$$.deepEqual(observer.takeRecords().length, 0)
+		observer.disconnect()
+	})
+
+	$$.test('re-appending last child does not report itself as previous sibling', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		root.append(a, b)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.appendChild(b)
+		const records = observer.takeRecords()
+		$$.deepEqual(records.length, 2)
+		$$.deepEqual(records[1].previousSibling, a)
+		observer.disconnect()
+	})
+
+	$$.test('transient observers are not duplicated', async () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		root.append(a)
+		a.append(b)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true, subtree: true })
+		a.removeChild(b)
+		root.appendChild(b)
+		root.removeChild(b)
+		$$.deepEqual((b as any)._registeredObserverList.length, 1)
+		await Promise.resolve()
+		await Promise.resolve()
+		$$.deepEqual((b as any)._registeredObserverList.length, 0)
+		observer.disconnect()
+	})
+
+	$$.test('moveBefore() queues remove and insert records', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		const c = doc.createElement('c')
+		root.append(a, b, c)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.moveBefore(c, a)
+		const records = observer.takeRecords()
+		$$.deepEqual(records.length, 2)
+		$$.deepEqual([...records[0].removedNodes], [c])
+		$$.deepEqual(records[0].previousSibling, b)
+		$$.deepEqual(records[0].nextSibling, null)
+		$$.deepEqual([...records[1].addedNodes], [c])
+		$$.deepEqual(records[1].previousSibling, null)
+		$$.deepEqual(records[1].nextSibling, a)
+		observer.disconnect()
+	})
+
 })

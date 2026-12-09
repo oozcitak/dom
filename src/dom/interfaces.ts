@@ -46,7 +46,8 @@ export interface Window extends EventTarget {
   _currentEvent?: Event
   _signalSlots: Set<Slot>
   _mutationObserverMicrotaskQueued: boolean
-  _mutationObservers: Set<MutationObserver>
+  _pendingMutationObservers: Set<MutationObserver>
+  _mutationObserverCounter: number
 
   _associatedDocument: Document
 
@@ -232,7 +233,9 @@ export interface MutationObserver {
   takeRecords(): MutationRecord[]
 
   _callback: MutationCallback
+  _creationIndex: number
   _nodeList: Node[]
+  _transientNodeSet: Set<Node>
   _recordQueue: MutationRecord[]
 }
 
@@ -393,7 +396,7 @@ export interface AbortController {
    * Sets the aborted flag and signals any observers that the associated
    * activity is to be aborted.
    */
-  abort(): void
+  abort(reason?: any): void
 
   _signal: AbortSignal
 }
@@ -409,12 +412,25 @@ export interface AbortSignal extends EventTarget {
   readonly aborted: boolean
 
   /**
+   * Returns the abort reason.
+   */
+  readonly reason: any
+
+  /**
+   * Throws the abort reason if the signal is aborted; otherwise does nothing.
+   */
+  throwIfAborted(): void
+
+  /**
    * Raises an event when the controller has aborted.
    */
   onabort: EventHandler
 
-  _abortedFlag: boolean
+  _abortReason: any
   _abortAlgorithms: Set<(...args: any[]) => any>
+  _dependent: boolean
+  _sourceSignals: Set<AbortSignal>
+  _dependentSignals: Set<WeakRef<AbortSignal>>
 }
 
 /**
@@ -817,11 +833,6 @@ export interface Document extends Node, NonElementParentNode,
   readonly documentURI: string
 
   /**
-   * Returns the document's origin.
-   */
-  readonly origin: string
-
-  /**
    * Returns whether the document is rendered in Quirks mode or
    * Standards mode.
    */
@@ -966,11 +977,12 @@ export interface Document extends Node, NonElementParentNode,
   /**
    * Returns a copy of `node`.
    *
-   * @param deep - true to include descendant nodes.
+   * @param options - true to include descendant nodes, or an options
+   * dictionary whose `selfOnly` is false to include descendant nodes.
    *
    * @returns clone of node
    */
-  importNode(node: Node, deep?: boolean): Node
+  importNode(node: Node, options?: boolean | ImportNodeOptions): Node
 
   /**
    * Moves `node` from another document into this document and returns
@@ -1473,6 +1485,24 @@ export interface ParentNode {
   append(...nodes: (Node | string)[]): void
 
   /**
+   * Replaces all child nodes with the list of nodes or strings.
+   * Strings are converted into {@link Text} nodes.
+   *
+   * @param nodes - the array of nodes or strings
+   */
+  replaceChildren(...nodes: (Node | string)[]): void
+
+  /**
+   * Moves a node before the given child node without removing and
+   * re-inserting it.
+   *
+   * @param node - the node to move
+   * @param child - the child node to move node before, or `null` to move it
+   * to the end
+   */
+  moveBefore(node: Node, child: Node | null): void
+
+  /**
    * Returns the first element that is a descendant of node that
    * matches selectors.
    *
@@ -1932,7 +1962,58 @@ export interface ProcessingInstruction extends CharacterData {
    */
   readonly target: string
 
+  /**
+   * Determines whether the node has any attributes.
+   */
+  hasAttributes(): boolean
+
+  /**
+   * Returns the names of all attributes.
+   */
+  getAttributeNames(): string[]
+
+  /**
+   * Returns the value of the attribute with the given name, or `null` if
+   * there is no such attribute.
+   *
+   * @param name - attribute name
+   */
+  getAttribute(name: string): string | null
+
+  /**
+   * Sets the value of the attribute with the given name.
+   *
+   * @param name - attribute name
+   * @param value - attribute value
+   */
+  setAttribute(name: string, value: string): void
+
+  /**
+   * Removes the attribute with the given name.
+   *
+   * @param name - attribute name
+   */
+  removeAttribute(name: string): void
+
+  /**
+   * Toggles the attribute with the given name.
+   *
+   * @param name - attribute name
+   * @param force - `true` to add the attribute, `false` to remove it
+   *
+   * @returns `true` if the attribute is now present; otherwise `false`
+   */
+  toggleAttribute(name: string, force?: boolean): boolean
+
+  /**
+   * Determines whether the node has an attribute with the given name.
+   *
+   * @param name - attribute name
+   */
+  hasAttribute(name: string): boolean
+
   _target: string
+  _attributeMap: Map<string, string> | null
 }
 
 /**
@@ -2002,6 +2083,7 @@ export interface NodeIterator extends Traverser {
   _iteratorCollection: Collection
   _reference: Node
   _pointerBeforeReference: boolean
+  _candidateReference: [Node, boolean] | null
 }
 
 /**
@@ -2409,6 +2491,7 @@ export interface EventListenerOptions {
 export interface AddEventListenerOptions extends EventListenerOptions {
   passive?: boolean
   once?: boolean
+  signal?: AbortSignal
 }
 
 /**
@@ -2433,6 +2516,7 @@ export type EventListenerEntry = {
   capture: boolean
   passive: boolean
   once: boolean
+  signal?: AbortSignal | null
   removed: boolean
 }
 
@@ -2518,6 +2602,13 @@ export type EventPathItem = {
   touchTargetList: PotentialEventTarget[]
   rootOfClosedTree: boolean
   slotInClosedTree: boolean
+}
+
+/**
+ * Defines the options for `Document.importNode()`.
+ */
+export interface ImportNodeOptions {
+  selfOnly?: boolean
 }
 
 /**

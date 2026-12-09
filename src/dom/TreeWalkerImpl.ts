@@ -218,10 +218,7 @@ export class TreeWalkerImpl extends TraverserImpl implements TreeWalker {
          * 3.4.3. If sibling is non-null, then break.
          */
         sibling = temporary._nextSibling
-        if (sibling !== null) {
-          node = sibling
-          break
-        }
+        if (sibling !== null) break
         /**
          * 3.4.4. Set temporary to temporary’s parent.
          */
@@ -229,8 +226,15 @@ export class TreeWalkerImpl extends TraverserImpl implements TreeWalker {
       }
 
       /**
-       * 3.5. Set result to the result of filtering node within the context object.
-       * 3.6. If result is FILTER_ACCEPT, then set the context object’s current 
+       * 3.5. If sibling is null, then return null.
+       * 3.6. Set node to sibling.
+       */
+      if (sibling === null) return null
+      node = sibling
+
+      /**
+       * 3.7. Set result to the result of filtering node within the context object.
+       * 3.8. If result is FILTER_ACCEPT, then set the context object’s current
        * to node and return node.
        */
       result = traversal_filter(this, node)

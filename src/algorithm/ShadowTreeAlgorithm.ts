@@ -23,16 +23,15 @@ export function shadowTree_signalASlotChange(slot: Slot): void {
 }
 
 /**
- * Determines whether a the shadow tree of the given element node is
- * connected to a document node.
- * 
- * @param element - an element node of the shadow tree
+ * Determines whether a node is connected to a document node.
+ *
+ * @param node - a node
  */
-export function shadowTree_isConnected(element: Element): boolean {
+export function shadowTree_isConnected(node: Node): boolean {
   /**
-   * An element is connected if its shadow-including root is a document.
+   * A node is connected if its shadow-including root is a document.
    */
-  return Guard.isDocumentNode(tree_rootNode(element, true))
+  return Guard.isDocumentNode(tree_rootNode(node, true))
 }
 
 /**

@@ -13,7 +13,8 @@ export class WindowImpl extends EventTargetImpl implements Window {
   _currentEvent?: Event
   _signalSlots = new Set<Slot>()
   _mutationObserverMicrotaskQueued: boolean = false
-  _mutationObservers = new Set<MutationObserver>()
+  _pendingMutationObservers = new Set<MutationObserver>()
+  _mutationObserverCounter = 0
 
   _associatedDocument: Document
 

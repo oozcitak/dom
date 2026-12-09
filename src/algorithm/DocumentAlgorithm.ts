@@ -42,7 +42,7 @@ export function document_internalCreateElementNS(document: Document, namespace: 
    * namespace, prefix, is, and with the synchronous custom elements flag set.
    */
   const [ns, prefix, localName] =
-    namespace_validateAndExtract(namespace, qualifiedName)
+    namespace_validateAndExtract(namespace, qualifiedName, "element")
 
   let is: string | null = null
   if (options !== undefined) {

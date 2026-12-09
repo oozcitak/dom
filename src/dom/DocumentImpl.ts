@@ -3,7 +3,7 @@ import {
   DOMImplementation, DocumentType, Element, Text, NodeFilter, NodeType, Node,
   HTMLCollection, DocumentFragment, NodeList, WhatToShow, Attr,
   ProcessingInstruction, Comment, CDATASection, NodeIterator, TreeWalker,
-  FilterResult, Range, Event, EventTarget, Document
+  FilterResult, Range, Event, EventTarget, Document, ImportNodeOptions
 } from "./interfaces"
 import {
   NotSupportedError, InvalidCharacterError, HierarchyRequestError
@@ -19,6 +19,7 @@ import {
   create_attr, create_range, create_nodeIterator, create_nodeList,
   create_nodeFilter, create_treeWalker, xml_isName,
   namespace_validateAndExtract, event_createLegacyEvent,
+  namespace_isValidElementLocalName, namespace_isValidAttributeLocalName,
   element_createAnElement, document_internalCreateElementNS, document_adopt,
   node_listOfElementsWithQualifiedName, node_listOfElementsWithNamespace,
   node_listOfElementsWithClassNames, node_clone
@@ -90,11 +91,6 @@ export class DocumentImpl extends NodeImpl implements Document {
 
   /** @inheritdoc */
   get documentURI(): string { return this.URL }
-
-  /** @inheritdoc */
-  get origin(): string {
-    return "null"
-  }
 
   /** @inheritdoc */
   get compatMode(): string {
@@ -196,7 +192,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * flag set.
      */
 
-    if (!xml_isName(localName))
+    if (!namespace_isValidElementLocalName(localName))
       throw new InvalidCharacterError()
 
     if (this._type === "html") localName = localName.toLowerCase()
@@ -297,7 +293,7 @@ export class DocumentImpl extends NodeImpl implements Document {
   }
 
   /** @inheritdoc */
-  importNode(node: Node, deep: boolean = false): Node {
+  importNode(node: Node, options: boolean | ImportNodeOptions = false): Node {
     /**
      * 1. If node is a document or shadow root, then throw a "NotSupportedError" DOMException.
      */
@@ -305,9 +301,14 @@ export class DocumentImpl extends NodeImpl implements Document {
       throw new NotSupportedError()
 
     /**
-     * 2. Return a clone of node, with context object and the clone children flag set if deep is true.
+     * 2. Let subtree be false.
+     * 3. If options is a boolean, then set subtree to options.
+     * 4. Otherwise, set subtree to the negation of options["selfOnly"].
+     * 5. Return the result of cloning a node given node with document set to
+     * this and subtree set to subtree.
      */
-    return node_clone(node, this, deep)
+    const subtree = typeof options === "boolean" ? options : !options.selfOnly
+    return node_clone(node, this, subtree)
   }
 
   /** @inheritdoc */
@@ -342,7 +343,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * 3. Return a new attribute whose local name is localName and node document
      * is context object.
      */
-    if (!xml_isName(localName))
+    if (!namespace_isValidAttributeLocalName(localName))
       throw new InvalidCharacterError()
 
     if (this._type === "html") {
@@ -363,7 +364,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * is prefix, local name is localName, and node document is context object.
      */
     const [ns, prefix, localName] = namespace_validateAndExtract(
-      namespace, qualifiedName)
+      namespace, qualifiedName, "attribute")
 
     const attr = create_attr(this, localName)
     attr._namespace = ns
@@ -474,6 +475,10 @@ export class DocumentImpl extends NodeImpl implements Document {
   append(...nodes: (Node | string)[]): void { throw new Error("Mixin: ParentNode not implemented.") }
   /* istanbul ignore next */
   querySelector(selectors: string): Element | null { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
+  replaceChildren(...nodes: (Node | string)[]): void { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
+  moveBefore(node: Node, child: Node | null): void { throw new Error("Mixin: ParentNode not implemented.") }
   /* istanbul ignore next */
   querySelectorAll(selectors: string): NodeList { throw new Error("Mixin: ParentNode not implemented.") }
 

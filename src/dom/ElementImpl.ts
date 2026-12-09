@@ -12,8 +12,9 @@ import {
   create_namedNodeMap, create_attr, create_domTokenList, create_shadowRoot,
   create_text, customElement_isValidCustomElementName,
   customElement_isValidShadowHostName,
-  customElement_lookUpACustomElementDefinition, xml_isName,
+  customElement_lookUpACustomElementDefinition,
   namespace_validateAndExtract, element_getAnAttributeValue,
+  namespace_isValidAttributeLocalName,
   element_setAnAttributeValue, element_getAnAttributeByName,
   element_getAnAttributeByNamespaceAndLocalName,
   element_append, element_change, element_removeAnAttributeByName,
@@ -153,10 +154,10 @@ export class ElementImpl extends NodeImpl implements Element {
   /** @inheritdoc */
   setAttribute(qualifiedName: string, value: string): void {
     /**
-     * 1. If qualifiedName does not match the Name production in XML, then
-     * throw an "InvalidCharacterError" DOMException.
+     * 1. If qualifiedName is not a valid attribute local name, then throw an
+     * "InvalidCharacterError" DOMException.
      */
-    if (!xml_isName(qualifiedName))
+    if (!namespace_isValidAttributeLocalName(qualifiedName))
       throw new InvalidCharacterError()
 
     /**
@@ -209,7 +210,7 @@ export class ElementImpl extends NodeImpl implements Element {
      * and also prefix and namespace.
      */
     const [ns, prefix, localName] =
-      namespace_validateAndExtract(namespace, qualifiedName)
+      namespace_validateAndExtract(namespace, qualifiedName, "attribute")
     element_setAnAttributeValue(this, localName, value,
       prefix, ns)
   }
@@ -261,10 +262,10 @@ export class ElementImpl extends NodeImpl implements Element {
   /** @inheritdoc */
   toggleAttribute(qualifiedName: string, force?: boolean): boolean {
     /**
-     * 1. If qualifiedName does not match the Name production in XML, then
-     * throw an "InvalidCharacterError" DOMException.
+     * 1. If qualifiedName is not a valid attribute local name, then throw an
+     * "InvalidCharacterError" DOMException.
      */
-    if (!xml_isName(qualifiedName))
+    if (!namespace_isValidAttributeLocalName(qualifiedName))
       throw new InvalidCharacterError()
 
     /**
@@ -599,6 +600,10 @@ export class ElementImpl extends NodeImpl implements Element {
   append(...nodes: (Node | string)[]): void { throw new Error("Mixin: ParentNode not implemented.") }
   /* istanbul ignore next */
   querySelector(selectors: string): Element | null { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
+  replaceChildren(...nodes: (Node | string)[]): void { throw new Error("Mixin: ParentNode not implemented.") }
+  /* istanbul ignore next */
+  moveBefore(node: Node, child: Node | null): void { throw new Error("Mixin: ParentNode not implemented.") }
   /* istanbul ignore next */
   querySelectorAll(selectors: string): NodeList { throw new Error("Mixin: ParentNode not implemented.") }
 

@@ -10,6 +10,7 @@ import { NotSupportedError } from "../dom/DOMException"
 import { tree_rootNode, tree_retarget, tree_isAncestorOf } from "./TreeAlgorithm"
 import { shadowTree_isAssigned } from "./ShadowTreeAlgorithm"
 import { dom_runEventConstructingSteps } from "./DOMAlgorithm"
+import { eventTarget_removeEventListener } from "./EventTargetAlgorithm"
 
 /**
  * Defines a boolean out variable of a function.
@@ -638,20 +639,14 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
       if (phase === "bubbling" && listener.capture) continue
 
       /**
-       * 2.5. If listener's once is true, then remove listener from event's
-       * currentTarget attribute value's event listener list.
+       * 2.5. If listener's once is true, then remove an event listener given
+       * event's currentTarget attribute value and listener.
        */
       if (listener.once && event._currentTarget !== null) {
         const impl = event._currentTarget
-        let index = -1
-        for (let i = 0; i < impl._eventListenerList.length; i++) {
-          if (impl._eventListenerList[i] === listener) {
-            index = i
-            break
-          }
-        }
+        const index = impl._eventListenerList.indexOf(listener)
         if (index !== -1) {
-          impl._eventListenerList.splice(index, 1)
+          eventTarget_removeEventListener(impl, listener, index)
         }
       }
 

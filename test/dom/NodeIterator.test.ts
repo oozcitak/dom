@@ -89,4 +89,40 @@ $$.suite('NodeIterator', () => {
     $$.deepEqual(str, ':child3_2:child3_1_2:child3_1_1:child3_1:node3:node2:#comment:child2:#text:child1:node1:root')
   })
 
+  $$.test('node removed during filtering', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const root = doc.documentElement!
+    const a = doc.createElement('a')
+    const b = doc.createElement('b')
+    const c = doc.createElement('c')
+    root.append(a, b, c)
+    const iter = doc.createNodeIterator(root, 0xFFFFFFFF, (node: any) => {
+      if (node === b) {
+        root.removeChild(b)
+        return 3 // FILTER_SKIP
+      }
+      return 1 // FILTER_ACCEPT
+    })
+    $$.deepEqual(iter.nextNode(), root)
+    $$.deepEqual(iter.nextNode(), a)
+    $$.deepEqual(iter.nextNode(), c)
+    $$.deepEqual(iter.nextNode(), null)
+  })
+
+  $$.test('removing an ancestor of root keeps the reference', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const parent = doc.documentElement!
+    const sub = doc.createElement('sub')
+    const child = doc.createElement('child')
+    parent.append(sub)
+    sub.append(child)
+    const iter = doc.createNodeIterator(sub)
+    iter.nextNode()
+    iter.nextNode()
+    $$.deepEqual(iter.referenceNode, child)
+    parent.removeChild(sub)
+    $$.deepEqual(iter.referenceNode, child)
+    $$.deepEqual(iter.pointerBeforeReferenceNode, false)
+  })
+
 })

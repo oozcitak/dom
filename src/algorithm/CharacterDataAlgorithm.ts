@@ -4,7 +4,7 @@ import { Guard } from "../util"
 import { IndexSizeError } from "../dom/DOMException"
 import { tree_nodeLength } from "./TreeAlgorithm"
 import { observer_queueMutationRecord } from "./MutationObserverAlgorithm"
-import { dom_runChildTextContentChangeSteps } from "./DOMAlgorithm"
+import { dom_runChildrenChangedSteps } from "./DOMAlgorithm"
 
 /**
  * Replaces character data.
@@ -13,9 +13,11 @@ import { dom_runChildTextContentChangeSteps } from "./DOMAlgorithm"
  * @param offset - start offset
  * @param count - count of characters to replace
  * @param data - new data
+ * @param piAttributesAlreadyUpdated - whether a processing instruction's
+ * attribute map is already up to date
  */
 export function characterData_replaceData(node: CharacterData, offset: number, count: number,
-  data: string): void {
+  data: string, piAttributesAlreadyUpdated: boolean = false): void {
 
   /**
    * 1. Let length be node’s length.
@@ -83,12 +85,20 @@ export function characterData_replaceData(node: CharacterData, offset: number, c
   }
 
   /**
-   * 12. If node is a Text node and its parent is not null, run the child 
-   * text content change steps for node’s parent.
+   * 12. If node is a ProcessingInstruction node and piAttributesAlreadyUpdated
+   * is false, then update attributes from data given node.
+   */
+  if (Guard.isProcessingInstructionNode(node) && !piAttributesAlreadyUpdated) {
+    node._attributeMap = null
+  }
+
+  /**
+   * 13. If node’s parent is non-null, then run the children changed steps
+   * for node’s parent.
    */
   if (dom.features.steps) {
-    if (Guard.isTextNode(node) && node._parent !== null) {
-      dom_runChildTextContentChangeSteps(node._parent)
+    if (node._parent !== null) {
+      dom_runChildrenChangedSteps(node._parent)
     }
   }
 }

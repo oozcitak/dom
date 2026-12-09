@@ -899,4 +899,19 @@ $$.suite('Range', () => {
     $$.deepEqual($$.Range.START_TO_END, 1)
   })
 
+  $$.test('removing a node before the range start shifts offsets by one', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const root = doc.documentElement as any
+    const a = doc.createElement('a')
+    const b = doc.createElement('b')
+    const c = doc.createElement('c')
+    root.append(a, b, c)
+    const range = doc.createRange()
+    range.setStart(root, 2)
+    range.setEnd(root, 3)
+    root.removeChild(a)
+    $$.deepEqual(range.startOffset, 1)
+    $$.deepEqual(range.endOffset, 2)
+  })
+
 })

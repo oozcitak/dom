@@ -166,6 +166,67 @@ $$.suite('ParentNode', () => {
       `)
   })
 
+  $$.test('replaceChildren()', () => {
+    const doc = $$.dom.createDocument('myns', 'n:root')
+    const root = doc.documentElement as any
+    root.append(doc.createElement('a'), 'text', doc.createElement('b'))
+    root.replaceChildren(doc.createElement('c'), 'new')
+    $$.deepEqual($$.printTree(doc), $$.t`
+      n:root (ns:myns)
+        c
+        # new
+      `)
+    root.replaceChildren()
+    $$.deepEqual(root.childNodes.length, 0)
+  })
+
+  $$.test('replaceChildren() replaces document element', () => {
+    const doc = $$.dom.createDocument('myns', 'n:root')
+    doc.replaceChildren(doc.createElement('other'))
+    $$.deepEqual(doc.documentElement?.localName, 'other')
+    $$.throws(() => doc.replaceChildren(doc.createElement('a'), doc.createElement('b')))
+    $$.throws(() => doc.replaceChildren('text'))
+  })
+
+  $$.test('moveBefore()', () => {
+    const doc = $$.dom.createDocument('myns', 'n:root')
+    const root = doc.documentElement as any
+    const a = doc.createElement('a')
+    const b = doc.createElement('b')
+    const c = doc.createElement('c')
+    root.append(a, b, c)
+    root.moveBefore(c, a)
+    $$.deepEqual([...root.childNodes], [c, a, b])
+    a.moveBefore(b, null)
+    $$.deepEqual([...root.childNodes], [c, a])
+    $$.deepEqual(b.parentNode, a)
+    root.moveBefore(c, c)
+    $$.deepEqual([...root.childNodes], [c, a])
+  })
+
+  $$.test('moveBefore() errors', () => {
+    const doc = $$.dom.createDocument('myns', 'n:root')
+    const root = doc.documentElement as any
+    const a = doc.createElement('a')
+    root.append(a)
+    // different tree
+    $$.throws(() => root.moveBefore(doc.createElement('x'), null))
+    // ancestor
+    $$.throws(() => a.moveBefore(root, null))
+    // child not in parent
+    const b = doc.createElement('b')
+    root.append(b)
+    $$.throws(() => root.moveBefore(a, doc.createElement('y')))
+    // only elements and character data
+    $$.throws(() => root.moveBefore(doc.doctype ?? doc.createDocumentFragment(), null))
+    // text under document
+    const t = doc.createTextNode('t')
+    root.append(t)
+    $$.throws(() => doc.moveBefore(t, null))
+    // second element under document
+    $$.throws(() => doc.moveBefore(a, null))
+  })
+
   $$.test('querySelector()', () => {
     const doc = $$.dom.createDocument('myns', 'n:root')
     $$.throws(() => doc.querySelector('*'))

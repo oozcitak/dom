@@ -11,6 +11,7 @@ export class NodeIteratorImpl extends TraverserImpl implements NodeIterator {
   _iteratorCollection: Collection
   _reference: Node
   _pointerBeforeReference: boolean
+  _candidateReference: [Node, boolean] | null = null
 
   /**
    * Initializes a new instance of `NodeIterator`.

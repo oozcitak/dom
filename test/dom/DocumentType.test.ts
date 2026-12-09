@@ -12,8 +12,10 @@ $$.suite('DocumentType', () => {
   })
 
   $$.test('constructor() invalid name', () => {
-    $$.throws(() => $$.dom.createDocumentType('not_a_qname:', 'pub', 'sys'))
+    $$.throws(() => $$.dom.createDocumentType('a>b', 'pub', 'sys'))
     $$.throws(() => $$.dom.createDocumentType('not a name', 'pub', 'sys'))
+    $$.doesNotThrow(() => $$.dom.createDocumentType('not_a_qname:', 'pub', 'sys'))
+    $$.doesNotThrow(() => $$.dom.createDocumentType('', 'pub', 'sys'))
   })
 
   $$.test('isEqualNode()', () => {

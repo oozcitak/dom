@@ -48,7 +48,6 @@ $$.suite('Document', () => {
       `)
     $$.deepEqual(doc.URL, 'about:blank')
     $$.deepEqual(doc.documentURI, 'about:blank')
-    $$.deepEqual(doc.origin, 'null')
     $$.deepEqual(doc.compatMode, 'CSS1Compat')
     $$.deepEqual(doc.characterSet, 'UTF-8')
     $$.deepEqual(doc.charset, 'UTF-8')
@@ -222,7 +221,6 @@ $$.suite('Document', () => {
     $$.notDeepEqual(clonedDoc, doc)
     $$.deepEqual(clonedDoc.URL, 'about:blank')
     $$.deepEqual(clonedDoc.documentURI, 'about:blank')
-    $$.deepEqual(clonedDoc.origin, 'null')
     $$.deepEqual(clonedDoc.compatMode, 'CSS1Compat')
     $$.deepEqual(clonedDoc.characterSet, 'UTF-8')
     $$.deepEqual(clonedDoc.charset, 'UTF-8')
@@ -239,7 +237,6 @@ $$.suite('Document', () => {
     $$.notDeepEqual(clonedDoc, doc)
     $$.deepEqual(clonedDoc.URL, 'about:blank')
     $$.deepEqual(clonedDoc.documentURI, 'about:blank')
-    $$.deepEqual(clonedDoc.origin, 'null')
     $$.deepEqual(clonedDoc.compatMode, 'CSS1Compat')
     $$.deepEqual(clonedDoc.characterSet, 'UTF-8')
     $$.deepEqual(clonedDoc.charset, 'UTF-8')
@@ -302,6 +299,40 @@ $$.suite('Document', () => {
     $$.deepEqual(customEle1.localName, 'button')
     const customEle2 = htmlDoc.createElement('BUTTON', { is: 'custom-button' })
     $$.deepEqual(customEle2.localName, 'button')
+  })
+
+  $$.test('name validation', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    // element local names
+    $$.doesNotThrow(() => doc.createElement('a<b'))
+    $$.doesNotThrow(() => doc.createElement('_1'))
+    $$.doesNotThrow(() => doc.createElement('\u00e7a'))
+    $$.throws(() => doc.createElement('1a'))
+    $$.throws(() => doc.createElement('a b'))
+    $$.throws(() => doc.createElement('a>'))
+    $$.throws(() => doc.createElement(''))
+    $$.throws(() => doc.createElementNS('ns', 'p:-a'))
+    // attribute local names
+    $$.doesNotThrow(() => doc.createAttribute('1a'))
+    $$.throws(() => doc.createAttribute('a=b'))
+    $$.throws(() => doc.createAttributeNS('ns', 'p:a/b'))
+    // prefixes
+    $$.doesNotThrow(() => doc.createElementNS('ns', '1:a'))
+    $$.throws(() => doc.createElementNS('ns', ':a'))
+    $$.throws(() => doc.createElementNS('ns', 'p q:a'))
+    // setAttributeNS validates as an attribute
+    $$.doesNotThrow(() => doc.documentElement!.setAttributeNS('ns', 'p:1a', 'v'))
+  })
+
+  $$.test('importNode() with options', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const other = $$.dom.createDocument(null, 'other')
+    const ele = other.createElement('a')
+    ele.appendChild(other.createElement('b'))
+    $$.deepEqual(doc.importNode(ele, {}).childNodes.length, 1)
+    $$.deepEqual(doc.importNode(ele, { selfOnly: true }).childNodes.length, 0)
+    $$.deepEqual(doc.importNode(ele).childNodes.length, 0)
+    $$.deepEqual(doc.importNode(ele, true).childNodes.length, 1)
   })
 
 })

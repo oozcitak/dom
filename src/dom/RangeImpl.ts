@@ -351,7 +351,17 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
     }
 
     /**
-     * 7. If original start node is a Text, ProcessingInstruction, or Comment
+     * 7. Set this’s start and end to (new node, new offset).
+     *
+     * The range is collapsed before mutating so that live range updates keep
+     * it valid; make sure it is tracked as a live range.
+     */
+    this._start = [newNode, newOffset]
+    this._end = [newNode, newOffset]
+    dom.rangeList.add(this)
+
+    /**
+     * 8. If original start node is a Text, ProcessingInstruction, or Comment
      * node, replace data with node original start node, offset original start
      * offset, count original start node’s length minus original start offset,
      * data the empty string.
@@ -383,11 +393,6 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
         0, originalEndOffset, '')
     }
 
-    /**
-     * 10. Set start and end to (new node, new offset).
-     */
-    this._start = [newNode, newOffset]
-    this._end = [newNode, newOffset]
   }
 
   /** @inheritdoc */

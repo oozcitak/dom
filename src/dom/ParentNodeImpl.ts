@@ -3,7 +3,8 @@ import { Cast, Guard } from "../util"
 import {
   create_htmlCollection, create_nodeListStatic,
   parentNode_convertNodesIntoANode, selectors_scopeMatchASelectorsString,
-  mutation_preInsert, mutation_append
+  mutation_preInsert, mutation_append, mutation_ensurePreInsertionValidity,
+  mutation_replaceAll, mutation_move
 } from "../algorithm"
 
 /**
@@ -97,6 +98,34 @@ export class ParentNodeImpl implements ParentNode {
 
     const childNode = parentNode_convertNodesIntoANode(nodes, node._nodeDocument)
     mutation_append(childNode, node)
+  }
+
+  /** @inheritdoc */
+  replaceChildren(...nodes: (Node | string)[]): void {
+    /**
+     * 1. Let node be the result of converting nodes into a node given nodes
+     * and this’s node document.
+     * 2. Ensure pre-insert validity given node, this, null, and this’s
+     * children.
+     * 3. Replace all with node within this.
+     */
+    const node = Cast.asNode(this)
+
+    const childNode = parentNode_convertNodesIntoANode(nodes, node._nodeDocument)
+    mutation_ensurePreInsertionValidity(childNode, node, null, Array.from(node._children) as Node[])
+    mutation_replaceAll(childNode, node)
+  }
+
+  /** @inheritdoc */
+  moveBefore(node: Node, child: Node | null): void {
+    /**
+     * 1. Let referenceChild be child.
+     * 2. If referenceChild is node, then set referenceChild to node’s next
+     * sibling.
+     * 3. Move node into this before referenceChild.
+     */
+    const referenceChild = child === node ? node._nextSibling : child
+    mutation_move(node, Cast.asNode(this), referenceChild)
   }
 
   /** @inheritdoc */
