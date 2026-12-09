@@ -14,7 +14,6 @@ export const allowedTypes = ["text/xml", "application/xml", "application/xhtml+x
  */
 const todos: Record<string, string> = {
   "Parsing and serialization of doctype internal subset": "internal subset entities are not expanded",
-  "DOMParser: <parsererror> element added on error, <span x:test=\"testing\">1</span>": "undeclared prefix is not an error",
   "DOMParser: <parsererror> element added on error, < span>2</span>": "bad start tag is not an error",
   "DOMParser: <parsererror> element added on error, <span>8</ span>": "bad end tag is not an error",
   "A lone surrogate is replaced with U+FFFD": "querySelector is not supported",
@@ -28,7 +27,6 @@ const todos: Record<string, string> = {
   "ProcessingInstruction: empty data": "no space before ?> when data is empty",
 }
 for (const type of allowedTypes) {
-  todos["Should return an error document for XML wellformedness errors in type " + type] = "unclosed element is not an error"
   todos["Should return an error document for undefined (HTML) character entities in type " + type] = "undefined entity is kept as text"
 }
 

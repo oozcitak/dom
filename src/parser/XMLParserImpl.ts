@@ -124,6 +124,10 @@ export class XMLParserImpl {
             }
           }
 
+          if (prefix !== null && namespace === null) {
+            throw new Error("Element namespace prefix is not declared.")
+          }
+
           // create the DOM element node
           const elementNode = (namespace !== null ?
             doc.createElementNS(namespace, element.name) :
@@ -146,6 +150,9 @@ export class XMLParserImpl {
                 attNamespace = null
               } else if (attNamespace === null && attPrefix !== null) {
                 attNamespace = nsDeclarations[attPrefix] || null
+                if (attNamespace === null) {
+                  throw new Error("Attribute namespace prefix is not declared.")
+                }
               }
             }
             if (localNameSet.has(attNamespace, attLocalName)) {
@@ -188,6 +195,9 @@ export class XMLParserImpl {
       }
 
       token = lexer.nextToken()
+    }
+    if (context !== doc) {
+      throw new Error("Missing closing tag: " + context.nodeName)
     }
     return doc
   }
