@@ -96,4 +96,34 @@ $$.suite('AbortController', () => {
     $$.deepEqual(already.reason, 'x')
   })
 
+  $$.test('addEventListener() signal option', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const target = doc.documentElement!
+    const controller = new $$.AbortController()
+    let count = 0
+    target.addEventListener('test', () => count++, { signal: controller.signal })
+    target.dispatchEvent(new $$.Event('test'))
+    controller.abort()
+    target.dispatchEvent(new $$.Event('test'))
+    $$.deepEqual(count, 1)
+    target.addEventListener('test', () => count++, { signal: controller.signal })
+    target.dispatchEvent(new $$.Event('test'))
+    $$.deepEqual(count, 1)
+  })
+
+  $$.test('nested dispatch runs once listeners once', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    const target = doc.documentElement!
+    let first = 0
+    let second = 0
+    target.addEventListener('test', () => {
+      first++
+      target.dispatchEvent(new $$.Event('test'))
+    }, { once: true })
+    target.addEventListener('test', () => second++, { once: true })
+    target.dispatchEvent(new $$.Event('test'))
+    $$.deepEqual(first, 1)
+    $$.deepEqual(second, 1)
+  })
+
 })

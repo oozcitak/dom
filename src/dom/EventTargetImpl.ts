@@ -35,9 +35,10 @@ export abstract class EventTargetImpl implements EventTarget {
     options: AddEventListenerOptions | boolean = { passive: false, once: false, capture: false }): void {
 
     /**
-     * 1. Let capture, passive, and once be the result of flattening more options.
+     * 1. Let capture, passive, once, and signal be the result of flattening
+     * more options.
      */
-    const [capture, passive, once] = eventTarget_flattenMore(options)
+    const [capture, passive, once, signal] = eventTarget_flattenMore(options)
 
     // convert callback function to EventListener, return if null
     let listenerCallback: EventListener
@@ -50,9 +51,9 @@ export abstract class EventTargetImpl implements EventTarget {
     }
 
     /**
-     * 2. Add an event listener with the context object and an event listener 
-     * whose type is type, callback is callback, capture is capture, passive is
-     * passive, and once is once.
+     * 2. Add an event listener with this and an event listener whose type is
+     * type, callback is callback, capture is capture, passive is passive,
+     * once is once, and signal is signal.
      */
     eventTarget_addEventListener(this, {
       type: type,
@@ -60,6 +61,7 @@ export abstract class EventTargetImpl implements EventTarget {
       capture: capture,
       passive: passive,
       once: once,
+      signal: signal,
       removed: false
     })
   }

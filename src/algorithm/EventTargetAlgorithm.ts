@@ -1,7 +1,9 @@
 import {
-  EventListenerOptions, AddEventListenerOptions, EventListenerEntry, EventTarget
+  EventListenerOptions, AddEventListenerOptions, EventListenerEntry, EventTarget,
+  AbortSignal
 } from "../dom/interfaces"
 import { isBoolean } from "@oozcitak/util"
+import { abort_add } from "./AbortAlgorithm"
 
 /**
  * Flattens the given options argument.
@@ -25,22 +27,30 @@ export function eventTarget_flatten(options: EventListenerOptions | boolean): bo
  * 
  * @param options - options argument
  */
-export function eventTarget_flattenMore(options: AddEventListenerOptions | boolean): [boolean, boolean, boolean] {
+export function eventTarget_flattenMore(options: AddEventListenerOptions | boolean):
+  [boolean, boolean, boolean, AbortSignal | null] {
   /**
    * 1. Let capture be the result of flattening options.
-   * 2. Let once and passive be false.
-   * 3. If options is a dictionary, then set passive to options’s passive and
-   * once to options’s once.
-   * 4. Return capture, passive, and once.
+   * 2. Let once be false.
+   * 3. Let passive and signal be null.
+   * 4. If options is a dictionary: set once to options["once"], passive to
+   * options["passive"] if it exists, and signal to options["signal"] if it
+   * exists.
+   * 5. Return capture, passive, once, and signal.
+   *
+   * passive defaults to false here instead of the default passive value,
+   * which only applies to touch and wheel events in browsers.
    */
   const capture = eventTarget_flatten(options)
   let once = false
   let passive = false
+  let signal: AbortSignal | null = null
   if (!isBoolean(options)) {
     once = options.once || false
     passive = options.passive || false
+    signal = options.signal ?? null
   }
-  return [capture, passive, once]
+  return [capture, passive, once, signal]
 }
 
 /**
@@ -62,8 +72,10 @@ export function eventTarget_addEventListener(eventTarget: EventTarget,
   // TODO: service worker
 
   /**
-   * 2. If listener’s callback is null, then return.
+   * 2. If listener’s signal is non-null and is aborted, then return.
+   * 3. If listener’s callback is null, then return.
    */
+  if (listener.signal && listener.signal._abortReason !== undefined) return
   if (listener.callback === null) return
 
   /**
@@ -81,6 +93,17 @@ export function eventTarget_addEventListener(eventTarget: EventTarget,
   }
 
   eventTarget._eventListenerList.push(listener)
+
+  /**
+   * 6. If listener’s signal is non-null, then add the following abort steps
+   * to it: remove an event listener with eventTarget and listener.
+   */
+  if (listener.signal) {
+    abort_add(() => {
+      const index = eventTarget._eventListenerList.indexOf(listener)
+      if (index !== -1) eventTarget_removeEventListener(eventTarget, listener, index)
+    }, listener.signal)
+  }
 }
 
 /**

@@ -2491,6 +2491,7 @@ export interface EventListenerOptions {
 export interface AddEventListenerOptions extends EventListenerOptions {
   passive?: boolean
   once?: boolean
+  signal?: AbortSignal
 }
 
 /**
@@ -2515,6 +2516,7 @@ export type EventListenerEntry = {
   capture: boolean
   passive: boolean
   once: boolean
+  signal?: AbortSignal | null
   removed: boolean
 }
 
