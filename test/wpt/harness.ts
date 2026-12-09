@@ -15,7 +15,6 @@ export const allowedTypes = ["text/xml", "application/xml", "application/xhtml+x
 const todos: Record<string, string> = {
   "A lone surrogate is replaced with U+FFFD": "querySelector is not supported",
   "A valid surrogate pair is preserved": "querySelector is not supported",
-  "Drop inconsistent xmlns=\"...\" by matching on local name": "xmlns set with setAttribute is kept",
   "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
   "[TENTATIVE] check XMLSerializer.serializeToString escapes attribute values for roundtripping": "see w3c/DOM-Parsing#59",
   "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",

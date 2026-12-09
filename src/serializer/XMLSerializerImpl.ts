@@ -832,6 +832,10 @@ export class XMLSerializerImpl implements XMLSerializer {
      * they are specified in the element's attribute list: 
      */
     for (const attr of node.attributes) {
+      // not in the spec, browsers drop an xmlns attribute without a namespace
+      // since it would change the element's namespace when parsed back
+      if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue
+
       // Optimize common case
       if (!ignoreNamespaceDefinitionAttribute && !requireWellFormed && attr.namespaceURI === null) {
         result += " " + attr.localName + "=\"" +
@@ -1440,6 +1444,10 @@ export class XMLSerializerImpl implements XMLSerializer {
      * they are specified in the element's attribute list: 
      */
     for (const attr of node.attributes) {
+      // not in the spec, browsers drop an xmlns attribute without a namespace
+      // since it would change the element's namespace when parsed back
+      if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue
+
       /**
        * 3.1. If the require well-formed flag is set (its value is true), and the 
        * localname set contains a tuple whose values match those of a new tuple 
