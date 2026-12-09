@@ -13,7 +13,6 @@ export const allowedTypes = ["text/xml", "application/xml", "application/xhtml+x
  * remove an entry once the test passes.
  */
 const todos: Record<string, string> = {
-  "Parsing and serialization of doctype internal subset": "internal subset entities are not expanded",
   "A lone surrogate is replaced with U+FFFD": "querySelector is not supported",
   "A valid surrogate pair is preserved": "querySelector is not supported",
   "Drop inconsistent xmlns=\"...\" by matching on local name": "xmlns set with setAttribute is kept",
@@ -23,9 +22,6 @@ const todos: Record<string, string> = {
   "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "xmlns=\"\" is dropped",
   "Attribute nodes are serialized as the empty string": "throws InvalidStateError",
   "ProcessingInstruction: empty data": "no space before ?> when data is empty",
-}
-for (const type of allowedTypes) {
-  todos["Should return an error document for undefined (HTML) character entities in type " + type] = "undefined entity is kept as text"
 }
 
 /** Runs a WPT test with node:test. */

@@ -57,6 +57,8 @@ export interface DocTypeToken extends XMLToken {
   readonly name: string
   readonly pubId: string
   readonly sysId: string
+  /** Internal subset text between `[` and `]`, only present if the doctype has one. */
+  readonly internalSubset?: string
 }
 
 /**

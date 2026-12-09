@@ -135,11 +135,11 @@ export class XMLStringLexer implements XMLLexer {
       sysId = this.quotedString()
     }
 
-    // skip internal subset
+    // internal subset
+    let internalSubset: string | undefined = undefined
     this.skipSpace()
     if (this.skipIfStartsWith('[')) {
-      // skip internal subset nodes
-      this.skipUntil(']')
+      internalSubset = this.takeUntil(']')
       if (!this.skipIfStartsWith(']')) {
         this.throwError('Missing end bracket of DTD internal subset')
       }
@@ -149,7 +149,9 @@ export class XMLStringLexer implements XMLLexer {
       this.throwError('Missing doctype end symbol `>`')
     }
 
-    return { type: TokenType.DocType, name: name, pubId: pubId, sysId: sysId }
+    return internalSubset === undefined ?
+      { type: TokenType.DocType, name: name, pubId: pubId, sysId: sysId } :
+      { type: TokenType.DocType, name: name, pubId: pubId, sysId: sysId, internalSubset: internalSubset }
   }
 
   /**
@@ -438,22 +440,6 @@ export class XMLStringLexer implements XMLLexer {
 
     this._index = this._length
     return this._str.slice(startIndex)
-  }
-
-  /**
-   * Skips characters until the next character matches `char`.
-   * 
-   * @param char - a character to match
-   */
-  private skipUntil(char: string): void {
-    while (this._index < this._length) {
-      const c = this._str[this._index]
-      if (c !== char) {
-        this._index++
-      } else {
-        break
-      }
-    }
   }
 
   /**

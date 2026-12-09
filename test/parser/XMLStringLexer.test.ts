@@ -141,7 +141,7 @@ $$.suite('XMLStringLexer', () => {
     const tokens = [
       { type: TokenType.Declaration, version: '1.0', encoding: 'UTF-8', standalone: 'yes' },
       { type: TokenType.Text, data: '\n' }, // lexer preserves whitespace
-      { type: TokenType.DocType, name: 'root', pubId: '', sysId: '' },
+      { type: TokenType.DocType, name: 'root', pubId: '', sysId: '', internalSubset: ' <!ELEMENT root (#PCDATA)> ' },
       { type: TokenType.Text, data: '\n' },
       { type: TokenType.Element, name: 'root', attributes: [], selfClosing: true }
     ]
