@@ -57,7 +57,7 @@ $$.suite('XMLStringLexer', () => {
       <?xml version = "1.0" ?>
       <!DOCTYPE root >
       <root >
-        < node />
+        <node />
         <node  att = "val" />
         <!-- same node below -->
         <node att= "val"   att2 = 'val2' />
@@ -141,13 +141,18 @@ $$.suite('XMLStringLexer', () => {
     const tokens = [
       { type: TokenType.Declaration, version: '1.0', encoding: 'UTF-8', standalone: 'yes' },
       { type: TokenType.Text, data: '\n' }, // lexer preserves whitespace
-      { type: TokenType.DocType, name: 'root', pubId: '', sysId: '' },
+      { type: TokenType.DocType, name: 'root', pubId: '', sysId: '', internalSubset: ' <!ELEMENT root (#PCDATA)> ' },
       { type: TokenType.Text, data: '\n' },
       { type: TokenType.Element, name: 'root', attributes: [], selfClosing: true }
     ]
 
     const lexerTokens = [...new $$.XMLStringLexer(xmlStr)]
     $$.deepEqual(lexerTokens, tokens)
+  })
+
+  $$.test('whitespace before tag name', () => {
+    $$.throws(() => [...new $$.XMLStringLexer('< root/>')])
+    $$.throws(() => [...new $$.XMLStringLexer('<root></ root>')])
   })
 
   $$.test('invalid DTD', () => {

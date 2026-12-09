@@ -1,6 +1,6 @@
 import { DOMParser, MimeType } from "./interfaces"
 import { Document } from "../dom/interfaces"
-import { create_xmlDocument } from "../algorithm"
+import { create_document } from "../algorithm"
 import { XMLParserImpl } from "./XMLParserImpl"
 
 /**
@@ -15,6 +15,9 @@ export class DOMParserImpl implements DOMParser {
     if (mimeType === "text/html")
       throw new Error('HTML parser not implemented.')
 
+    // DOMParser replaces lone surrogates with U+FFFD
+    source = source.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
+
     try {
       const parser = new XMLParserImpl()
       const doc = parser.parse(source)
@@ -22,7 +25,8 @@ export class DOMParserImpl implements DOMParser {
       return doc
     } catch (e) {
       const errorNS = "http://www.mozilla.org/newlayout/xml/parsererror.xml"
-      const doc = create_xmlDocument()
+      const doc = create_document()
+      doc._contentType = mimeType
       const root = doc.createElementNS(errorNS, "parsererror") 
       const ele = doc.createElementNS(errorNS, "error")
       ele.setAttribute("message", (e as Error).message)

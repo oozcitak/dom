@@ -350,4 +350,16 @@ $$.suite('XMLParser', () => {
       `)
   })
 
+  $$.test('entity references', () => {
+    const parse = (xml: string) => new $$.XMLSerializer().serializeToString(
+      new $$.DOMParser().parseFromString(xml, "application/xml"))
+    const error = (xml: string) => parse(xml).startsWith('<parsererror')
+
+    $$.deepEqual(parse('<!DOCTYPE r [<!ENTITY a "x&#65;"><!ENTITY a "ignored">]><r v="&a;">&a;</r>'),
+      '<!DOCTYPE r><r v="xA">xA</r>')
+    $$.deepEqual(error('<r>&constructor;</r>'), true)
+    $$.deepEqual(error('<r>a & b</r>'), true)
+    $$.deepEqual(error('<r>&#x110000;</r>'), true)
+  })
+
 })

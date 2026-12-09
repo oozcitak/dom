@@ -12,11 +12,12 @@ import {
 } from "../algorithm"
 import { LocalNameSet } from "../serializer/LocalNameSet"
 
-// predefined entities and character references
-// first capture group is the entity name, second capture group is the hex value, third capture group is the decimal value
-const entityRegex = /&(?:(amp|lt|gt|apos|quot)|#x([0-9a-fA-F]+)|#([0-9]+));/g
-// decoded string lookups for serialized predefined entities
-const entityLookup: { [key: string]: string } = { amp: "&", lt: "<", gt: ">", apos: "'", quot: '"' }
+// entity and character references; first capture group is the reference name, second is the closing `;`
+const entityRegex = /&([^&;]*)(;?)/g
+// internal general entity declarations; first capture group is the name, second or third is the value
+const entityDeclRegex = /<!ENTITY\s+([^\s%]+)\s+(?:"([^"]*)"|'([^']*)')\s*>/g
+// predefined entities
+const predefinedEntities: { [key: string]: string } = { amp: "&", lt: "<", gt: ">", apos: "'", quot: '"' }
 
 /**
  * Represents a parser for XML content.
@@ -25,6 +26,8 @@ const entityLookup: { [key: string]: string } = { amp: "&", lt: "<", gt: ">", ap
  */
 export class XMLParserImpl {
 
+  private _entities: { [key: string]: string } = {}
+
   /**
    * Parses XML content.
    *
@@ -32,6 +35,7 @@ export class XMLParserImpl {
    */
   parse(source: string): Document {
     const lexer = new XMLStringLexer(source)
+    this._entities = {}
 
     const doc = create_document()
 
@@ -53,6 +57,16 @@ export class XMLParserImpl {
           if (!xml_isLegalChar(doctype.sysId) ||
             (doctype.sysId.indexOf('"') !== -1 && doctype.sysId.indexOf("'") !== -1)) {
             throw new Error("DocType system identifier contains invalid characters.")
+          }
+          if (doctype.internalSubset !== undefined) {
+            // shortcut: only internal general entities are read, and their values are inserted as text
+            // even if they contain markup; parse the replacement text if markup in entities is needed
+            for (const [, name, value1, value2] of doctype.internalSubset.matchAll(entityDeclRegex)) {
+              // the first declaration of an entity is binding
+              if (!Object.hasOwn(this._entities, name)) {
+                this._entities[name] = this._decodeText(value1 ?? value2)
+              }
+            }
           }
           context.appendChild(doc.implementation.createDocumentType(
             doctype.name, doctype.pubId, doctype.sysId))
@@ -124,6 +138,10 @@ export class XMLParserImpl {
             }
           }
 
+          if (prefix !== null && namespace === null) {
+            throw new Error("Element namespace prefix is not declared.")
+          }
+
           // create the DOM element node
           const elementNode = (namespace !== null ?
             doc.createElementNS(namespace, element.name) :
@@ -146,6 +164,9 @@ export class XMLParserImpl {
                 attNamespace = null
               } else if (attNamespace === null && attPrefix !== null) {
                 attNamespace = nsDeclarations[attPrefix] || null
+                if (attNamespace === null) {
+                  throw new Error("Attribute namespace prefix is not declared.")
+                }
               }
             }
             if (localNameSet.has(attNamespace, attLocalName)) {
@@ -189,6 +210,9 @@ export class XMLParserImpl {
 
       token = lexer.nextToken()
     }
+    if (context !== doc) {
+      throw new Error("Missing closing tag: " + context.nodeName)
+    }
     return doc
   }
 
@@ -198,13 +222,22 @@ export class XMLParserImpl {
    * @param text - text value to decode
    */
   private _decodeText(text: string): string {
-    return text == null ? text : text.replace(entityRegex, (_match, name, hex, dec) => {
-      if (name) return entityLookup[name]
-      const char = String.fromCodePoint(parseInt(hex || dec, hex ? 16 : 10))
-      if (!xml_isLegalChar(char)) {
-        throw new Error("Character reference refers to an invalid character.")
+    return text == null ? text : text.replace(entityRegex, (_match, ref: string, semicolon: string) => {
+      if (!semicolon) {
+        throw new Error("Unescaped '&' character.")
       }
-      return char
+      if (/^#x[0-9a-fA-F]+$|^#[0-9]+$/.test(ref)) {
+        const hex = ref[1] === "x"
+        const code = parseInt(ref.slice(hex ? 2 : 1), hex ? 16 : 10)
+        const char = code <= 0x10FFFF ? String.fromCodePoint(code) : ""
+        if (char === "" || !xml_isLegalChar(char)) {
+          throw new Error("Character reference refers to an invalid character.")
+        }
+        return char
+      }
+      if (Object.hasOwn(predefinedEntities, ref)) return predefinedEntities[ref]
+      if (Object.hasOwn(this._entities, ref)) return this._entities[ref]
+      throw new Error("Undefined entity: &" + ref + ";")
     })
   }
 
