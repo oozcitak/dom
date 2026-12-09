@@ -394,4 +394,49 @@ $$.suite('MutationObserver', () => {
 		observer.disconnect()
 	})
 
+	$$.test('appending an empty fragment or replacing nothing queues no record', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.appendChild(doc.createDocumentFragment())
+		root.textContent = ''
+		$$.deepEqual(observer.takeRecords().length, 0)
+		observer.disconnect()
+	})
+
+	$$.test('re-appending last child does not report itself as previous sibling', () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		root.append(a, b)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true })
+		root.appendChild(b)
+		const records = observer.takeRecords()
+		$$.deepEqual(records.length, 2)
+		$$.deepEqual(records[1].previousSibling, a)
+		observer.disconnect()
+	})
+
+	$$.test('transient observers are not duplicated', async () => {
+		const root = $$.newDoc
+		const doc = root._nodeDocument
+		const a = doc.createElement('a')
+		const b = doc.createElement('b')
+		root.append(a)
+		a.append(b)
+		const observer = new $$.MutationObserver(() => { })
+		observer.observe(root, { childList: true, subtree: true })
+		a.removeChild(b)
+		root.appendChild(b)
+		root.removeChild(b)
+		$$.deepEqual((b as any)._registeredObserverList.length, 1)
+		await Promise.resolve()
+		await Promise.resolve()
+		$$.deepEqual((b as any)._registeredObserverList.length, 0)
+		observer.disconnect()
+	})
+
 })

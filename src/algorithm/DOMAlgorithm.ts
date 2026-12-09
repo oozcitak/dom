@@ -14,11 +14,13 @@ const supportedTokens = new Map()
 
 /**
  * Runs removing steps for node.
- * 
+ *
  * @param removedNode - removed node
- * @param oldParent - old parent node
+ * @param isSubtreeRoot - whether removedNode is the root of the removed subtree
+ * @param oldAncestor - old parent of the removed subtree
  */
-export function dom_runRemovingSteps(removedNode: Node, oldParent: Node): void {
+export function dom_runRemovingSteps(removedNode: Node, isSubtreeRoot: boolean,
+  oldAncestor: Node): void {
   // No steps defined
 }
 
@@ -120,11 +122,11 @@ export function dom_runEventConstructingSteps(event: Event): void {
 }
 
 /**
- * Runs child text content change steps for a parent node.
- * 
- * @param parent - parent node with text node child nodes
+ * Runs children changed steps for a parent node.
+ *
+ * @param parent - parent node whose children changed
  */
-export function dom_runChildTextContentChangeSteps(parent: Node): void {
+export function dom_runChildrenChangedSteps(parent: Node): void {
   // No steps defined
 }
 
