@@ -304,4 +304,27 @@ $$.suite('Document', () => {
     $$.deepEqual(customEle2.localName, 'button')
   })
 
+  $$.test('name validation', () => {
+    const doc = $$.dom.createDocument(null, 'root')
+    // element local names
+    $$.doesNotThrow(() => doc.createElement('a<b'))
+    $$.doesNotThrow(() => doc.createElement('_1'))
+    $$.doesNotThrow(() => doc.createElement('\u00e7a'))
+    $$.throws(() => doc.createElement('1a'))
+    $$.throws(() => doc.createElement('a b'))
+    $$.throws(() => doc.createElement('a>'))
+    $$.throws(() => doc.createElement(''))
+    $$.throws(() => doc.createElementNS('ns', 'p:-a'))
+    // attribute local names
+    $$.doesNotThrow(() => doc.createAttribute('1a'))
+    $$.throws(() => doc.createAttribute('a=b'))
+    $$.throws(() => doc.createAttributeNS('ns', 'p:a/b'))
+    // prefixes
+    $$.doesNotThrow(() => doc.createElementNS('ns', '1:a'))
+    $$.throws(() => doc.createElementNS('ns', ':a'))
+    $$.throws(() => doc.createElementNS('ns', 'p q:a'))
+    // setAttributeNS validates as an attribute
+    $$.doesNotThrow(() => doc.documentElement!.setAttributeNS('ns', 'p:1a', 'v'))
+  })
+
 })

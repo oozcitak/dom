@@ -19,6 +19,7 @@ import {
   create_attr, create_range, create_nodeIterator, create_nodeList,
   create_nodeFilter, create_treeWalker, xml_isName,
   namespace_validateAndExtract, event_createLegacyEvent,
+  namespace_isValidElementLocalName, namespace_isValidAttributeLocalName,
   element_createAnElement, document_internalCreateElementNS, document_adopt,
   node_listOfElementsWithQualifiedName, node_listOfElementsWithNamespace,
   node_listOfElementsWithClassNames, node_clone
@@ -196,7 +197,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * flag set.
      */
 
-    if (!xml_isName(localName))
+    if (!namespace_isValidElementLocalName(localName))
       throw new InvalidCharacterError()
 
     if (this._type === "html") localName = localName.toLowerCase()
@@ -342,7 +343,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * 3. Return a new attribute whose local name is localName and node document
      * is context object.
      */
-    if (!xml_isName(localName))
+    if (!namespace_isValidAttributeLocalName(localName))
       throw new InvalidCharacterError()
 
     if (this._type === "html") {
@@ -363,7 +364,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * is prefix, local name is localName, and node document is context object.
      */
     const [ns, prefix, localName] = namespace_validateAndExtract(
-      namespace, qualifiedName)
+      namespace, qualifiedName, "attribute")
 
     const attr = create_attr(this, localName)
     attr._namespace = ns

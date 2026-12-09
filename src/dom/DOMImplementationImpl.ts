@@ -5,9 +5,10 @@ import {
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import {
   create_documentType, create_xmlDocument, create_document, create_text,
-  namespace_validate, document_internalCreateElementNS, element_createAnElement
+  namespace_isValidDoctypeName, document_internalCreateElementNS, element_createAnElement
 } from "../algorithm"
 import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
+import { InvalidCharacterError } from "./DOMException"
 
 /**
  * Represents an object providing methods which are not dependent on
@@ -31,12 +32,14 @@ export class DOMImplementationImpl implements DOMImplementation {
   createDocumentType(qualifiedName: string,
     publicId: string, systemId: string): DocumentType {
     /**
-     * 1. Validate qualifiedName.
+     * 1. If qualifiedName is not a valid doctype name, then throw an
+     * "InvalidCharacterError" DOMException.
      * 2. Return a new doctype, with qualifiedName as its name, publicId as its
      * public ID, and systemId as its system ID, and with its node document set
      * to the associated document of the context object.
      */
-    namespace_validate(qualifiedName)
+    if (!namespace_isValidDoctypeName(qualifiedName))
+      throw new InvalidCharacterError(`Invalid doctype name: ${qualifiedName}.`)
 
     return create_documentType(this._associatedDocument,
       qualifiedName, publicId, systemId)
