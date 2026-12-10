@@ -51,3 +51,7 @@ objects) or test only HTML features are not ported. Single tests left out of a p
 | dom/nodes/Document-characterSet-normalization-*.html, Document-URL.html, Document-base-url-not-live.window.js, Document-cloneNode-*base-url*.window.js | document encoding and URL, set by navigation |
 | dom/nodes/DOMImplementation-createDocument-no-browsing-context.html, DOMImplementation-createHTMLDocument-with-saved-implementation.html, Element-getElementsByTagName-change-document-HTMLNess.html, query-target-in-load-event.html | iframe navigation |
 | dom/nodes/Node-appendChild-cereactions-vs-script.window.js, Node-cloneNode-external-stylesheet-no-bc.sub.html | custom elements, stylesheet loading |
+| dom/xpath-evaluation-detached-nodes.html, dom/xpath-result-single-node-value-nullable.html | XPath, not implemented |
+| dom/idlharness.any.js, dom/idlharness.window.js | idlharness.js, WebIDL parser |
+| dom/slot-recalc.html, dom/svg-insert-crash.html, dom/crashtests/ | rendering, crash tests |
+| dom/observable/ | Observable proposal (tentative) |
