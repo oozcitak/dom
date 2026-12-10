@@ -1,6 +1,6 @@
 import { dom } from "./DOMImpl"
 import { Node, NodeList } from "./interfaces"
-import { legacyPlatformObject } from "../util/LegacyPlatformObject"
+import { legacyPlatformObjectHandler } from "../util/LegacyPlatformObject"
 
 /**
  * Represents an ordered set of nodes: either the live list of a node's
@@ -14,6 +14,8 @@ export class NodeListImpl implements NodeList {
   _length = 0
   /** the nodes of a static list, `null` for a live list */
   _items: Node[] | null = null
+  /** last child found by item(), so indexed loops over a live list are not quadratic */
+  _cache: { version: number, index: number, node: Node | null } = { version: -1, index: 0, node: null }
 
   /**
    * Initializes a new instance of `NodeList`.
@@ -26,7 +28,7 @@ export class NodeListImpl implements NodeList {
     this._items = items
     this._live = (items === null)
 
-    return legacyPlatformObject(this, ['_live', '_root', '_filter', '_length', '_items'], () => null, () => [])
+    return new Proxy(this, handler)
   }
 
   /** @inheritdoc */
@@ -45,27 +47,30 @@ export class NodeListImpl implements NodeList {
      * If there is no indexth node in the collection, then the method must 
      * return null.
      */
-    if (index < 0 || index > this.length - 1) return null
+    index = index >>> 0 // WebIDL unsigned long
+    if (index > this.length - 1) return null
     if (this._items !== null) return this._items[index]
 
-    if (index < this.length / 2) {
-      let i = 0
-      let node = this._root._firstChild
-      while (node !== null && i !== index) {
-        node = node._nextSibling
-        i++
-      }
-      return node
+    // walk from the nearest of the first child, the last child and the cached child
+    const length = this._root._childCount
+    const cache = this._cache
+    let i = 0
+    let node = this._root._firstChild
+    if (cache.version === dom._treeVersion && Math.abs(cache.index - index) < index) {
+      i = cache.index
+      node = cache.node
     }
-    else {
-      let i = this.length - 1
-      let node = this._root._lastChild
-      while (node !== null && i !== index) {
-        node = node._previousSibling
-        i--
-      }
-      return node
+    if (length - 1 - index < Math.abs(i - index)) {
+      i = length - 1
+      node = this._root._lastChild
     }
+    while (node !== null && i < index) { node = node._nextSibling; i++ }
+    while (node !== null && i > index) { node = node._previousSibling; i-- }
+
+    cache.version = dom._treeVersion
+    cache.index = index
+    cache.node = node
+    return node
   }
 
   /** @inheritdoc */
@@ -187,3 +192,6 @@ class ChildNodesIterator implements IterableIterator<Node> {
 
   [Symbol.iterator](): IterableIterator<Node> { return this }
 }
+
+const handler = legacyPlatformObjectHandler(NodeListImpl.prototype,
+  ['_live', '_root', '_filter', '_length', '_items', '_cache'])

@@ -15,6 +15,10 @@ class DOMImpl {
     steps: true
   }
   private _window: Window | null = null
+  /** set once any node gets a registered observer; lets mutations skip the ancestor walk */
+  _hasObservers = false
+  /** incremented whenever any node's children change */
+  _treeVersion = 0
   private _compareCache: CompareCache<Node>
   private _rangeList: FixedSizeSet<Range>
 

@@ -12,8 +12,6 @@ import {
 } from "../algorithm"
 import { LocalNameSet } from "../serializer/LocalNameSet"
 
-// entity and character references; first capture group is the reference name, second is the closing `;`
-const entityRegex = /&([^&;]*)(;?)/g
 // internal general entity declarations; first capture group is the name, second or third is the value
 const entityDeclRegex = /<!ENTITY\s+([^\s%]+)\s+(?:"([^"]*)"|'([^']*)')\s*>/g
 // predefined entities
@@ -222,23 +220,44 @@ export class XMLParserImpl {
    * @param text - text value to decode
    */
   private _decodeText(text: string): string {
-    return text == null ? text : text.replace(entityRegex, (_match, ref: string, semicolon: string) => {
-      if (!semicolon) {
+    if (text == null) return text
+    let amp = text.indexOf("&")
+    if (amp === -1) return text
+
+    let result = ""
+    let last = 0
+    while (amp !== -1) {
+      // a reference runs up to the next ';' and must not contain another '&'
+      const semicolon = text.indexOf(";", amp + 1)
+      const nextAmp = text.indexOf("&", amp + 1)
+      if (semicolon === -1 || (nextAmp !== -1 && nextAmp < semicolon)) {
         throw new Error("Unescaped '&' character.")
       }
-      if (/^#x[0-9a-fA-F]+$|^#[0-9]+$/.test(ref)) {
-        const hex = ref[1] === "x"
-        const code = parseInt(ref.slice(hex ? 2 : 1), hex ? 16 : 10)
-        const char = code <= 0x10FFFF ? String.fromCodePoint(code) : ""
-        if (char === "" || !xml_isLegalChar(char)) {
-          throw new Error("Character reference refers to an invalid character.")
-        }
-        return char
+      result += text.slice(last, amp) + this._decodeReference(text.slice(amp + 1, semicolon))
+      last = semicolon + 1
+      amp = nextAmp
+    }
+    return result + text.slice(last)
+  }
+
+  /**
+   * Decodes an entity or character reference, given without its '&' and ';'.
+   *
+   * @param ref - reference name
+   */
+  private _decodeReference(ref: string): string {
+    if (Object.hasOwn(predefinedEntities, ref)) return predefinedEntities[ref]
+    if (/^#x[0-9a-fA-F]+$|^#[0-9]+$/.test(ref)) {
+      const hex = ref[1] === "x"
+      const code = parseInt(ref.slice(hex ? 2 : 1), hex ? 16 : 10)
+      const char = code <= 0x10FFFF ? String.fromCodePoint(code) : ""
+      if (char === "" || !xml_isLegalChar(char)) {
+        throw new Error("Character reference refers to an invalid character.")
       }
-      if (Object.hasOwn(predefinedEntities, ref)) return predefinedEntities[ref]
-      if (Object.hasOwn(this._entities, ref)) return this._entities[ref]
-      throw new Error("Undefined entity: &" + ref + ";")
-    })
+      return char
+    }
+    if (Object.hasOwn(this._entities, ref)) return this._entities[ref]
+    throw new Error("Undefined entity: &" + ref + ";")
   }
 
   /**

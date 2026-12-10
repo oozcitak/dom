@@ -6,7 +6,7 @@ import {
   element_removeAnAttributeByNamespaceAndLocalName
 } from "../algorithm"
 import { namespace as infraNamespace } from "@oozcitak/infra"
-import { legacyPlatformObject } from "../util/LegacyPlatformObject"
+import { legacyPlatformObjectHandler } from "../util/LegacyPlatformObject"
 
 /**
  * Represents a collection of attributes.
@@ -23,8 +23,7 @@ export class NamedNodeMapImpl implements NamedNodeMap {
   private constructor(element: Element) {
     this._element = element
 
-    return legacyPlatformObject(this, ['_element'],
-      (name) => this.getNamedItem(name), () => this._supportedPropertyNames())
+    return new Proxy(this, handler)
   }
 
   /** @inheritdoc */
@@ -147,3 +146,6 @@ export class NamedNodeMapImpl implements NamedNodeMap {
     return new NamedNodeMapImpl(element)
   }
 }
+
+const handler = legacyPlatformObjectHandler(NamedNodeMapImpl.prototype,
+  ['_element'], (t, name) => t.getNamedItem(name), (t) => t._supportedPropertyNames())

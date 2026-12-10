@@ -18,6 +18,8 @@ export class NamespacePrefixMap {
 
   private _items: { [key: string]: string[] } = {}
   private _nullItems: string[] = []
+  // copies share storage until one of them is written to (copy-on-write)
+  private _shared = false
 
   /**
    * Creates a copy of the map.
@@ -30,11 +32,23 @@ export class NamespacePrefixMap {
      * which should be associated with the respective key in the new map.
      */
     const mapCopy = new NamespacePrefixMap()
-    for (const key in this._items) {
-      mapCopy._items[key] = this._items[key].slice(0)
-    }
-    mapCopy._nullItems = this._nullItems.slice(0)
+    mapCopy._items = this._items
+    mapCopy._nullItems = this._nullItems
+    mapCopy._shared = this._shared = true
     return mapCopy
+  }
+
+  /**
+   * Gives the map its own storage before it is written to.
+   */
+  private _unshare(): void {
+    const items: { [key: string]: string[] } = {}
+    for (const key in this._items) {
+      items[key] = this._items[key].slice(0)
+    }
+    this._items = items
+    this._nullItems = this._nullItems.slice(0)
+    this._shared = false
   }
 
   /**
@@ -123,6 +137,7 @@ export class NamespacePrefixMap {
    * @param ns - namespace
    */
   set(prefix: string, ns: string | null): void {
+    if (this._shared) this._unshare()
     /**
      * 1. Let candidates list be the result of retrieving a list from map where
      * there exists a key in map that matches the value of ns or if there is

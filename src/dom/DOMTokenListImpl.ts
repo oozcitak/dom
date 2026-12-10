@@ -7,7 +7,7 @@ import {
   element_setAnAttributeValue, tokenList_updateSteps, tokenList_validationSteps,
   tokenList_serializeSteps, orderedSet_parse
 } from "../algorithm"
-import { legacyPlatformObject } from "../util/LegacyPlatformObject"
+import { legacyPlatformObjectHandler } from "../util/LegacyPlatformObject"
 
 /**
  * Represents a token set.
@@ -64,8 +64,7 @@ export class DOMTokenListImpl implements DOMTokenList {
       dom_runAttributeChangeSteps(element, localName, value, value, null)
     }
 
-    return legacyPlatformObject(this, ['_element', '_attribute', '_tokenSet'],
-      () => null, () => [])
+    return new Proxy(this, handler)
   }
 
   /** @inheritdoc */
@@ -294,3 +293,6 @@ proto.entries = Array.prototype.entries
 proto.forEach = Array.prototype.forEach as any
 Object.defineProperty(proto, Symbol.iterator,
   { value: Array.prototype[Symbol.iterator], writable: true, configurable: true })
+
+const handler = legacyPlatformObjectHandler(DOMTokenListImpl.prototype,
+  ['_element', '_attribute', '_tokenSet'])

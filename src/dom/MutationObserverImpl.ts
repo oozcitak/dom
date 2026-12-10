@@ -107,6 +107,7 @@ export class MutationObserverImpl implements MutationObserver {
        * 9.2. Append target to this's node list.
        */
       target._registeredObserverList.push({ observer: this, options: options })
+      dom._hasObservers = true
       this._nodeList.push(target)
     }
   }

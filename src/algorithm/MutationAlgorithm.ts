@@ -54,7 +54,9 @@ export function mutation_ensurePreInsertionValidity(node: Node, parent: Node,
    * 2. If node is a host-including inclusive ancestor of parent, then throw a
    * "HierarchyRequestError" DOMException.
    */
-  if (tree_isHostIncludingAncestorOf(parent, node, true))
+  // a childless node that hosts no shadow tree can only be its own inclusive ancestor
+  if ((node._firstChild === null && !(node as Element)._shadowRoot) ?
+    node === parent : tree_isHostIncludingAncestorOf(parent, node, true))
     throw new HierarchyRequestError(`The node to be inserted cannot be an inclusive ancestor of parent node. Node is ${node.nodeName}, parent node is ${parent.nodeName}.`)
 
   /**
@@ -371,6 +373,7 @@ function linkChild(node: Node, parent: Node, child: Node | null): void {
 
   node._parent = parent
   parent._childCount++
+  dom._treeVersion++
   const prev = (child ? child._previousSibling : parent._lastChild)
   node._previousSibling = prev
   node._nextSibling = child
@@ -396,7 +399,9 @@ function runInsertSteps(node: Node, parent: Node): void {
      * assigned nodes is the empty list, then run signal a slot change for
      * parent.
      */
-    if (Guard.isShadowRoot(tree_rootNode(parent)) &&
+    // node is now a child of parent, so they share a root
+    const root = tree_rootNode(parent)
+    if (Guard.isShadowRoot(root) &&
       Guard.isSlot(parent) && isEmpty(parent._assignedNodes)) {
       shadowTree_signalASlotChange(parent)
     }
@@ -406,7 +411,6 @@ function runInsertSteps(node: Node, parent: Node): void {
      * Slots outside a shadow tree never get slottables, so only a shadow
      * tree needs the walk; elsewhere it would scan the whole tree per insert.
      */
-    const root = tree_rootNode(node)
     if (Guard.isShadowRoot(root)) shadowTree_assignSlotablesForATree(root)
   }
 
@@ -580,12 +584,12 @@ export function mutation_move(node: Node, newParent: Node, child: Node | null): 
     if ((newParent as Element)._shadowRoot !== null && Guard.isSlotable(node)) {
       shadowTree_assignASlot(node)
     }
-    if (Guard.isShadowRoot(tree_rootNode(newParent)) &&
+    const root = tree_rootNode(newParent)
+    if (Guard.isShadowRoot(root) &&
       Guard.isSlot(newParent) && isEmpty(newParent._assignedNodes)) {
       shadowTree_signalASlotChange(newParent)
     }
     // only a shadow tree can have slots with slottables, see runInsertSteps
-    const root = tree_rootNode(node)
     if (Guard.isShadowRoot(root)) shadowTree_assignSlotablesForATree(root)
   }
 
@@ -863,6 +867,7 @@ function detachChild(node: Node, parent: Node): void {
    */
   node._parent = null
   parent._childCount--
+  dom._treeVersion++
 
   const prev = node._previousSibling
   const next = node._nextSibling
@@ -884,7 +889,8 @@ function detachChild(node: Node, parent: Node): void {
      * If parent’s root is a shadow root, and parent is a slot whose assigned
      * nodes is the empty list, then run signal a slot change for parent.
      */
-    if (Guard.isShadowRoot(tree_rootNode(parent)) &&
+    const root = tree_rootNode(parent)
+    if (Guard.isShadowRoot(root) &&
       Guard.isSlot(parent) && isEmpty(parent._assignedNodes)) {
       shadowTree_signalASlotChange(parent)
     }
@@ -896,7 +902,7 @@ function detachChild(node: Node, parent: Node): void {
      */
     const descendant = tree_getFirstDescendantNode(node, true, false, (e) => Guard.isSlot(e))
     if (descendant !== null) {
-      shadowTree_assignSlotablesForATree(tree_rootNode(parent))
+      shadowTree_assignSlotablesForATree(root)
       shadowTree_assignSlotablesForATree(node)
     }
   }

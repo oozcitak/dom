@@ -477,11 +477,11 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 16. Append ">" (U+003E GREATER-THAN SIGN) to markup.
      */
     const isHTML = (ns === infraNamespace.HTML)
-    if (isHTML && node.childNodes.length === 0 &&
+    if (isHTML && node._firstChild === null &&
       XMLSerializerImpl._VoidElementNames.has(node.localName)) {
       markup += " /"
       skipEndTag = true
-    } else if (!isHTML && node.childNodes.length === 0) {
+    } else if (!isHTML && node._firstChild === null) {
       markup += "/"
       skipEndTag = true
     }
@@ -831,7 +831,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Loop: For each attribute attr in element's attributes, in the order 
      * they are specified in the element's attribute list: 
      */
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       // not in the spec, browsers drop an xmlns attribute without a namespace
       // since it would change the element's namespace when parsed back
       if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue
@@ -1044,7 +1044,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 2. Main: For each attribute attr in element's attributes, in the order
      * they are specified in the element's attribute list:
      */
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       /**
        * _Note:_ The following conditional steps find namespace prefixes. Only 
        * attributes in the XMLNS namespace are considered (e.g., attributes made 
@@ -1450,7 +1450,7 @@ export class XMLSerializerImpl implements XMLSerializer {
      * 3. Loop: For each attribute attr in element's attributes, in the order 
      * they are specified in the element's attribute list: 
      */
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       // not in the spec, browsers drop an xmlns attribute without a namespace
       // since it would change the element's namespace when parsed back
       if (!requireWellFormed && attr.namespaceURI === null && attr.localName === "xmlns") continue

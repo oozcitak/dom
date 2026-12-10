@@ -12,6 +12,9 @@ interface IndexedCollection {
  * @param key - property key
  */
 function arrayIndex(key: string): number {
+  // fast exit for the common case: method, getter and internal slot names
+  const c = key.charCodeAt(0)
+  if (!(c >= 48 && c <= 57)) return -1
   const index = Number(key) >>> 0
   return String(index) === key && index !== 4294967295 ? index : -1
 }
@@ -31,37 +34,38 @@ function getterOf(o: object, key: string): () => any {
 }
 
 /**
- * Wraps a collection in a proxy that follows the WebIDL rules for legacy platform objects with
- * an indexed and a named property getter, no setters or deleters, and unenumerable named
- * properties (`HTMLCollection` and `NamedNodeMap`).
+ * Creates the proxy handler for a class of collections exposed as WebIDL legacy platform objects
+ * with an indexed and a named property getter, no setters or deleters, and unenumerable named
+ * properties (`HTMLCollection` and `NamedNodeMap`). One handler is shared by all instances of
+ * the class, so wrapping a collection allocates nothing but the proxy.
  * See: https://webidl.spec.whatwg.org/#es-legacy-platform-objects
  *
- * @param target - the collection
+ * @param proto - the collection class's prototype
  * @param internal - names of the collection's internal slots, hidden from scripts
  * @param namedItem - named property getter, returns `null` for an unsupported name
  * @param supportedNames - the collection's supported property names, in order
  */
-export function legacyPlatformObject<T extends IndexedCollection>(target: T,
-  internal: string[], namedItem: (name: string) => any,
-  supportedNames: () => Iterable<string>): T {
+export function legacyPlatformObjectHandler<T extends IndexedCollection>(proto: T,
+  internal: string[], namedItem: (t: T, name: string) => any = () => null,
+  supportedNames: (t: T) => Iterable<string> = () => []): ProxyHandler<T> {
 
   // the interface's own item() and length, so scripts changing the prototype do not affect them
-  const itemMethod = target.item
-  const lengthGetter = getterOf(target, "length")
+  const itemMethod = proto.item
+  const lengthGetter = getterOf(proto, "length")
   const itemAt = (t: T, index: number): any => itemMethod.call(t, index)
   const lengthOf = (t: T): number => lengthGetter.call(t)
 
   // the named property visibility algorithm: a name is hidden by own and inherited properties
-  const visibleNamedItem = (name: string): any => name in target ? null : namedItem(name)
+  const visibleNamedItem = (t: T, name: string): any => name in t ? null : namedItem(t, name)
 
-  return new Proxy(target, {
+  return {
     get(t, key, receiver) {
       if (typeof key === "string") {
         const index = arrayIndex(key)
         if (index !== -1) {
           return itemAt(t, index) ?? undefined
         } else {
-          const item = visibleNamedItem(key)
+          const item = visibleNamedItem(t, key)
           if (item !== null) return item
         }
       }
@@ -71,7 +75,7 @@ export function legacyPlatformObject<T extends IndexedCollection>(target: T,
       if (typeof key === "string") {
         const index = arrayIndex(key)
         if (index !== -1) return itemAt(t, index) !== null
-        if (visibleNamedItem(key) !== null) return true
+        if (visibleNamedItem(t, key) !== null) return true
       }
       return Reflect.has(t, key)
     },
@@ -84,7 +88,7 @@ export function legacyPlatformObject<T extends IndexedCollection>(target: T,
           return item === null ? undefined :
             { value: item, writable: false, enumerable: true, configurable: true }
         }
-        const item = visibleNamedItem(key)
+        const item = visibleNamedItem(t, key)
         if (item !== null) {
           return { value: item, writable: false, enumerable: false, configurable: true }
         }
@@ -95,7 +99,7 @@ export function legacyPlatformObject<T extends IndexedCollection>(target: T,
       if (typeof key === "string") {
         // no indexed or named property setters
         if (arrayIndex(key) !== -1) return false
-        if (!Object.prototype.hasOwnProperty.call(t, key) && namedItem(key) !== null) return false
+        if (!Object.prototype.hasOwnProperty.call(t, key) && namedItem(t, key) !== null) return false
       }
       return Reflect.defineProperty(t, key, desc)
     },
@@ -114,14 +118,14 @@ export function legacyPlatformObject<T extends IndexedCollection>(target: T,
         // no indexed or named property deleters
         const index = arrayIndex(key)
         if (index !== -1) return itemAt(t, index) === null
-        if (visibleNamedItem(key) !== null) return false
+        if (visibleNamedItem(t, key) !== null) return false
       }
       return Reflect.deleteProperty(t, key)
     },
     ownKeys(t) {
       const keys = new Set<string | symbol>()
       for (let i = 0; i < lengthOf(t); i++) keys.add(String(i))
-      for (const name of supportedNames()) {
+      for (const name of supportedNames(t)) {
         if (!(name in t)) keys.add(name)
       }
       for (const key of Reflect.ownKeys(t)) {
@@ -132,5 +136,5 @@ export function legacyPlatformObject<T extends IndexedCollection>(target: T,
     preventExtensions() {
       return false
     }
-  })
+  }
 }
