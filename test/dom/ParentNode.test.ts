@@ -229,12 +229,17 @@ $$.suite('ParentNode', () => {
 
   $$.test('querySelector()', () => {
     const doc = $$.dom.createDocument('myns', 'n:root')
-    $$.throws(() => doc.querySelector('*'))
+    $$.strictEqual(doc.querySelector('*'), doc.documentElement)
+    $$.strictEqual(doc.querySelector('x'), null)
+    $$.throws(() => doc.querySelector('a b,'))
   })
 
   $$.test('querySelectorAll()', () => {
     const doc = $$.dom.createDocument('myns', 'n:root')
-    $$.throws(() => doc.querySelectorAll('*'))
+    doc.documentElement!.appendChild(doc.createElement('a'))
+    $$.deepEqual(doc.querySelectorAll('*').length, 2)
+    // the scoping element itself is not a result
+    $$.deepEqual(doc.documentElement!.querySelectorAll('*').length, 1)
   })
 
 })

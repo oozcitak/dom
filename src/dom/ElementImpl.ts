@@ -5,7 +5,7 @@ import {
 } from "./interfaces"
 import { NodeImpl } from "./NodeImpl"
 import {
-  InvalidCharacterError, NotFoundError, NotSupportedError, NotImplementedError
+  InvalidCharacterError, NotFoundError, NotSupportedError
 } from "./DOMException"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import {
@@ -21,9 +21,10 @@ import {
   element_removeAnAttributeByNamespaceAndLocalName, element_setAnAttribute,
   element_remove, element_insertAdjacent,
   node_listOfElementsWithNamespace, node_listOfElementsWithClassNames,
-  node_listOfElementsWithQualifiedName
+  node_listOfElementsWithQualifiedName, selectors_parse, selectors_matchesElement
 } from "../algorithm"
 import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
+import { Guard } from "../util"
 
 /**
  * Represents an element node.
@@ -473,7 +474,6 @@ export class ElementImpl extends NodeImpl implements Element {
   /** @inheritdoc */
   closest(selectors: string): Element | null {
     /**
-     * TODO: Selectors
      * 1. Let s be the result of parse a selector from selectors. [SELECTORS4]
      * 2. If s is failure, throw a "SyntaxError" DOMException.
      * 3. Let elements be context object’s inclusive ancestors that are
@@ -483,20 +483,25 @@ export class ElementImpl extends NodeImpl implements Element {
      * return element. [SELECTORS4]
      * 5. Return null.
      */
-    throw new NotImplementedError()
+    const s = selectors_parse(selectors)
+    if (selectors_matchesElement(s, this)) return this
+    for (let ele = this._parent; ele !== null && Guard.isElementNode(ele); ele = ele._parent) {
+      if (selectors_matchesElement(s, ele)) return ele
+    }
+    return null
   }
 
   /** @inheritdoc */
   matches(selectors: string): boolean {
     /**
-     * TODO: Selectors
      * 1. Let s be the result of parse a selector from selectors. [SELECTORS4]
      * 2. If s is failure, throw a "SyntaxError" DOMException.
      * 3. Return true if the result of match a selector against an element,
      * using s, element, and :scope element context object, returns success,
      * and false otherwise. [SELECTORS4]
      */
-    throw new NotImplementedError()
+    const s = selectors_parse(selectors)
+    return selectors_matchesElement(s, this)
   }
 
   /** @inheritdoc */

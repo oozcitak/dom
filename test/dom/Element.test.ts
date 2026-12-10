@@ -281,11 +281,22 @@ $$.suite('Element', () => {
   })
 
   $$.test('closest()', () => {
-    $$.throws(() => ele1.closest('*'))
+    const d = $$.dom.createDocument(null, 'root')
+    const a = d.createElement('a')
+    const b = d.createElement('b')
+    d.documentElement!.appendChild(a).appendChild(b)
+    $$.strictEqual(b.closest('b'), b)
+    $$.strictEqual(b.closest('a'), a)
+    $$.strictEqual(b.closest('root'), d.documentElement)
+    $$.strictEqual(b.closest('c'), null)
+    $$.throws(() => b.closest('['))
   })
 
   $$.test('matches()', () => {
-    $$.throws(() => ele1.matches('*'))
+    $$.strictEqual(ele1.matches('*'), true)
+    $$.strictEqual(ele1.webkitMatchesSelector('*'), true)
+    $$.strictEqual(ele1.matches('x'), false)
+    $$.throws(() => ele1.matches(''))
   })
 
   $$.test('cloneNode()', () => {
