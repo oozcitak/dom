@@ -2035,12 +2035,12 @@ export interface Traverser {
   /**
    * Gets the filter used to selected the nodes.
    */
-  readonly filter: NodeFilter | null
+  readonly filter: NodeFilter | ((node: Node) => FilterResult) | null
 
   _activeFlag: boolean
   _root: Node
   _whatToShow: WhatToShow
-  _filter: NodeFilter | null
+  _filter: NodeFilter | ((node: Node) => FilterResult) | null
 }
 
 /**

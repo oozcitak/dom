@@ -288,5 +288,3 @@ proto.entries = Array.prototype.entries
 proto.forEach = Array.prototype.forEach as any
 Object.defineProperty(proto, Symbol.iterator,
   { value: Array.prototype[Symbol.iterator], writable: true, configurable: true })
-Object.defineProperty(proto, Symbol.toStringTag,
-  { value: "DOMTokenList", configurable: true })

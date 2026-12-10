@@ -27,3 +27,7 @@ objects) or test only HTML features are not ported. Single tests left out of a p
 | dom/collections/childnodes-messagechannel-crash.html | crash test, MessageChannel |
 | dom/collections/domstringmap-supported-property-names.html | HTML `dataset` |
 | dom/collections/HTMLCollection-detached-root-gc.html | garbage collection |
+| dom/traversal/TreeWalker-acceptNode-filter-cross-realm.html | iframe, cross-realm |
+| dom/traversal/TreeWalker-acceptNode-filter-cross-realm-null-browsing-context.html | iframe, cross-realm |
+| dom/traversal/TreeWalker-realm.html | iframe, cross-realm |
+| dom/traversal/unfinished/ | unfinished upstream, no test harness |

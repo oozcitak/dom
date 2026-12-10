@@ -1,4 +1,4 @@
-import { Node, NodeFilter, WhatToShow, Traverser } from "./interfaces"
+import { Node, NodeFilter, WhatToShow, Traverser, FilterResult } from "./interfaces"
 
 /**
  * Represents an object which can be used to iterate through the nodes
@@ -9,7 +9,7 @@ export abstract class TraverserImpl implements Traverser {
   _activeFlag: boolean
   _root: Node
   _whatToShow: WhatToShow
-  _filter: NodeFilter | null
+  _filter: NodeFilter | ((node: Node) => FilterResult) | null
 
   /**
    * Initializes a new instance of `Traverser`.
@@ -30,6 +30,6 @@ export abstract class TraverserImpl implements Traverser {
   get whatToShow(): WhatToShow { return this._whatToShow }
 
   /** @inheritdoc */
-  get filter(): NodeFilter | null { return this._filter }
+  get filter(): NodeFilter | ((node: Node) => FilterResult) | null { return this._filter }
 
 }

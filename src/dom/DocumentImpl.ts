@@ -10,14 +10,14 @@ import {
 } from "./DOMException"
 import { NodeImpl } from "./NodeImpl"
 import { Guard } from "../util"
-import { isFunction, isString } from "@oozcitak/util"
+import { isString } from "@oozcitak/util"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { urlSerializer } from "@oozcitak/url/lib/URLAlgorithm"
 import {
   create_domImplementation, create_documentFragment, create_text,
   create_cdataSection, create_comment, create_processingInstruction,
   create_attr, create_range, create_nodeIterator, create_nodeList,
-  create_nodeFilter, create_treeWalker, xml_isName,
+  create_treeWalker, xml_isName,
   namespace_validateAndExtract, event_createLegacyEvent,
   namespace_isValidElementLocalName, namespace_isValidAttributeLocalName,
   element_createAnElement, document_internalCreateElementNS, document_adopt,
@@ -400,15 +400,11 @@ export class DocumentImpl extends NodeImpl implements Document {
      * 5. Set iterator’s filter to filter.
      * 6. Return iterator.
      */
+    if (!Guard.isNode(root)) throw new TypeError("root is not a Node")
     const iterator = create_nodeIterator(root, root, true)
-    iterator._whatToShow = whatToShow
+    iterator._whatToShow = whatToShow >>> 0 // WebIDL unsigned long
     iterator._iteratorCollection = create_nodeList(root)
-    if (isFunction(filter)) {
-      iterator._filter = create_nodeFilter()
-      iterator._filter.acceptNode = filter
-    } else {
-      iterator._filter = filter
-    }
+    iterator._filter = filter
     return iterator
   }
 
@@ -422,14 +418,10 @@ export class DocumentImpl extends NodeImpl implements Document {
      * 4. Set walker’s filter to filter.
      * 5. Return walker.
      */
+    if (!Guard.isNode(root)) throw new TypeError("root is not a Node")
     const walker = create_treeWalker(root, root)
-    walker._whatToShow = whatToShow
-    if (isFunction(filter)) {
-      walker._filter = create_nodeFilter()
-      walker._filter.acceptNode = filter
-    } else {
-      walker._filter = filter
-    }
+    walker._whatToShow = whatToShow >>> 0 // WebIDL unsigned long
+    walker._filter = filter
     return walker
   }
 

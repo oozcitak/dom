@@ -65,6 +65,27 @@ applyMixin(ElementImpl, ParentNodeImpl)
 applyMixin(TextImpl, SlotableImpl)
 applyMixin(ElementImpl, SlotableImpl)
 
+// WebIDL class strings: Object.prototype.toString() reports the interface name
+const classStrings: [{ prototype: object }, string][] = [
+  [AbortControllerImpl, "AbortController"], [AbortSignalImpl, "AbortSignal"],
+  [AbstractRangeImpl, "AbstractRange"], [AttrImpl, "Attr"],
+  [CDATASectionImpl, "CDATASection"], [CharacterDataImpl, "CharacterData"],
+  [CommentImpl, "Comment"], [CustomEventImpl, "CustomEvent"],
+  [DocumentFragmentImpl, "DocumentFragment"], [DocumentImpl, "Document"],
+  [DocumentTypeImpl, "DocumentType"], [DOMImplementationImpl, "DOMImplementation"],
+  [DOMTokenListImpl, "DOMTokenList"], [ElementImpl, "Element"], [EventImpl, "Event"],
+  [EventTargetImpl, "EventTarget"], [HTMLCollectionImpl, "HTMLCollection"],
+  [MutationObserverImpl, "MutationObserver"], [MutationRecordImpl, "MutationRecord"],
+  [NamedNodeMapImpl, "NamedNodeMap"], [NodeImpl, "Node"], [NodeIteratorImpl, "NodeIterator"],
+  [NodeListImpl, "NodeList"], [NodeListStaticImpl, "NodeList"],
+  [ProcessingInstructionImpl, "ProcessingInstruction"], [RangeImpl, "Range"],
+  [ShadowRootImpl, "ShadowRoot"], [StaticRangeImpl, "StaticRange"], [TextImpl, "Text"],
+  [TreeWalkerImpl, "TreeWalker"], [WindowImpl, "Window"], [XMLDocumentImpl, "XMLDocument"]
+]
+for (const [cls, name] of classStrings) {
+  Object.defineProperty(cls.prototype, Symbol.toStringTag, { value: name, configurable: true })
+}
+
 // Export classes
 export {
   AbortControllerImpl as AbortController,
