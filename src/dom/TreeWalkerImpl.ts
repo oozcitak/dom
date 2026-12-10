@@ -1,5 +1,6 @@
 import { Node, FilterResult, TreeWalker } from "./interfaces"
 import { TraverserImpl } from "./TraverserImpl"
+import { Guard } from "../util"
 import {
   treeWalker_traverseChildren, treeWalker_traverseSiblings, traversal_filter
 } from "../algorithm"
@@ -22,7 +23,10 @@ export class TreeWalkerImpl extends TraverserImpl implements TreeWalker {
 
   /** @inheritdoc */
   get currentNode(): Node { return this._current }
-  set currentNode(value: Node) { this._current = value }
+  set currentNode(value: Node) {
+    if (!Guard.isNode(value)) throw new TypeError("currentNode is not a Node")
+    this._current = value
+  }
 
   /** @inheritdoc */
   parentNode(): Node | null {

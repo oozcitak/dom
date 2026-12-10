@@ -34,7 +34,7 @@ export function traversal_filter(traverser: NodeIterator | TreeWalker,
   /**
    * 4. If traverser’s filter is null, then return FILTER_ACCEPT.
    */
-  if (!traverser.filter) {
+  if (!traverser._filter) {
     return FilterResult.Accept
   }
 
@@ -50,7 +50,17 @@ export function traversal_filter(traverser: NodeIterator | TreeWalker,
    */
   let result = FilterResult.Reject
   try {
-    result = traverser.filter.acceptNode(node)
+    const filter = traverser._filter
+    if (typeof filter === "function") {
+      // a callback function is called with an undefined this value
+      result = filter.call(undefined, node)
+    } else {
+      const acceptNode = filter.acceptNode
+      if (typeof acceptNode !== "function") throw new TypeError("acceptNode is not a function")
+      result = acceptNode.call(filter, node)
+    }
+    // WebIDL unsigned short
+    result = Number(result) & 0xFFFF
   } catch (err) {
     traverser._activeFlag = false
     throw err

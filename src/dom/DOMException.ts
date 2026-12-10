@@ -17,6 +17,38 @@ export class DOMException extends Error {
 
     this.name = name
   }
+
+  /**
+   * Returns the legacy error code of the error name, or 0 if it has none.
+   */
+  get code(): number {
+    return legacyCodes.indexOf(this.name) + 1
+  }
+}
+
+/**
+ * Error names with a legacy code, in code order (`INDEX_SIZE_ERR` = 1).
+ */
+const legacyCodes = ["IndexSizeError", "DOMStringSizeError", "HierarchyRequestError",
+  "WrongDocumentError", "InvalidCharacterError", "NoDataAllowedError",
+  "NoModificationAllowedError", "NotFoundError", "NotSupportedError", "InUseAttributeError",
+  "InvalidStateError", "SyntaxError", "InvalidModificationError", "NamespaceError",
+  "InvalidAccessError", "ValidationError", "TypeMismatchError", "SecurityError", "NetworkError",
+  "AbortError", "URLMismatchError", "QuotaExceededError", "TimeoutError", "InvalidNodeTypeError",
+  "DataCloneError"]
+
+// WebIDL constants on the interface and its prototype, in code order
+const legacyConstants = ["INDEX_SIZE_ERR", "DOMSTRING_SIZE_ERR", "HIERARCHY_REQUEST_ERR",
+  "WRONG_DOCUMENT_ERR", "INVALID_CHARACTER_ERR", "NO_DATA_ALLOWED_ERR",
+  "NO_MODIFICATION_ALLOWED_ERR", "NOT_FOUND_ERR", "NOT_SUPPORTED_ERR", "INUSE_ATTRIBUTE_ERR",
+  "INVALID_STATE_ERR", "SYNTAX_ERR", "INVALID_MODIFICATION_ERR", "NAMESPACE_ERR",
+  "INVALID_ACCESS_ERR", "VALIDATION_ERR", "TYPE_MISMATCH_ERR", "SECURITY_ERR", "NETWORK_ERR",
+  "ABORT_ERR", "URL_MISMATCH_ERR", "QUOTA_EXCEEDED_ERR", "TIMEOUT_ERR", "INVALID_NODE_TYPE_ERR",
+  "DATA_CLONE_ERR"]
+for (let i = 0; i < legacyConstants.length; i++) {
+  for (const o of [DOMException, DOMException.prototype]) {
+    Object.defineProperty(o, legacyConstants[i], { value: i + 1, enumerable: true })
+  }
 }
 
 export class DOMStringSizeError extends DOMException {

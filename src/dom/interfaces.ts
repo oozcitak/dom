@@ -43,7 +43,13 @@ export interface Window extends EventTarget {
    */
   readonly document: Document
 
+  /**
+   * Gets or sets the handler of the error event.
+   */
+  onerror: EventHandler
+
   _currentEvent?: Event
+  _errorReportingMode: boolean
   _signalSlots: Set<Slot>
   _mutationObserverMicrotaskQueued: boolean
   _pendingMutationObservers: Set<MutationObserver>
@@ -191,6 +197,36 @@ export interface Event {
 }
 
 /**
+ * Represents an event that carries information about an error.
+ */
+export interface ErrorEvent extends Event {
+  /**
+   * Gets the error message.
+   */
+  readonly message: string
+
+  /**
+   * Gets the URL of the script where the error occurred.
+   */
+  readonly filename: string
+
+  /**
+   * Gets the line number where the error occurred.
+   */
+  readonly lineno: number
+
+  /**
+   * Gets the column number where the error occurred.
+   */
+  readonly colno: number
+
+  /**
+   * Gets the error object.
+   */
+  readonly error: any
+}
+
+/**
  * Represents and event that carries custom data.
  */
 export interface CustomEvent extends Event {
@@ -319,7 +355,7 @@ export interface EventTarget {
    */
   addEventListener(type: string,
     callback: | EventListener | null | ((event: Event) => void),
-    options?: { passive: boolean, once: boolean, capture: boolean } | boolean): void
+    options?: AddEventListenerOptions | boolean): void
 
   /**
    * Removes an event listener.
@@ -330,7 +366,7 @@ export interface EventTarget {
    */
   removeEventListener(type: string,
     callback: | EventListener | null | ((event: Event) => void),
-    options?: { capture: boolean } | boolean): void
+    options?: EventListenerOptions | boolean): void
 
   /**
    * Dispatches an event to this event target.
@@ -431,6 +467,7 @@ export interface AbortSignal extends EventTarget {
   _dependent: boolean
   _sourceSignals: Set<AbortSignal>
   _dependentSignals: Set<WeakRef<AbortSignal>>
+  _observedDependentSignals: Set<AbortSignal>
 }
 
 /**
@@ -1383,7 +1420,8 @@ export interface Element extends Node, ParentNode,
   readonly _qualifiedName: string
   readonly _htmlUppercasedQualifiedName: string
 
-  _attributeList: NamedNodeMap
+  _attributeList: Attr[]
+  _attributes?: NamedNodeMap
 
   __attributeChangeSteps?: AttributeChangeStep[]
   _attributeChangeSteps: AttributeChangeStep[]
@@ -1832,7 +1870,6 @@ export interface NamedNodeMap {
   [Symbol.iterator](): IterableIterator<Attr>
 
   _element: Element
-  _asArray(): Array<Attr>
 }
 
 /**
@@ -2035,12 +2072,12 @@ export interface Traverser {
   /**
    * Gets the filter used to selected the nodes.
    */
-  readonly filter: NodeFilter | null
+  readonly filter: NodeFilter | ((node: Node) => FilterResult) | null
 
   _activeFlag: boolean
   _root: Node
   _whatToShow: WhatToShow
-  _filter: NodeFilter | null
+  _filter: NodeFilter | ((node: Node) => FilterResult) | null
 }
 
 /**
@@ -2480,6 +2517,17 @@ export interface CustomEventInit extends EventInit {
 }
 
 /**
+ * Defines `ErrorEvent` initialization parameters.
+ */
+export interface ErrorEventInit extends EventInit {
+  message?: string
+  filename?: string
+  lineno?: number
+  colno?: number
+  error?: any
+}
+
+/**
  * Defines event listener options.
  */
 export interface EventListenerOptions {
@@ -2513,7 +2561,7 @@ export interface MutationObserverInit {
  */
 export type EventListenerEntry = {
   type: string
-  callback: EventListener
+  callback: EventListener | ((event: Event) => any)
   capture: boolean
   passive: boolean
   once: boolean

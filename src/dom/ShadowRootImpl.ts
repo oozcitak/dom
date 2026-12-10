@@ -62,6 +62,8 @@ export class ShadowRootImpl extends DocumentFragmentImpl implements ShadowRoot {
    * @param host - shadow root's host element
    */
   static _create(document: Document, host: Element): ShadowRootImpl {
-    return new ShadowRootImpl(host, "closed")
+    const node = new ShadowRootImpl(host, "closed")
+    node._nodeDocument = document
+    return node
   }
 }

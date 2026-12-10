@@ -2,7 +2,7 @@ import { NodeType, ProcessingInstruction, Document } from "./interfaces"
 import { CharacterDataImpl } from "./CharacterDataImpl"
 import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
 import { InvalidCharacterError } from "./DOMException"
-import { namespace_isValidAttributeLocalName } from "../algorithm/NamespaceAlgorithm"
+import { xml_isName, xml_isLegalChar } from "../algorithm/XMLAlgorithm"
 import {
   pi_attributeMap, pi_updateDataFromAttributes
 } from "../algorithm/ProcessingInstructionAlgorithm"
@@ -63,8 +63,13 @@ export class ProcessingInstructionImpl extends CharacterDataImpl implements Proc
      * 2. Set this’s attribute map[name] to value.
      * 3. Update data from attributes given this.
      */
-    if (!namespace_isValidAttributeLocalName(name))
+    // pseudo-attribute names and values must match the XML Name and Char productions
+    name = String(name)
+    value = String(value)
+    if (!xml_isName(name))
       throw new InvalidCharacterError(`Invalid attribute name: ${name}.`)
+    if (!xml_isLegalChar(value))
+      throw new InvalidCharacterError(`Invalid attribute value: ${value}.`)
     pi_attributeMap(this).set(name, value)
     pi_updateDataFromAttributes(this)
   }
@@ -95,7 +100,8 @@ export class ProcessingInstructionImpl extends CharacterDataImpl implements Proc
      * data from attributes given this, and then return false.
      * 5. Return true.
      */
-    if (!namespace_isValidAttributeLocalName(name))
+    name = String(name)
+    if (!xml_isName(name))
       throw new InvalidCharacterError(`Invalid attribute name: ${name}.`)
     const attributes = pi_attributeMap(this)
     if (!attributes.has(name)) {

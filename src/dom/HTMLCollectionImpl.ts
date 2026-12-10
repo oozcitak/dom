@@ -1,8 +1,8 @@
 import { Node, Element, HTMLCollection } from "./interfaces"
 import { namespace as infraNamespace } from "@oozcitak/infra"
-import { tree_getFirstDescendantNode, tree_getNextDescendantNode, mutation_replace } from "../algorithm"
+import { tree_getFirstDescendantNode, tree_getNextDescendantNode } from "../algorithm"
 import { Guard } from "../util"
-import { isString } from "@oozcitak/util"
+import { legacyPlatformObject } from "../util/LegacyPlatformObject"
 
 /**
  * Represents a collection of elements.
@@ -12,9 +12,6 @@ export class HTMLCollectionImpl implements HTMLCollection {
   _live: boolean = true
   _root: Node
   _filter: ((element: Element) => boolean)
-
-  protected static reservedNames = ['_root', '_live', '_filter', 'length',
-    'item', 'namedItem', 'get', 'set']
 
   /**
    * Initializes a new instance of `HTMLCollection`.
@@ -26,7 +23,8 @@ export class HTMLCollectionImpl implements HTMLCollection {
     this._root = root
     this._filter = filter
 
-    return new Proxy<HTMLCollectionImpl>(this, this)
+    return legacyPlatformObject(this, ['_live', '_root', '_filter'],
+      (name) => this.namedItem(name), () => this._supportedPropertyNames())
   }
 
   /** @inheritdoc */
@@ -53,6 +51,7 @@ export class HTMLCollectionImpl implements HTMLCollection {
      * in the collection. If there is no indexth element in the collection, 
      * then the method must return null.
      */
+    index = index >>> 0 // WebIDL unsigned long
     let i = 0
     let node = tree_getFirstDescendantNode(this._root, false, false,
       (e) => Guard.isElementNode(e) && this._filter(e)) as Element | null
@@ -79,6 +78,7 @@ export class HTMLCollectionImpl implements HTMLCollection {
      * - it is in the HTML namespace and has a name attribute whose value is key;
      * or null if there is no such element.
      */
+    key = String(key) // WebIDL DOMString
     if (key === '') return null
 
     let ele = tree_getFirstDescendantNode(this._root, false, false,
@@ -107,11 +107,17 @@ export class HTMLCollectionImpl implements HTMLCollection {
   [Symbol.iterator](): Iterator<Element> {
     const root = this._root
     const filter = this._filter
-    let currentNode: Element | null = tree_getFirstDescendantNode(root, 
-      false, false, (e) => Guard.isElementNode(e) && filter(e)) as Element | null
+    // the first element is found on the first call, as the collection is live
+    let started = false
+    let currentNode: Element | null = null
 
     return {
       next(): IteratorResult<Element> {
+        if (!started) {
+          started = true
+          currentNode = tree_getFirstDescendantNode(root,
+            false, false, (e) => Guard.isElementNode(e) && filter(e)) as Element | null
+        }
         if (currentNode === null) {
           return { done: true, value: null }
         } else {
@@ -131,39 +137,21 @@ export class HTMLCollectionImpl implements HTMLCollection {
   [key: string]: any
 
   /**
-   * Implements a proxy get trap to provide array-like access.
+   * Returns the supported property names: IDs and, for elements in the HTML
+   * namespace, non-empty name attributes, in tree order without duplicates.
    */
-  get(target: HTMLCollection, key: PropertyKey, receiver: any): Element | null | undefined {
-    if (!isString(key) || HTMLCollectionImpl.reservedNames.indexOf(key) !== -1) {
-      return Reflect.get(target, key, receiver)
+  _supportedPropertyNames(): Set<string> {
+    const names = new Set<string>()
+    for (const ele of this) {
+      if (ele._uniqueIdentifier) names.add(ele._uniqueIdentifier)
+      if (ele._namespace === infraNamespace.HTML) {
+        for (const attr of ele._attributeList) {
+          if (attr._localName === "name" && attr._namespace === null && attr._value !== '')
+            names.add(attr._value)
+        }
+      }
     }
-
-    const index = Number(key)
-    if (isNaN(index)) {
-      return target.namedItem(key) || undefined
-    } else {
-      return target.item(index) || undefined
-    }
-  }
-
-  /**
-   * Implements a proxy set trap to provide array-like access.
-   */
-  set(target: HTMLCollection, key: PropertyKey, value: Element, receiver: any): boolean {
-    if (!isString(key) || HTMLCollectionImpl.reservedNames.indexOf(key) !== -1) {
-      return Reflect.set(target, key, value, receiver)
-    }
-
-    const index = Number(key)
-    const node = isNaN(index) ?
-      target.namedItem(key) || undefined : target.item(index) || undefined
-      
-    if (node && node._parent) {
-      mutation_replace(node, value, node._parent)
-      return true
-    } else {
-      return false
-    }
+    return names
   }
 
   /**

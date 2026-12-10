@@ -271,14 +271,19 @@ $$.suite('Document', () => {
     if (!ele)
       throw new Error("element is null")
 
-    const iter = doc.createNodeIterator(ele)
-    let str = ''
-    let node = iter.nextNode()
-    while(node) {
-      str += ':' + node.nodeName
-      node = iter.nextNode()
+    const names = (root: any) => {
+      const iter = doc.createNodeIterator(root)
+      let str = ''
+      let node = iter.nextNode()
+      while(node) {
+        str += ':' + node.nodeName
+        node = iter.nextNode()
+      }
+      return str
     }
-    $$.deepEqual(str, ':tagged:node_with_id:tagged:div:#text:shadow:my-custom-element')
+    // the iterator does not leave the subtree of its root
+    $$.deepEqual(names(ele), ':tagged')
+    $$.deepEqual(names(doc.documentElement), ':n:root:tagged:node_with_id:tagged:div:#text:shadow:my-custom-element')
   })
 
   $$.test('implementation', () => {

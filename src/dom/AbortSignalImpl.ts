@@ -17,6 +17,8 @@ export class AbortSignalImpl extends EventTargetImpl implements AbortSignal {
   _dependent: boolean = false
   _sourceSignals: Set<AbortSignal> = new Set()
   _dependentSignals: Set<WeakRef<AbortSignal>> = new Set()
+  // dependent signals kept alive by this source, see abort_updateDependentSignalReachability
+  _observedDependentSignals: Set<AbortSignal> = new Set()
 
   /**
    * Initializes a new instance of `AbortSignal`.

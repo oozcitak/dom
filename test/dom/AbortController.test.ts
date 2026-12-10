@@ -2,6 +2,11 @@ import $$ from "../TestHelpers"
 import { AbortSignal } from "../../src/dom/interfaces"
 import { AbortError } from "../../src/dom/DOMException"
 import { abort_add } from "../../src/algorithm"
+import v8 from "node:v8"
+import vm from "node:vm"
+
+v8.setFlagsFromString("--expose-gc")
+const gc: () => void = vm.runInNewContext("gc")
 
 // an example function using the abort API, from:
 // https://dom.spec.whatwg.org/#aborting-ongoing-activities-spec-example
@@ -124,6 +129,38 @@ $$.suite('AbortController', () => {
     target.dispatchEvent(new $$.Event('test'))
     $$.deepEqual(first, 1)
     $$.deepEqual(second, 1)
+  })
+
+  $$.test('AbortSignal.any() keeps a signal with abort listeners alive', async () => {
+    const controller = new $$.AbortController()
+    let fired = 0
+    // the dependent signal is only reachable through its sources
+    const subscribe = () => {
+      $$.AbortSignal.any([controller.signal]).onabort = () => { fired++ }
+      $$.AbortSignal.any([controller.signal]).addEventListener("abort", () => { fired++ })
+    }
+    subscribe()
+    for (let i = 0; i < 3; i++) {
+      await new Promise(resolve => setImmediate(resolve))
+      gc()
+    }
+    controller.abort()
+    $$.deepEqual(fired, 2)
+  })
+
+  $$.test('AbortSignal.any() releases a signal no longer observed', () => {
+    const controller = new $$.AbortController()
+    const source = controller.signal as any
+    const listener = () => { }
+    const signal = $$.AbortSignal.any([controller.signal])
+    signal.addEventListener("abort", listener)
+    $$.deepEqual(source._observedDependentSignals.size, 1)
+    signal.removeEventListener("abort", listener)
+    $$.deepEqual(source._observedDependentSignals.size, 0)
+    signal.onabort = listener
+    $$.deepEqual(source._observedDependentSignals.size, 1)
+    controller.abort()
+    $$.deepEqual(source._observedDependentSignals.size, 0)
   })
 
 })

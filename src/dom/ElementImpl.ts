@@ -7,7 +7,7 @@ import { NodeImpl } from "./NodeImpl"
 import {
   InvalidCharacterError, NotFoundError, NotSupportedError
 } from "./DOMException"
-import { namespace as infraNamespace } from "@oozcitak/infra"
+import { namespace as infraNamespace, string as infraString } from "@oozcitak/infra"
 import {
   create_namedNodeMap, create_attr, create_domTokenList, create_shadowRoot,
   create_text, customElement_isValidCustomElementName,
@@ -42,7 +42,9 @@ export class ElementImpl extends NodeImpl implements Element {
 
   _shadowRoot: ShadowRoot | null = null
 
-  _attributeList: NamedNodeMap = create_namedNodeMap(this)
+  _attributeList: Attr[] = []
+  _attributes?: NamedNodeMap
+  _classList?: DOMTokenList
 
   _uniqueIdentifier?: string
 
@@ -92,11 +94,19 @@ export class ElementImpl extends NodeImpl implements Element {
 
   /** @inheritdoc */
   get classList(): DOMTokenList {
-    let attr = element_getAnAttributeByName("class", this)
-    if (attr === null) {
-      attr = create_attr(this._nodeDocument, "class")
+    // WebIDL [SameObject]
+    if (this._classList === undefined) {
+      let attr = element_getAnAttributeByName("class", this)
+      if (attr === null) {
+        attr = create_attr(this._nodeDocument, "class")
+      }
+      this._classList = create_domTokenList(this, attr)
     }
-    return create_domTokenList(this, attr)
+    return this._classList
+  }
+  set classList(value: any) {
+    // WebIDL [PutForwards=value]
+    this.classList.value = value
   }
 
   /** @inheritdoc */
@@ -113,7 +123,9 @@ export class ElementImpl extends NodeImpl implements Element {
   }
 
   /** @inheritdoc */
-  get attributes(): NamedNodeMap { return this._attributeList }
+  get attributes(): NamedNodeMap {
+    return this._attributes || (this._attributes = create_namedNodeMap(this))
+  }
 
   /** @inheritdoc */
   getAttributeNames(): string[] {
@@ -170,7 +182,7 @@ export class ElementImpl extends NodeImpl implements Element {
      * lowercase.
      */
     if (this._namespace === infraNamespace.HTML && this._nodeDocument._type === "html") {
-      qualifiedName = qualifiedName.toLowerCase()
+      qualifiedName = infraString.asciiLowercase(qualifiedName)
     }
 
     /**
@@ -250,7 +262,7 @@ export class ElementImpl extends NodeImpl implements Element {
      * name is qualifiedName, and false otherwise.
      */
     if (this._namespace === infraNamespace.HTML && this._nodeDocument._type === "html") {
-      qualifiedName = qualifiedName.toLowerCase()
+      qualifiedName = infraString.asciiLowercase(qualifiedName)
     }
 
     for (let i = 0; i < this._attributeList.length; i++) {
@@ -278,7 +290,7 @@ export class ElementImpl extends NodeImpl implements Element {
      * lowercase.
      */
     if (this._namespace === infraNamespace.HTML && this._nodeDocument._type === "html") {
-      qualifiedName = qualifiedName.toLowerCase()
+      qualifiedName = infraString.asciiLowercase(qualifiedName)
     }
 
     /**
@@ -483,10 +495,11 @@ export class ElementImpl extends NodeImpl implements Element {
      * return element. [SELECTORS4]
      * 5. Return null.
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const s = selectors_parse(selectors)
     if (selectors_matchesElement(s, this)) return this
     for (let ele = this._parent; ele !== null && Guard.isElementNode(ele); ele = ele._parent) {
-      if (selectors_matchesElement(s, ele)) return ele
+      if (selectors_matchesElement(s, ele, this)) return ele
     }
     return null
   }
@@ -500,12 +513,14 @@ export class ElementImpl extends NodeImpl implements Element {
      * using s, element, and :scope element context object, returns success,
      * and false otherwise. [SELECTORS4]
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const s = selectors_parse(selectors)
     return selectors_matchesElement(s, this)
   }
 
   /** @inheritdoc */
   webkitMatchesSelector(selectors: string): boolean {
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     return this.matches(selectors)
   }
 
@@ -546,6 +561,8 @@ export class ElementImpl extends NodeImpl implements Element {
      * return the result of running insert adjacent, given context object,
      *  where, and element.
      */
+    // WebIDL: element is an Element
+    if (!Guard.isElementNode(element)) throw new TypeError("Argument is not an Element.")
     return element_insertAdjacent(this, where, element) as Element | null
   }
 
@@ -557,7 +574,7 @@ export class ElementImpl extends NodeImpl implements Element {
      * context object’s node document.
      * 2. Run insert adjacent, given context object, where, and text.
      */
-    const text = create_text(this._nodeDocument, data)
+    const text = create_text(this._nodeDocument, String(data))
     element_insertAdjacent(this, where, text)
   }
 
@@ -588,7 +605,7 @@ export class ElementImpl extends NodeImpl implements Element {
      */
     let qualifiedName = this._qualifiedName
     if (this._namespace === infraNamespace.HTML && this._nodeDocument._type === "html") {
-      qualifiedName = qualifiedName.toUpperCase()
+      qualifiedName = infraString.asciiUppercase(qualifiedName)
     }
     return qualifiedName
   }

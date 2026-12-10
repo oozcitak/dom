@@ -15,7 +15,7 @@ import {
   mutation_remove, attr_setAnExistingAttributeValue,
   text_descendantTextContent, text_contiguousExclusiveTextNodes,
   node_stringReplaceAll, node_clone, node_equals, node_locateANamespacePrefix,
-  node_locateANamespace, tree_getFirstDescendantNode, tree_getNextDescendantNode
+  node_locateANamespace, tree_getFirstDescendantNode, tree_getNextDescendantNode, idl_node
 } from "../algorithm"
 import { urlSerializer } from "@oozcitak/url/lib/URLAlgorithm"
 import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
@@ -317,7 +317,8 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
     }
   }
   set textContent(value: string | null) {
-    if (value === null) { value = '' }
+    // WebIDL DOMString?: undefined converts to null
+    value = (value === null || value === undefined) ? '' : String(value)
     if (Guard.isDocumentFragmentNode(this) || Guard.isElementNode(this)) {
       node_stringReplaceAll(value, this)
     } else if (Guard.isAttrNode(this)) {
@@ -609,7 +610,9 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
      * inclusive descendant of context object, and false otherwise (including
      * when other is null).
      */
-    if (other === null) return false
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
+    if (other === null || other === undefined) return false
+    idl_node(other)
     return tree_isDescendantOf(this, other, true)
   }
 
@@ -720,7 +723,8 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
      * The insertBefore(node, child) method, when invoked, must return the
      * result of pre-inserting node into context object before child.
      */
-    return mutation_preInsert(newChild, this, refChild)
+    if (arguments.length < 2) throw new TypeError("2 arguments required.")
+    return mutation_preInsert(idl_node(newChild), this, idl_node(refChild, true))
   }
 
   /**
@@ -741,7 +745,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
      * The appendChild(node) method, when invoked, must return the result of
      * appending node to context object.
      */
-    return mutation_append(newChild, this)
+    return mutation_append(idl_node(newChild), this)
   }
 
   /**
@@ -759,7 +763,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
      * The replaceChild(node, child) method, when invoked, must return the
      * result of replacing child with node within context object.
      */
-    return mutation_replace(oldChild, newChild, this)
+    return mutation_replace(idl_node(oldChild), idl_node(newChild), this)
   }
 
   /**
@@ -775,7 +779,7 @@ export abstract class NodeImpl extends EventTargetImpl implements Node {
      * The removeChild(child) method, when invoked, must return the result of
      * pre-removing child from context object.
      */
-    return mutation_preRemove(oldChild, this)
+    return mutation_preRemove(idl_node(oldChild), this)
   }
 
   /**

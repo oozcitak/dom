@@ -26,7 +26,7 @@ $$.suite('EventTarget', () => {
     const callback = (e: any) => false
     ele.addEventListener('custom', callback)
     $$.deepEqual((ele as any)._eventListenerList.length, 1)
-    $$.deepEqual((ele as any)._eventListenerList[0].callback, { handleEvent: callback })
+    $$.deepEqual((ele as any)._eventListenerList[0].callback, callback)
   })
 
   $$.test('adding same listener has no effect', () => {

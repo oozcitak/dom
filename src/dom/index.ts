@@ -10,6 +10,7 @@ import { CharacterDataImpl } from "./CharacterDataImpl"
 import { ChildNodeImpl } from "./ChildNodeImpl"
 import { CommentImpl } from "./CommentImpl"
 import { CustomEventImpl } from "./CustomEventImpl"
+import { ErrorEventImpl } from "./ErrorEventImpl"
 import { DocumentFragmentImpl } from "./DocumentFragmentImpl"
 import { DocumentImpl } from "./DocumentImpl"
 import { DocumentOrShadowRootImpl } from "./DocumentOrShadowRootImpl"
@@ -28,7 +29,6 @@ import { NodeFilterImpl } from "./NodeFilterImpl"
 import { NodeImpl } from "./NodeImpl"
 import { NodeIteratorImpl } from "./NodeIteratorImpl"
 import { NodeListImpl } from "./NodeListImpl"
-import { NodeListStaticImpl } from "./NodeListStaticImpl"
 import { NonDocumentTypeChildNodeImpl } from "./NonDocumentTypeChildNodeImpl"
 import { NonElementParentNodeImpl } from "./NonElementParentNodeImpl"
 import { ParentNodeImpl } from "./ParentNodeImpl"
@@ -65,6 +65,27 @@ applyMixin(ElementImpl, ParentNodeImpl)
 applyMixin(TextImpl, SlotableImpl)
 applyMixin(ElementImpl, SlotableImpl)
 
+// WebIDL class strings: Object.prototype.toString() reports the interface name
+const classStrings: [{ prototype: object }, string][] = [
+  [AbortControllerImpl, "AbortController"], [AbortSignalImpl, "AbortSignal"],
+  [AbstractRangeImpl, "AbstractRange"], [AttrImpl, "Attr"],
+  [CDATASectionImpl, "CDATASection"], [CharacterDataImpl, "CharacterData"],
+  [CommentImpl, "Comment"], [CustomEventImpl, "CustomEvent"], [ErrorEventImpl, "ErrorEvent"],
+  [DocumentFragmentImpl, "DocumentFragment"], [DocumentImpl, "Document"],
+  [DocumentTypeImpl, "DocumentType"], [DOMImplementationImpl, "DOMImplementation"],
+  [DOMTokenListImpl, "DOMTokenList"], [ElementImpl, "Element"], [EventImpl, "Event"],
+  [EventTargetImpl, "EventTarget"], [HTMLCollectionImpl, "HTMLCollection"],
+  [MutationObserverImpl, "MutationObserver"], [MutationRecordImpl, "MutationRecord"],
+  [NamedNodeMapImpl, "NamedNodeMap"], [NodeImpl, "Node"], [NodeIteratorImpl, "NodeIterator"],
+  [NodeListImpl, "NodeList"],
+  [ProcessingInstructionImpl, "ProcessingInstruction"], [RangeImpl, "Range"],
+  [ShadowRootImpl, "ShadowRoot"], [StaticRangeImpl, "StaticRange"], [TextImpl, "Text"],
+  [TreeWalkerImpl, "TreeWalker"], [WindowImpl, "Window"], [XMLDocumentImpl, "XMLDocument"]
+]
+for (const [cls, name] of classStrings) {
+  Object.defineProperty(cls.prototype, Symbol.toStringTag, { value: name, configurable: true })
+}
+
 // Export classes
 export {
   AbortControllerImpl as AbortController,
@@ -75,6 +96,7 @@ export {
   CharacterDataImpl as CharacterData,
   CommentImpl as Comment,
   CustomEventImpl as CustomEvent,
+  ErrorEventImpl as ErrorEvent,
   DocumentFragmentImpl as DocumentFragment,
   DocumentImpl as Document,
   DocumentTypeImpl as DocumentType,
@@ -92,7 +114,6 @@ export {
   NodeImpl as Node,
   NodeIteratorImpl as NodeIterator,
   NodeListImpl as NodeList,
-  NodeListStaticImpl as NodeListStatic,
   ProcessingInstructionImpl as ProcessingInstruction,
   RangeImpl as Range,
   ShadowRootImpl as ShadowRoot,

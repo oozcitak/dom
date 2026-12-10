@@ -1,5 +1,5 @@
 import { Node, Document } from "../dom/interfaces"
-import { isString } from "@oozcitak/util"
+import { Guard } from "../util"
 import { create_text, create_documentFragment } from "./CreateAlgorithm"
 
 /**
@@ -20,9 +20,9 @@ export function parentNode_convertNodesIntoANode(nodes: (Node | string)[],
   let node: Node | null = null
   for (let i = 0; i < nodes.length; i++) {
     const item = nodes[i]
-    if (isString(item)) {
-      const text = create_text(document, item)
-      nodes[i] = text
+    // WebIDL (Node or DOMString): anything that is not a Node is converted to a string
+    if (!Guard.isNode(item)) {
+      nodes[i] = create_text(document, String(item))
     }
   }
 

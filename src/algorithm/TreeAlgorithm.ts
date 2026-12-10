@@ -336,22 +336,14 @@ export function tree_getCommonAncestor(nodeA: Node, nodeB: Node): Node | null {
  * @param node - a node
  */
 export function tree_getFollowingNode(root: Node, node: Node): Node | null {
-  if (node._firstChild) {
-    return node._firstChild
-  } else if (node._nextSibling) {
-    return node._nextSibling
-  } else {
-    while (true) {
-      const parent = node._parent
-      if (parent === null || parent === root) {
-        return null
-      } else if (parent._nextSibling) {
-        return parent._nextSibling
-      } else {
-        node = parent
-      }
-    }
+  if (node._firstChild) return node._firstChild
+  // never leave the subtree rooted at root
+  while (node !== root) {
+    if (node._nextSibling) return node._nextSibling
+    if (node._parent === null) return null
+    node = node._parent
   }
+  return null
 }
 
 /**
@@ -366,11 +358,8 @@ export function tree_getPrecedingNode(root: Node, node: Node): Node | null {
   }
   if (node._previousSibling) {
     node = node._previousSibling
-    if (node._lastChild) {
-      return node._lastChild
-    } else {
-      return node
-    }
+    while (node._lastChild) node = node._lastChild
+    return node
   } else {
     return node._parent
   }
@@ -780,6 +769,7 @@ export function tree_childNodes(node: Node): Node[] {
  */
 export function tree_treePosition(node: Node): number {
   const root = tree_rootNode(node)
+  if (node === root) return 0
 
   let pos = 0
   let childNode = tree_getFirstDescendantNode(root)

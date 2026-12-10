@@ -4,6 +4,7 @@
  * @param name - name string to test
  */
 export function xml_isName(name: string): boolean {
+  if (name.length === 0) return false
   for (let i = 0; i < name.length; i++) {
     let n = name.charCodeAt(i)
 

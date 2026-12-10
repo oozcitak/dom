@@ -28,3 +28,6 @@ const doc = dom.createDocument('ns', 'root');
 ```
 
 The module also exports [`DOMParser`](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#domparser) and [`XMLSerializer`](https://w3c.github.io/DOM-Parsing/#the-xmlserializer-interface) classes as in the browser.
+
+# Tests
+The `dom/` and `domparsing/` tests of [web-platform-tests](https://github.com/web-platform-tests/wpt) are ported to the test suite, and over 98% of them pass (58,311 of 59,366). Most of the remaining failures need HTML features this library does not implement, such a HTML parser and HTML element interfaces.

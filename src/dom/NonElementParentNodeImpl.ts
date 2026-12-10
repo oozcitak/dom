@@ -15,6 +15,7 @@ export class NonElementParentNodeImpl implements NonElementParentNode {
      * element, in tree order, within the context object’s descendants, 
      * whose ID is elementId, and null if there is no such element otherwise.
      */
+    id = String(id)
     let ele = tree_getFirstDescendantNode(Cast.asNode(this), false, false, 
       (e) => Guard.isElementNode(e)) as Element | null
     while (ele !== null) {

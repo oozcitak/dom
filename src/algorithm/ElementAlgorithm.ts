@@ -1,6 +1,6 @@
 import { dom } from "../dom/DOMImpl"
 import { Attr, Element, Document, Node } from "../dom/interfaces"
-import { namespace as infraNamespace } from "@oozcitak/infra"
+import { namespace as infraNamespace, string as infraString } from "@oozcitak/infra"
 import { Guard } from "../util"
 import { SyntaxError, InUseAttributeError, NotSupportedError } from "../dom/DOMException"
 import {
@@ -28,7 +28,7 @@ export function element_has(attribute: Attr, element: Element): boolean {
   /**
    * An element has an attribute A if its attribute list contains A.
    */
-  return element._attributeList._asArray().indexOf(attribute) !== -1
+  return element._attributeList.indexOf(attribute) !== -1
 }
 
 /**
@@ -105,7 +105,7 @@ export function element_append(attribute: Attr, element: Element): void {
    * 2. Set attribute’s element to element.
    * 3. Set attribute’s node document to element’s node document.
    */
-  element._attributeList._asArray().push(attribute)
+  element._attributeList.push(attribute)
   attribute._element = element
   attribute._nodeDocument = element._nodeDocument
 
@@ -136,8 +136,8 @@ export function element_remove(attribute: Attr, element: Element): void {
    * 4. Handle attribute changes for attribute with element, attribute’s
    * value, and null.
    */
-  const index = element._attributeList._asArray().indexOf(attribute)
-  element._attributeList._asArray().splice(index, 1)
+  const index = element._attributeList.indexOf(attribute)
+  element._attributeList.splice(index, 1)
   attribute._element = null
   element_handleAttributeChanges(attribute, element, attribute._value, null)
 }
@@ -158,9 +158,9 @@ export function element_replace(oldAttr: Attr, newAttr: Attr,
    * 4. Set newAttribute’s node document to element’s node document.
    * 5. Set oldAttribute’s element to null.
    */
-  const index = element._attributeList._asArray().indexOf(oldAttr)
+  const index = element._attributeList.indexOf(oldAttr)
   if (index !== -1) {
-    element._attributeList._asArray()[index] = newAttr
+    element._attributeList[index] = newAttr
   }
   newAttr._element = element
   newAttr._nodeDocument = element._nodeDocument
@@ -194,10 +194,10 @@ export function element_getAnAttributeByName(qualifiedName: string, element: Ele
    * name is qualifiedName, and null otherwise.
    */
   if (element._namespace === infraNamespace.HTML && element._nodeDocument._type === "html") {
-    qualifiedName = qualifiedName.toLowerCase()
+    qualifiedName = infraString.asciiLowercase(qualifiedName)
   }
 
-  return element._attributeList._asArray().find(
+  return element._attributeList.find(
     attr => attr._qualifiedName === qualifiedName) || null
 }
 
@@ -217,7 +217,7 @@ export function element_getAnAttributeByNamespaceAndLocalName(namespace: string,
    * namespace and local name is localName, if any, and null otherwise.
    */
   const ns: string | null = namespace || null
-  return element._attributeList._asArray().find(
+  return element._attributeList.find(
     attr => attr._namespace === ns && attr._localName === localName) || null
 }
 
@@ -587,7 +587,7 @@ export function element_insertAdjacent(element: Element,
    * - Otherwise
    * Throw a "SyntaxError" DOMException.
    */
-  switch (where.toLowerCase()) {
+  switch (infraString.asciiLowercase(String(where))) {
     case 'beforebegin':
       if (element._parent === null) return null
       return mutation_preInsert(node, element._parent,

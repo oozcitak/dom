@@ -1,0 +1,26 @@
+// https://github.com/web-platform-tests/wpt/blob/master/dom/nodes/getElementsByClassName-28.htm
+import { test, assert_equals, document, head, body } from "../../harness"
+
+head(`<title>getElementsByClassName</title><meta content="generic element listed" name="description"/><link href="https://dom.spec.whatwg.org/#dom-document-getelementsbyclassname" rel="help"/><script src="/resources/testharness.js"></script><script src="/resources/testharnessreport.js"></script>`)
+body(`<div id="log"></div>
+        <div class="te xt">
+            te xt
+            <div class="te">
+                te; xt
+                <a class="text link" href="#foo">test link #foo</a>
+                <foou00003abar class="te xt namespace">te xt namespace
+            </foou00003abar></div>
+            <b class="text">text</b>
+        </div>
+        <div class="xt te">xt te</div>
+        <script type="text/javascript"></script>`)
+
+            test(function()
+            {
+                var collection = document.getElementsByClassName("te xt");
+                assert_equals(collection.length, 3);
+                assert_equals(collection[0].parentNode.nodeName, "BODY");
+                assert_equals(collection[1].parentNode.nodeName, "DIV");
+                assert_equals(collection[2].parentNode.nodeName, "BODY");
+            }, "generic element listed");
+        

@@ -1,10 +1,10 @@
 import { dom } from "./DOMImpl"
 import { Node, NodeList } from "./interfaces"
-import { isString } from "@oozcitak/util"
-import { mutation_replace } from "../algorithm"
+import { legacyPlatformObject } from "../util/LegacyPlatformObject"
 
 /**
- * Represents an ordered set of nodes.
+ * Represents an ordered set of nodes: either the live list of a node's
+ * children, or a static list of nodes.
  */
 export class NodeListImpl implements NodeList {
 
@@ -12,16 +12,21 @@ export class NodeListImpl implements NodeList {
   _root: Node
   _filter: ((node: Node) => any) | null = null
   _length = 0
+  /** the nodes of a static list, `null` for a live list */
+  _items: Node[] | null = null
 
   /**
    * Initializes a new instance of `NodeList`.
    * 
    * @param root - root node
+   * @param items - the nodes of a static list, or `null` for a live list
    */
-  private constructor(root: Node) {
+  private constructor(root: Node, items: Node[] | null) {
     this._root = root
+    this._items = items
+    this._live = (items === null)
 
-    return new Proxy<NodeListImpl>(this, this)
+    return legacyPlatformObject(this, ['_live', '_root', '_filter', '_length', '_items'], () => null, () => [])
   }
 
   /** @inheritdoc */
@@ -30,7 +35,7 @@ export class NodeListImpl implements NodeList {
      * The length attribute must return the number of nodes represented 
      * by the collection.
      */
-    return this._root._childCount
+    return this._items === null ? this._root._childCount : this._items.length
   }
 
   /** @inheritdoc */
@@ -41,6 +46,7 @@ export class NodeListImpl implements NodeList {
      * return null.
      */
     if (index < 0 || index > this.length - 1) return null
+    if (this._items !== null) return this._items[index]
 
     if (index < this.length / 2) {
       let i = 0
@@ -124,7 +130,8 @@ export class NodeListImpl implements NodeList {
 
   /** @inheritdoc */
   [Symbol.iterator](): Iterator<Node> {
-    return new ChildNodesIterator(this._root._firstChild)
+    if (this._items !== null) return this._items[Symbol.iterator]()
+    return new ChildNodesIterator(this._root)
   }
 
   /** @inheritdoc */
@@ -135,48 +142,12 @@ export class NodeListImpl implements NodeList {
     }
 
     let index = 0
+    if (this._items !== null) {
+      for (const node of this._items) callback.call(thisArg, node, index++, this)
+      return
+    }
     for (let node = this._root._firstChild; node !== null; node = node._nextSibling) {
       callback.call(thisArg, node, index++, this)
-    }
-  }
-
-  /**
-   * Implements a proxy get trap to provide array-like access.
-   */
-  get(target: NodeList, key: PropertyKey, receiver: any): Node | undefined {
-    if (!isString(key)) {
-      return Reflect.get(target, key, receiver)
-    }
-
-    const index = Number(key)
-    if (isNaN(index)) {
-      return Reflect.get(target, key, receiver)
-    }
-
-    return target.item(index) || undefined
-  }
-  
-  /**
-   * Implements a proxy set trap to provide array-like access.
-   */
-  set(target: NodeList, key: PropertyKey, value: Node, receiver: any): boolean {
-    if (!isString(key)) {
-      return Reflect.set(target, key, value, receiver)
-    }
-
-    const index = Number(key)
-    if (isNaN(index)) {
-      return Reflect.set(target, key, value, receiver)
-    }
-
-    const node = target.item(index) || undefined
-    if (!node) return false
-
-    if (node._parent) {
-      mutation_replace(node, value, node._parent)
-      return true
-    } else {
-      return false
     }
   }
 
@@ -184,9 +155,11 @@ export class NodeListImpl implements NodeList {
    * Creates a new `NodeList`.
    * 
    * @param root - root node
+   * @param items - the nodes of a static list, or `null` for the live list of
+   * root's children
    */
-  static _create(root: Node): NodeListImpl {
-    return new NodeListImpl(root)
+  static _create(root: Node, items: Node[] | null = null): NodeListImpl {
+    return new NodeListImpl(root, items)
   }
 }
 
@@ -194,9 +167,17 @@ export class NodeListImpl implements NodeList {
  * Iterates over children by following sibling links.
  */
 class ChildNodesIterator implements IterableIterator<Node> {
-  constructor(private _next: Node | null) { }
+  private _next: Node | null = null
+  private _started = false
+
+  constructor(private _root: Node) { }
 
   next(): IteratorResult<Node> {
+    // the first child is read on the first call, as the list is live
+    if (!this._started) {
+      this._started = true
+      this._next = this._root._firstChild
+    }
     const value = this._next
     if (value === null) return { done: true, value: undefined }
     // read the next sibling now, so removing the current node does not end the iteration

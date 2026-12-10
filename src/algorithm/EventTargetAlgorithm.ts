@@ -2,24 +2,20 @@ import {
   EventListenerOptions, AddEventListenerOptions, EventListenerEntry, EventTarget,
   AbortSignal
 } from "../dom/interfaces"
-import { isBoolean } from "@oozcitak/util"
-import { abort_add } from "./AbortAlgorithm"
+import { namespace as infraNamespace } from "@oozcitak/infra"
+import { Guard } from "../util"
+import { abort_add, abort_updateDependentSignalReachability } from "./AbortAlgorithm"
 
 /**
- * Flattens the given options argument.
- * 
+ * Converts an options argument to its dictionary, or `null` if it is a boolean.
+ * WebIDL: `(EventListenerOptions or boolean)` converts null, undefined and
+ * objects to the dictionary and anything else to boolean.
+ *
  * @param options - options argument
  */
-export function eventTarget_flatten(options: EventListenerOptions | boolean): boolean {
-  /**
-   * 1. If options is a boolean, then return options.
-   * 2. Return options’s capture.
-   */
-  if (isBoolean(options)) {
-    return options
-  } else {
-    return options.capture || false
-  }
+function optionsDictionary(options: any): any {
+  if (options === null || options === undefined) return {}
+  return (typeof options === "object" || typeof options === "function") ? options : null
 }
 
 /**
@@ -27,8 +23,22 @@ export function eventTarget_flatten(options: EventListenerOptions | boolean): bo
  * 
  * @param options - options argument
  */
-export function eventTarget_flattenMore(options: AddEventListenerOptions | boolean):
-  [boolean, boolean, boolean, AbortSignal | null] {
+export function eventTarget_flatten(options?: EventListenerOptions | boolean): boolean {
+  /**
+   * 1. If options is a boolean, then return options.
+   * 2. Return options’s capture.
+   */
+  const dict = optionsDictionary(options)
+  return dict === null ? !!options : !!dict.capture
+}
+
+/**
+ * Flattens the given options argument.
+ * 
+ * @param options - options argument
+ */
+export function eventTarget_flattenMore(options?: AddEventListenerOptions | boolean):
+  [boolean, boolean | null, boolean, AbortSignal | null] {
   /**
    * 1. Let capture be the result of flattening options.
    * 2. Let once be false.
@@ -37,20 +47,54 @@ export function eventTarget_flattenMore(options: AddEventListenerOptions | boole
    * options["passive"] if it exists, and signal to options["signal"] if it
    * exists.
    * 5. Return capture, passive, once, and signal.
-   *
-   * passive defaults to false here instead of the default passive value,
-   * which only applies to touch and wheel events in browsers.
    */
   const capture = eventTarget_flatten(options)
   let once = false
-  let passive = false
+  let passive: boolean | null = null
   let signal: AbortSignal | null = null
-  if (!isBoolean(options)) {
-    once = options.once || false
-    passive = options.passive || false
-    signal = options.signal ?? null
+  const dict = optionsDictionary(options)
+  if (dict !== null) {
+    once = !!dict.once
+    if (dict.passive !== undefined) passive = !!dict.passive
+    if (dict.signal !== undefined) {
+      // WebIDL: signal is a non-nullable AbortSignal
+      if (!Guard.isAbortSignal(dict.signal)) throw new TypeError("signal is not an AbortSignal.")
+      signal = dict.signal
+    }
   }
   return [capture, passive, once, signal]
+}
+
+/**
+ * Returns the default passive value of an event listener.
+ * 
+ * @param type - event type
+ * @param eventTarget - event target
+ */
+export function eventTarget_defaultPassiveValue(type: string, eventTarget: EventTarget): boolean {
+  /**
+   * 1. If all of the following are true:
+   * - type is one of "touchstart", "touchmove", "wheel", or "mousewheel"; and
+   * - eventTarget is a Window object, or is a node whose node document is
+   * eventTarget, or is a node whose node document’s document element is
+   * eventTarget, or is a node whose node document’s body element is
+   * eventTarget,
+   * then return true.
+   * 2. Return false.
+   */
+  if (type !== "touchstart" && type !== "touchmove" && type !== "wheel" && type !== "mousewheel") return false
+  if (Guard.isWindow(eventTarget) || Guard.isDocumentNode(eventTarget)) return true
+  if (!Guard.isElementNode(eventTarget)) return false
+  const documentElement = eventTarget._nodeDocument.documentElement
+  if (eventTarget === documentElement) return true
+  // the body element: the first body or frameset child of the html element
+  if (documentElement === null || documentElement._localName !== "html" ||
+    documentElement._namespace !== infraNamespace.HTML) return false
+  for (let child = documentElement._firstChild; child !== null; child = child._nextSibling) {
+    if (Guard.isElementNode(child) && child._namespace === infraNamespace.HTML &&
+      (child._localName === "body" || child._localName === "frameset")) return child === eventTarget
+  }
+  return false
 }
 
 /**
@@ -86,13 +130,16 @@ export function eventTarget_addEventListener(eventTarget: EventTarget,
    */
   for (let i = 0; i < eventTarget._eventListenerList.length; i++) {
     const entry = eventTarget._eventListenerList[i]
-    if (entry.type === listener.type && entry.callback.handleEvent === listener.callback.handleEvent
+    if (entry.type === listener.type && entry.callback === listener.callback
       && entry.capture === listener.capture) {
       return
     }
   }
 
   eventTarget._eventListenerList.push(listener)
+  if (listener.type === "abort" && (eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 
   /**
    * 6. If listener’s signal is non-null, then add the following abort steps
@@ -130,6 +177,9 @@ export function eventTarget_removeEventListener(eventTarget: EventTarget,
   listener.removed = true
 
   eventTarget._eventListenerList.splice(index, 1)
+  if (listener.type === "abort" && (eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 }
 
 /**
@@ -149,4 +199,7 @@ export function eventTarget_removeAllEventListeners(eventTarget: EventTarget): v
   }
 
   eventTarget._eventListenerList.length = 0
+  if ((eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 }

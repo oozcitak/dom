@@ -62,18 +62,12 @@ $$.suite('HTMLCollection', () => {
     $$.deepEqual(list['ele3'], ele3)
   })
 
-  $$.test('indexed setter', () => {
+  $$.test('indexed and named properties are read-only', () => {
     const newEle = doc.createElement('tagged')
-    newEle.id = 'eleX'
-    list[1] = newEle
-    $$.deepEqual(list[0], ele1)
-    $$.deepEqual(list[1], newEle)
-    $$.deepEqual(list[2], ele2)
+    $$.throws(() => { 'use strict'; list[1] = newEle }, TypeError)
+    $$.throws(() => { 'use strict'; list['ele1'] = newEle }, TypeError)
+    $$.deepEqual(list[1], ele3)
     $$.deepEqual(list['ele1'], ele1)
-    $$.deepEqual(list['eleX'], newEle)
-    $$.deepEqual(list['ele2'], ele2)
-    $$.deepEqual(list['ele3'], undefined)
-    list[1] = ele3
   })
 
   $$.test('iteration', () => {

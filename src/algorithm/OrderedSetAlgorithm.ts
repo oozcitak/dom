@@ -58,7 +58,7 @@ export function orderedSet_contains(set1: Set<string>, set2: Set<string>,
           break
         }
       } else {
-        if (val1.toUpperCase() === val2.toUpperCase()) {
+        if (infraString.asciiCaseInsensitiveMatch(val1, val2)) {
           found = true
           break
         }
