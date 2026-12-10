@@ -403,8 +403,11 @@ function runInsertSteps(node: Node, parent: Node): void {
 
     /**
      * 7.6. Run assign slottables for a tree with node’s root.
+     * Slots outside a shadow tree never get slottables, so only a shadow
+     * tree needs the walk; elsewhere it would scan the whole tree per insert.
      */
-    shadowTree_assignSlotablesForATree(tree_rootNode(node))
+    const root = tree_rootNode(node)
+    if (Guard.isShadowRoot(root)) shadowTree_assignSlotablesForATree(root)
   }
 
   if (!dom.features.customElements && !dom.features.steps) return
@@ -581,7 +584,9 @@ export function mutation_move(node: Node, newParent: Node, child: Node | null): 
       Guard.isSlot(newParent) && isEmpty(newParent._assignedNodes)) {
       shadowTree_signalASlotChange(newParent)
     }
-    shadowTree_assignSlotablesForATree(tree_rootNode(node))
+    // only a shadow tree can have slots with slottables, see runInsertSteps
+    const root = tree_rootNode(node)
+    if (Guard.isShadowRoot(root)) shadowTree_assignSlotablesForATree(root)
   }
 
   /**
