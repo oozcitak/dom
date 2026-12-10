@@ -98,7 +98,7 @@ export function document_adopt(node: Node, document: Document): void {
       inclusiveDescendant._nodeDocument = document as Document
 
       if (Guard.isElementNode(inclusiveDescendant)) {
-        for (const attr of inclusiveDescendant._attributeList._asArray()) {
+        for (const attr of inclusiveDescendant._attributeList) {
           attr._nodeDocument = document
         }
       }

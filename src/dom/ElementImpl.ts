@@ -42,7 +42,8 @@ export class ElementImpl extends NodeImpl implements Element {
 
   _shadowRoot: ShadowRoot | null = null
 
-  _attributeList: NamedNodeMap = create_namedNodeMap(this)
+  _attributeList: Attr[] = []
+  _attributes?: NamedNodeMap
 
   _uniqueIdentifier?: string
 
@@ -113,7 +114,9 @@ export class ElementImpl extends NodeImpl implements Element {
   }
 
   /** @inheritdoc */
-  get attributes(): NamedNodeMap { return this._attributeList }
+  get attributes(): NamedNodeMap {
+    return this._attributes || (this._attributes = create_namedNodeMap(this))
+  }
 
   /** @inheritdoc */
   getAttributeNames(): string[] {

@@ -24,3 +24,6 @@ objects) or test only HTML features are not ported. Single tests left out of a p
 | dom/abort/crashtests/ | crash tests |
 | dom/abort/abort-signal-timeout.html | iframe |
 | dom/abort/reason-constructor.html | iframe |
+| dom/collections/childnodes-messagechannel-crash.html | crash test, MessageChannel |
+| dom/collections/domstringmap-supported-property-names.html | HTML `dataset` |
+| dom/collections/HTMLCollection-detached-root-gc.html | garbage collection |

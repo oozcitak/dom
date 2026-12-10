@@ -1383,7 +1383,8 @@ export interface Element extends Node, ParentNode,
   readonly _qualifiedName: string
   readonly _htmlUppercasedQualifiedName: string
 
-  _attributeList: NamedNodeMap
+  _attributeList: Attr[]
+  _attributes?: NamedNodeMap
 
   __attributeChangeSteps?: AttributeChangeStep[]
   _attributeChangeSteps: AttributeChangeStep[]
@@ -1832,7 +1833,6 @@ export interface NamedNodeMap {
   [Symbol.iterator](): IterableIterator<Attr>
 
   _element: Element
-  _asArray(): Array<Attr>
 }
 
 /**
