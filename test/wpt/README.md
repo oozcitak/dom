@@ -31,3 +31,7 @@ objects) or test only HTML features are not ported. Single tests left out of a p
 | dom/traversal/TreeWalker-acceptNode-filter-cross-realm-null-browsing-context.html | iframe, cross-realm |
 | dom/traversal/TreeWalker-realm.html | iframe, cross-realm |
 | dom/traversal/unfinished/ | unfinished upstream, no test harness |
+| dom/ranges/crashtests/, dom/ranges/*-crash.html | crash tests |
+| dom/ranges/Range-extractContents-dynamic-end.html | iframe unload |
+| dom/ranges/Range-expand-shadow.tentative.html | non-standard `Range.expand()`, layout |
+| dom/ranges/tentative/ | OpaqueRange: HTML form controls, layout |

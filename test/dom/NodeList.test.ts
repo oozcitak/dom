@@ -45,17 +45,12 @@ $$.suite('NodeList', () => {
     $$.deepEqual(list[1001], undefined)
   })
 
-  $$.test('indexed setter', () => {
+  $$.test('indexed properties are read-only', () => {
     const newEle = doc.createElement('tagX')
-    list[2] = newEle
-    $$.deepEqual(list[0], ele1)
-    $$.deepEqual(list[1], ele2)
-    $$.deepEqual(list[2], newEle)
-    $$.deepEqual(list[3], ele4)
-    $$.deepEqual(list[4], ele5)
+    $$.throws(() => { 'use strict'; list[2] = newEle }, TypeError)
+    $$.deepEqual(list[2], ele3)
     $$.deepEqual(list[-1], undefined)
     $$.deepEqual(list[1001], undefined)
-    list[2] = ele3
   })
 
   $$.test('keys()', () => {

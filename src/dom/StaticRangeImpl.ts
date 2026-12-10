@@ -24,12 +24,18 @@ export class StaticRangeImpl extends AbstractRangeImpl implements StaticRange {
      * and end to (init’s endContainer, init’s endOffset).
      * 4. Return staticRange.
      */
+    // WebIDL StaticRangeInit: all members are required
+    if (init === null || typeof init !== "object" ||
+      !Guard.isNode(init.startContainer) || !Guard.isNode(init.endContainer) ||
+      init.startOffset === undefined || init.endOffset === undefined) {
+      throw new TypeError("StaticRangeInit requires startContainer, startOffset, endContainer and endOffset.")
+    }
     if (Guard.isDocumentTypeNode(init.startContainer) || Guard.isAttrNode(init.startContainer) ||
       Guard.isDocumentTypeNode(init.endContainer) || Guard.isAttrNode(init.endContainer)) {
       throw new InvalidNodeTypeError()
     }
-    this._start = [init.startContainer, init.startOffset]
-    this._end = [init.endContainer, init.endOffset]
+    this._start = [init.startContainer, init.startOffset >>> 0] // WebIDL unsigned long
+    this._end = [init.endContainer, init.endOffset >>> 0]
   }
 
 }

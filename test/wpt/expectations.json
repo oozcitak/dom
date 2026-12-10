@@ -1,9 +1,4 @@
 {
-  "XMLSerializer-serializeToString.test.ts": {
-    "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
-    "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",
-    "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "conflicts with the redundant xmlns test, see w3c/DOM-Parsing#47"
-  },
   "dom/collections/HTMLCollection-as-prototype.test.ts": {
     "HTMLCollection as a prototype should not allow getting .length on the base object": "no WebIDL brand checks"
   },
@@ -17,7 +12,80 @@
     "iframe.sandbox in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
     "link.sizes in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute"
   },
+  "dom/ranges/Range-cloneContents-around-shadow.tentative.test.ts": {
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>Inner]Text</span></shadow-root><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root><span>Inner[Text</span></shadow-root><span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\" (the shadow is clonable)": "needs innerHTML"
+  },
+  "dom/ranges/Range-cloneContents-around-shadow.test.ts": {
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned]Text</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>{UnassignedText}</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root><span>InnerText</span></shadow-root>{<span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned[Text</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root></slot><span>InnerText</span></shadow-root><slot><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot></slot></shadow-root><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>Assigned]Text</span><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>UnassignedText</span><span>Assigned]Text</span></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-cloneContents-in-ShadowRoot.test.ts": {
+    "Range.cloneContents() when \"<div><shadow-root>{}</shadow-root></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root>{<span>ABC</span>}</shadow-root></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root>{<span>ABC</span>}<span>DEF</span></shadow-root></div>\"": "needs innerHTML",
+    "Range.cloneContents() when \"<div><shadow-root><span>ABC</span>{<span>DEF</span>}</shadow-root></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-deleteContents-around-shadow.tentative.test.ts": {
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>Inner]Text</span></shadow-root><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root><span>Inner[Text</span></shadow-root><span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-deleteContents-around-shadow.test.ts": {
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned]Text</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>{UnassignedText}</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root><span>InnerText</span></shadow-root>{<span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned[Text</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root></slot><span>InnerText</span></shadow-root><slot><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot></slot></shadow-root><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>Assigned]Text</span><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>UnassignedText</span><span>Assigned]Text</span></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-deleteContents-in-ShadowRoot.test.ts": {
+    "Range.deleteContents() when \"<div><shadow-root>{}</shadow-root></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root>{<span>ABC</span>}</shadow-root></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root>{<span>ABC</span>}<span>DEF</span></shadow-root></div>\"": "needs innerHTML",
+    "Range.deleteContents() when \"<div><shadow-root><span>ABC</span>{<span>DEF</span>}</shadow-root></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-extractContents-around-shadow.tentative.test.ts": {
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>Inner]Text</span></shadow-root><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root><span>Inner[Text</span></shadow-root><span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\" (the shadow is clonable)": "needs innerHTML"
+  },
+  "dom/ranges/Range-extractContents-around-shadow.test.ts": {
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned]Text</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>{UnassignedText}</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root><span>InnerText</span></shadow-root>{<span>UnassignedText</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root><span>InnerText</span></shadow-root><span>Unassigned[Text</span></div><p>abc]def</p>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root></slot><span>InnerText</span></shadow-root><slot><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot></slot></shadow-root><span>Assigned]Text</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>Assigned]Text</span><span>UnassignedText</span></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span><slot name=\"assigned\"></slot></shadow-root><span>UnassignedText</span><span>Assigned]Text</span></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-extractContents-in-ShadowRoot.test.ts": {
+    "Range.extractContents() when \"<div><shadow-root>{}</shadow-root></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root>{<span>ABC</span>}</shadow-root></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root>{<span>ABC</span>}<span>DEF</span></shadow-root></div>\"": "needs innerHTML",
+    "Range.extractContents() when \"<div><shadow-root><span>ABC</span>{<span>DEF</span>}</shadow-root></div>\"": "needs innerHTML"
+  },
+  "dom/ranges/Range-intersectsNode-shadow.test.ts": {
+    "Range.intersectsNode() doesn't return true for shadow children in other trees": "needs innerHTML"
+  },
   "dom/traversal/TreeWalker-nextNode-detached-currentNode.window.test.ts": {
     "nextNode() terminates when iterating over template.content not under the walker's root": "HTML template element"
+  },
+  "XMLSerializer-serializeToString.test.ts": {
+    "Check if the prefix of an attribute is NOT preserved in a case where neither its prefix nor its namespace URI is not already used.": "see w3c/DOM-Parsing#29",
+    "Check if start tag serialization does NOT apply the default namespace if its namespace is declared in an ancestor.": "see w3c/DOM-Parsing#52",
+    "Check if a prefix bound to an empty namespace URI (\"no namespace\") serialize": "conflicts with the redundant xmlns test, see w3c/DOM-Parsing#47"
   }
 }

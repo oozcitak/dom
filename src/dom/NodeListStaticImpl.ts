@@ -1,6 +1,6 @@
 import { dom } from "./DOMImpl"
 import { Node, NodeList } from "./interfaces"
-import { isString } from "@oozcitak/util"
+import { legacyPlatformObject } from "../util/LegacyPlatformObject"
 
 /**
  * Represents an ordered list of nodes.
@@ -24,7 +24,7 @@ export class NodeListStaticImpl implements NodeList {
     this._items = []
     this._filter = function (node: Node) { return true }
 
-    return new Proxy<NodeListStaticImpl>(this, this)
+    return legacyPlatformObject(this, ['_live', '_root', '_filter', '_items', '_length'], () => null, () => [])
   }
 
   /** @inheritdoc */
@@ -129,43 +129,6 @@ export class NodeListStaticImpl implements NodeList {
     let index = 0
     for (const node of this._items) {
       callback.call(thisArg, node, index++, this)
-    }
-  }
-
-  /**
-   * Implements a proxy get trap to provide array-like access.
-   */
-  get(target: NodeListStaticImpl, key: PropertyKey, receiver: any): Node | undefined {
-    if (!isString(key)) {
-      return Reflect.get(target, key, receiver)
-    }
-
-    const index = Number(key)
-    if (isNaN(index)) {
-      return Reflect.get(target, key, receiver)
-    }
-
-    return target._items[index] || undefined
-  }
-
-  /**
-   * Implements a proxy set trap to provide array-like access.
-   */
-  set(target: NodeListStaticImpl, key: PropertyKey, value: Node, receiver: any): boolean {
-    if (!isString(key)) {
-      return Reflect.set(target, key, value, receiver)
-    }
-
-    const index = Number(key)
-    if (isNaN(index)) {
-      return Reflect.set(target, key, value, receiver)
-    }
-
-    if (index >= 0 && index < target._items.length) {
-      target._items[index] = value
-      return true
-    } else {
-      return false
     }
   }
 

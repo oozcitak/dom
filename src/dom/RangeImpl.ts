@@ -79,7 +79,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * The setStart(node, offset) method, when invoked, must set the start of
      * context object to boundary point (node, offset).
      */
-    range_setTheStart(this, node, offset)
+    range_setTheStart(this, node, offset >>> 0) // WebIDL unsigned long
   }
 
   /** @inheritdoc */
@@ -88,7 +88,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
      * The setEnd(node, offset) method, when invoked, must set the end of
      * context object to boundary point (node, offset).
      */
-    range_setTheEnd(this, node, offset)
+    range_setTheEnd(this, node, offset >>> 0) // WebIDL unsigned long
   }
 
   /** @inheritdoc */
@@ -195,6 +195,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
 
   /** @inheritdoc */
   compareBoundaryPoints(how: HowToCompare, sourceRange: Range): number {
+    how = how & 0xFFFF // WebIDL unsigned short
     /**
      * 1. If how is not one of
      * - START_TO_START,
@@ -490,6 +491,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
 
   /** @inheritdoc */
   isPointInRange(node: Node, offset: number): boolean {
+    offset = offset >>> 0 // WebIDL unsigned long
     /**
      * 1. If node’s root is different from the context object’s root, return false.
      */
@@ -524,6 +526,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
 
   /** @inheritdoc */
   comparePoint(node: Node, offset: number): number {
+    offset = offset >>> 0 // WebIDL unsigned long
     /**
      * 1. If node’s root is different from the context object’s root, then throw
      * a "WrongDocumentError" DOMException.
@@ -555,6 +558,7 @@ export class RangeImpl extends AbstractRangeImpl implements Range {
 
   /** @inheritdoc */
   intersectsNode(node: Node): boolean {
+    if (!Guard.isNode(node)) throw new TypeError("node is not a Node")
     /**
      * 1. If node’s root is different from the context object’s root, return false.
      */

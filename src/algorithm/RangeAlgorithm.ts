@@ -264,7 +264,7 @@ export function range_extract(range: AbstractRange): DocumentFragment {
   let lastPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalStartNode, originalEndNode, true)) {
     const children = tree_childNodes(commonAncestor)
-    for (let i = children.length - 1; i > 0; i--) {
+    for (let i = children.length - 1; i >= 0; i--) {
       const node = children[i]
       if (range_isPartiallyContained(node, range)) {
         lastPartiallyContainedChild = node
@@ -467,6 +467,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
       originalStartNode, originalStartOffset,
       originalEndOffset - originalStartOffset)
     mutation_append(clone, fragment)
+    return fragment
   }
 
   /**
@@ -507,7 +508,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
   let lastPartiallyContainedChild: Node | null = null
   if (!tree_isAncestorOf(originalStartNode, originalEndNode, true)) {
     const children = tree_childNodes(commonAncestor)
-    for (let i = children.length - 1; i > 0; i--) {
+    for (let i = children.length - 1; i >= 0; i--) {
       const node = children[i]
       if (range_isPartiallyContained(node, range)) {
         lastPartiallyContainedChild = node
@@ -576,7 +577,7 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
    * 15.2. Append clone to fragment.
    */
   for (const child of containedChildren) {
-    const clone = node_clone(child)
+    const clone = node_clone(child, null, true)
     mutation_append(clone, fragment)
   }
 
@@ -605,11 +606,11 @@ export function range_cloneTheContents(range: AbstractRange): DocumentFragment {
      * 17.5. Append subfragment to clone.
      */
     const clone = node_clone(lastPartiallyContainedChild)
-    fragment.append(clone)
+    mutation_append(clone, fragment)
     const subrange = create_range(
       [lastPartiallyContainedChild, 0],
       [originalEndNode, originalEndOffset])
-    const subfragment = range_extract(subrange)
+    const subfragment = range_cloneTheContents(subrange)
     mutation_append(subfragment, clone)
   }
 

@@ -263,6 +263,8 @@ export async function promise_rejects_exactly(t: any, value: any, promise: Promi
 
 // browser globals the tests use; `document` is an HTML document like the page hosting a WPT test
 export const document: any = $$.dom.createHTMLDocument()
+// the window's associated document, used by constructors such as new Range() and new Text()
+D.dom.window._associatedDocument = document
 export const DOMParser: any = $$.DOMParser
 export const XMLSerializer: any = $$.XMLSerializer
 export const Document: any = D.Document

@@ -769,6 +769,7 @@ export function tree_childNodes(node: Node): Node[] {
  */
 export function tree_treePosition(node: Node): number {
   const root = tree_rootNode(node)
+  if (node === root) return 0
 
   let pos = 0
   let childNode = tree_getFirstDescendantNode(root)
