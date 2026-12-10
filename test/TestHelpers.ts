@@ -26,7 +26,7 @@ export default class TestHelpers {
   static test = test
   static deepEqual = deepEqual
   static notDeepEqual = notDeepEqual
-  static strictEqual = strictEqual
+  static strictEqual: typeof strictEqual = strictEqual
   static notStrictEqual = notStrictEqual
   static throws = throws
   static doesNotThrow = doesNotThrow
