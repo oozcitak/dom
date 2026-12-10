@@ -1,7 +1,7 @@
 # web-platform-tests
 
 Tests ported from [web-platform-tests](https://github.com/web-platform-tests/wpt) at commit
-`23075b0cdb0eddac0af9e66eea004877ddc7d614`: `domparsing/` (top level of this folder) and `dom/` (in `dom/`).
+`23075b0cdb0eddac0af9e66eea004877ddc7d614`: `domparsing/` and `dom/`, each in the folder of the same name.
 
 - Each WPT file becomes one `.test.ts` file that keeps the original code; `harness.ts` stands in for
   `testharness.js` and the hosting page (`document`, `body()` for the page markup).

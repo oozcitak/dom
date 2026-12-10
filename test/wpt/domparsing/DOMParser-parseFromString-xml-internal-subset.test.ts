@@ -1,5 +1,5 @@
 // https://github.com/web-platform-tests/wpt/blob/master/domparsing/DOMParser-parseFromString-xml-internal-subset.html
-import { test, assert_true, assert_false, assert_equals, assert_not_equals, assert_in_array, document, DOMParser, XMLSerializer, Document, XMLDocument, DocumentFragment, Node, allowedTypes, checkMetadata } from "./harness"
+import { test, assert_true, assert_false, assert_equals, assert_not_equals, assert_in_array, document, DOMParser, XMLSerializer, Document, XMLDocument, DocumentFragment, Node, allowedTypes, checkMetadata } from "../harness"
 
 test(function () {
   // https://www.w3.org/TR/xml11/#sec-prolog-dtd has intSubset as part of the

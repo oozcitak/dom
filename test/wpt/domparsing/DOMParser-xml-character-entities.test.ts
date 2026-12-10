@@ -1,5 +1,5 @@
 // https://github.com/web-platform-tests/wpt/blob/master/domparsing/DOMParser-xml-character-entities.html
-import { test, assert_true, assert_false, assert_equals, assert_not_equals, assert_in_array, document, DOMParser, XMLSerializer, Document, XMLDocument, DocumentFragment, Node, allowedTypes, checkMetadata } from "./harness"
+import { test, assert_true, assert_false, assert_equals, assert_not_equals, assert_in_array, document, DOMParser, XMLSerializer, Document, XMLDocument, DocumentFragment, Node, allowedTypes, checkMetadata } from "../harness"
 
 allowedTypes.forEach(type => {
   test(() => {
