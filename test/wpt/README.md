@@ -43,3 +43,11 @@ objects) or test only HTML features are not ported. Single tests left out of a p
 | dom/events/event-global.worker.js | worker |
 | dom/events/keypress-dispatch-crash.html, replace-event-listener-null-browsing-context-crash.html | crash tests |
 | dom/events/Body-FrameSet-Event-Handlers.html, EventListener-invoke-legacy.html, Event-subclasses-constructors.html, Event-timestamp-high-resolution*.html, KeyEvent-initKeyEvent.html, mouse-event-retarget.html, shadow-relatedTarget.html, webkit-*.html | HTML, UI Events and CSS animation interfaces |
+| dom/nodes/crashtests/, *-crash.html, remove-and-adopt-thcrash.html | crash tests |
+| dom/nodes/Document-contentType/ | iframes loading files of each content type |
+| dom/nodes/insertion-removing-steps/ | HTML script, iframe and form-control behavior |
+| dom/nodes/moveBefore/ (except Node-moveBefore.html) | rendering, focus, CSS animations, custom elements |
+| dom/nodes/attach-shadow-realm-after-adoption.html, attr-identity-preserved-across-gc.html, attr-realm-preserved-across-adoption.html, create-element-realm-after-adoption.html, node-creation-realm.html, node-realm-*.html, remove-from-shadow-host-and-adopt-into-iframe.html, MutationObserver-cross-realm-callback-report-exception.html | cross-realm |
+| dom/nodes/Document-characterSet-normalization-*.html, Document-URL.html, Document-base-url-not-live.window.js, Document-cloneNode-*base-url*.window.js | document encoding and URL, set by navigation |
+| dom/nodes/DOMImplementation-createDocument-no-browsing-context.html, DOMImplementation-createHTMLDocument-with-saved-implementation.html, Element-getElementsByTagName-change-document-HTMLNess.html, query-target-in-load-event.html | iframe navigation |
+| dom/nodes/Node-appendChild-cereactions-vs-script.window.js, Node-cloneNode-external-stylesheet-no-bc.sub.html | custom elements, stylesheet loading |

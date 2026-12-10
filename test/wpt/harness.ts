@@ -67,7 +67,7 @@ export function promise_test(fn: (t: TestContext) => Promise<any>, name?: string
 /** testharness.js names unnamed tests after the page title: "title", "title 1", "title 2", ... */
 let unnamed = 0
 function defaultName(): string {
-  const title = document.head?.querySelector("title")?.textContent.trim() || "Untitled"
+  const title = page.getElementsByTagName("title")[0]?.textContent.trim() || "Untitled"
   return unnamed++ ? `${title} ${unnamed - 1}` : title
 }
 
@@ -77,11 +77,29 @@ export function generate_tests(fn: (...args: any[]) => void, tests: any[][]): vo
 }
 
 /** Setup runs before the tests that follow it, as module code. */
-export function setup(fn?: any): void {
+export function setup(fn?: any, options?: any): void {
   if (typeof fn === "function") fn()
+  else options = fn
+  // single_test: the page's own code is the test; it passes if it reaches done() without throwing
+  if (options?.single_test) singleTest = defaultName()
 }
 
-export function done(): void { }
+let singleTest: string | null = null
+export function done(): void {
+  if (singleTest) nodeTest(singleTest, { todo: todoFor(singleTest) }, () => { })
+  singleTest = null
+}
+
+/**
+ * An error thrown by the page's own code while it loads (outside a test) fails the single test, or
+ * else is reported as the harness status, as in testharness.js. Captured before node:test sees it,
+ * since node:test would fail the whole file.
+ */
+process.setUncaughtExceptionCaptureCallback(error => {
+  const name = singleTest ?? "Harness status"
+  singleTest = null
+  nodeTest(name, { todo: todoFor(name) }, () => { throw error })
+})
 
 /** A subset of testharness.js's Test object. */
 export class TestContext {
@@ -358,25 +376,109 @@ Object.defineProperty(Document.prototype, "body", { configurable: true, get() { 
 export const window: any = D.dom.window
 export const self: any = window
 /** The page's location; there is no URL, so no query string or fragment either. */
-export const location: any = { href: "about:blank", search: "", hash: "" }
+export const location: any = { href: "about:blank", search: "", hash: "", toString() { return this.href } }
 export const addEventListener = window.addEventListener.bind(window)
 export const removeEventListener = window.removeEventListener.bind(window)
 export const dispatchEvent = window.dispatchEvent.bind(window)
+/** There is no rendering: the next "frame" is the next task. */
+export const requestAnimationFrame = (callback: (time: number) => void): any => setTimeout(() => callback(performance.now()))
 
 // WPT tests eval() strings that name page globals; Node.js's own Event, AbortSignal etc. stay as they are
-Object.assign(globalThis, { document, location, addEventListener, removeEventListener, dispatchEvent })
-for (const [name, value] of Object.entries(D)) {
+Object.assign(globalThis, { document, location, addEventListener, removeEventListener, dispatchEvent, requestAnimationFrame })
+for (const [name, value] of Object.entries({ ...D, DOMParser, XMLSerializer })) {
   if (typeof value !== "function" || name === "dom") continue
   if (!(name in globalThis)) Object.assign(globalThis, { [name]: value })
   // interface objects are non-enumerable properties of the window, as in a browser
   if (!(name in window)) Object.defineProperty(window, name, { value, writable: true, configurable: true })
 }
 
+/**
+ * Stand in for iframes: an iframe gets a document of its own, chosen by its `src` (see
+ * frameSource), once it is in a document, and a `load` event after it is inserted. The frame's
+ * window shares this window's interface objects; there is only one realm.
+ */
+const frameSources: Record<string, [string, string]> = {
+  "about:blank": ["<html xmlns='http://www.w3.org/1999/xhtml'><head></head><body></body></html>", "text/html"],
+  "/common/dummy.xml": ["<foo>Dummy XML document</foo>", "application/xml"],
+  "/common/dummy.xhtml": ['<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Dummy XHTML document</title></head><body /></html>', "application/xhtml+xml"],
+}
+/** Registers the content of a page the test loads in an iframe; "text/html" content must be XHTML. */
+export function frameSource(url: string, source: string, type = "text/html"): void { frameSources[url] = [source, type] }
+
+const frameWindows = new WeakMap<object, any>()
+const documentWindows = new WeakMap<object, any>()
+Object.defineProperty(Document.prototype, "defaultView", { configurable: true, get() { return this === page ? window : documentWindows.get(this) ?? null } })
+function frameWindow(iframe: any): any {
+  if (!iframe.isConnected) return null
+  let w = frameWindows.get(iframe)
+  if (!w) {
+    // `src` is an HTML-only attribute: a test's iframe.src = ... sets a plain property
+    const url = (Object.hasOwn(iframe, "src") ? iframe.src : iframe.getAttribute("src") || "about:blank").replace(/#.*/, "")
+    const [source, type] = frameSources[url] ?? frameSources[url.replace(/^.*\//, "")] ?? frameSources["about:blank"]
+    let doc: any
+    if (type === "text/html") {  // XHTML markup, re-created as an HTML document
+      doc = document.implementation.createHTMLDocument()
+      if (source) doc.replaceChild(doc.importNode(new DOMParser().parseFromString(source, "application/xhtml+xml").documentElement, true), doc.documentElement)
+    } else {
+      doc = new DOMParser().parseFromString(source, type)
+    }
+    w = Object.create(window, { _associatedDocument: { value: doc }, frameElement: { value: iframe }, parent: { value: window } })
+    frameWindows.set(iframe, w)
+    documentWindows.set(doc, w)
+  }
+  return w
+}
+const isFrame = (el: any) => el.localName === "iframe" && el.namespaceURI === htmlNS
+Object.defineProperty(Element.prototype, "contentWindow", { configurable: true, get() { return isFrame(this) ? frameWindow(this) : undefined } })
+Object.defineProperty(Element.prototype, "contentDocument", { configurable: true, get() { return isFrame(this) ? frameWindow(this)?.document ?? null : undefined } })
+const frames = () => Array.from(page.getElementsByTagName("iframe")).filter(isFrame).map(frameWindow)
+Object.defineProperty(window, "frames", { configurable: true, get: frames })
+Object.defineProperty(globalThis, "frames", { configurable: true, get: frames })
+// the window is the page's global object, which also holds the JavaScript built-ins
+for (const name of ["DOMException", "Object", "Function", "Array", "Symbol", "Promise", "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError"]) {
+  if (!Object.hasOwn(window, name)) Object.defineProperty(window, name, { configurable: true, writable: true, value: name === "DOMException" ? DOMException : (globalThis as any)[name] })
+}
+
+// fire `load` at inserted iframes
+const loaded = new WeakSet<object>()
+function watchFrames(doc: any): void {
+  const scan = () => {
+    for (const iframe of Array.from(doc.getElementsByTagName("iframe")) as any[]) {
+      if (!isFrame(iframe) || loaded.has(iframe)) continue
+      loaded.add(iframe)
+      setTimeout(() => {
+        frameWindow(iframe)
+        const event = new D.Event("load")
+        iframe.dispatchEvent(event)
+        if (typeof iframe.onload === "function") iframe.onload.call(iframe, event)  // an HTML-only event handler
+      })
+    }
+  }
+  scan()
+  new MutationObserver(scan).observe(doc, { childList: true, subtree: true })
+}
+watchFrames(document)
+
 // the page finishes loading after the test file's own code has run
 setTimeout(() => {
-  document.dispatchEvent(new D.Event("DOMContentLoaded", { bubbles: true }))
+  page.dispatchEvent(new D.Event("DOMContentLoaded", { bubbles: true }))
   window.dispatchEvent(new D.Event("load"))
+  process.setUncaughtExceptionCaptureCallback(null)
 })
+
+let page: any = document
+
+/**
+ * Stand in for an XML test page (.xhtml, .svg, .xml): parses the page's whole source and makes it
+ * the page document. Scripts are kept as empty elements; the test's code runs after the page is parsed.
+ */
+export function xmlPage(source: string, type = "application/xhtml+xml"): any {
+  page = new DOMParser().parseFromString(source, type)
+  watchFrames(page)
+  D.dom.window._associatedDocument = page
+  ;(globalThis as any).document = page
+  return page
+}
 
 /**
  * Stand in for the markup of a WPT test page: parse `markup` as XHTML and append it to the

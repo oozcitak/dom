@@ -1,0 +1,15 @@
+// https://github.com/web-platform-tests/wpt/blob/master/dom/nodes/getElementsByClassName-03.htm
+import { test, assert_array_equals, document, head, body } from "../../harness"
+
+head(`<title>document.getElementsByClassName(): changing classes</title><script src="/resources/testharness.js"></script><script src="/resources/testharnessreport.js"></script>`)
+document.documentElement.setAttribute("class", "a")
+document.body.setAttribute("class", "a")
+body(`<div id="log"></div>
+  <script></script>`)
+
+   test(function() {
+          var collection = document.getElementsByClassName("a")
+          document.body.className = "b"
+          assert_array_equals(collection, [document.documentElement])
+        })
+  
