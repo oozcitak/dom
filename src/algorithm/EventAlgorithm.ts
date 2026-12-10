@@ -10,7 +10,7 @@ import { NotSupportedError } from "../dom/DOMException"
 import { tree_rootNode, tree_retarget, tree_isAncestorOf } from "./TreeAlgorithm"
 import { shadowTree_isAssigned } from "./ShadowTreeAlgorithm"
 import { dom_runEventConstructingSteps } from "./DOMAlgorithm"
-import { eventTarget_removeEventListener } from "./EventTargetAlgorithm"
+import { eventTarget_addEventListener, eventTarget_removeEventListener } from "./EventTargetAlgorithm"
 
 /**
  * Defines a boolean out variable of a function.
@@ -21,7 +21,7 @@ export type OutputFlag = {
 
 /**
  * Sets the canceled flag of an event.
- * 
+ *
  * @param event - an event
  */
 export function event_setTheCanceledFlag(event: Event): void {
@@ -32,7 +32,7 @@ export function event_setTheCanceledFlag(event: Event): void {
 
 /**
  * Initializes the value of an event.
- * 
+ *
  * @param event - an event to initialize
  * @param type - the type of event
  * @param bubbles - whether the event propagates in reverse
@@ -53,19 +53,19 @@ export function event_initialize(event: Event, type: string, bubbles: boolean, c
 
 /**
  * Creates a new event.
- * 
+ *
  * @param eventInterface - event interface
  * @param realm - realm
  */
 export function event_createAnEvent(eventInterface: typeof EventImpl, realm: any | undefined = undefined): Event {
   /**
    * 1. If realm is not given, then set it to null.
-   * 2. Let dictionary be the result of converting the JavaScript value 
+   * 2. Let dictionary be the result of converting the JavaScript value
    * undefined to the dictionary type accepted by eventInterface’s
-   * constructor. (This dictionary type will either be EventInit or a 
+   * constructor. (This dictionary type will either be EventInit or a
    * dictionary that inherits from it.)
    * 3. Let event be the result of running the inner event creation steps with
-   * eventInterface, realm, the time of the occurrence that the event is 
+   * eventInterface, realm, the time of the occurrence that the event is
    * signaling, and dictionary.
    * 4. Initialize event’s isTrusted attribute to true.
    * 5. Return event.
@@ -81,28 +81,28 @@ export function event_createAnEvent(eventInterface: typeof EventImpl, realm: any
 
 /**
  * Performs event creation steps.
- * 
+ *
  * @param eventInterface - event interface
  * @param realm - realm
  * @param time - time of occurrance
  * @param dictionary - event attributes
- * 
+ *
  */
 export function event_innerEventCreationSteps(eventInterface: typeof EventImpl, realm: any,
   time: Date, dictionary: { [key: string]: any }): Event {
   /**
-   * 1. Let event be the result of creating a new object using eventInterface. 
+   * 1. Let event be the result of creating a new object using eventInterface.
    * TODO: Implement realms
-   * If realm is non-null, then use that Realm; otherwise, use the default 
+   * If realm is non-null, then use that Realm; otherwise, use the default
    * behavior defined in Web IDL.
    */
   const event = new eventInterface("")
 
   /**
    * 2. Set event’s initialized flag.
-   * 3. Initialize event’s timeStamp attribute to a DOMHighResTimeStamp 
+   * 3. Initialize event’s timeStamp attribute to a DOMHighResTimeStamp
    * representing the high resolution time from the time origin to time.
-   * 4. For each member → value in dictionary, if event has an attribute 
+   * 4. For each member → value in dictionary, if event has an attribute
    * whose identifier is member, then initialize that attribute to value.
    * 5. Run the event constructing steps with event.
    * 6. Return event.
@@ -119,7 +119,7 @@ export function event_innerEventCreationSteps(eventInterface: typeof EventImpl, 
 
 /**
  * Dispatches an event to an event target.
- * 
+ *
  * @param event - the event to dispatch
  * @param target - event target
  * @param legacyTargetOverrideFlag - legacy target override flag
@@ -137,10 +137,10 @@ export function event_dispatch(event: Event, target: EventTarget,
    */
   event._dispatchFlag = true
 
-  /** 
+  /**
    * 2. Let targetOverride be target, if legacy target override flag is not
    * given, and target's associated Document otherwise.
-   * 
+   *
    * _Note:_ legacy target override flag is only used by HTML and only when
    * target is a Window object.
    */
@@ -152,11 +152,11 @@ export function event_dispatch(event: Event, target: EventTarget,
     }
   }
 
-  /** 
+  /**
    * 3. Let activationTarget be null.
-   * 4. Let relatedTarget be the result of retargeting event's relatedTarget 
+   * 4. Let relatedTarget be the result of retargeting event's relatedTarget
    * against target.
-   * 5. If target is not relatedTarget or target is event's relatedTarget, 
+   * 5. If target is not relatedTarget or target is event's relatedTarget,
    * then:
   */
   let activationTarget: EventTarget | null = null
@@ -165,15 +165,15 @@ export function event_dispatch(event: Event, target: EventTarget,
   if (target !== relatedTarget || target === event._relatedTarget) {
     /**
      * 5.1. Let touchTargets be a new list.
-     * 5.2. For each touchTarget of event's touch target list, append the 
+     * 5.2. For each touchTarget of event's touch target list, append the
      * result of retargeting touchTarget against target to touchTargets.
-     * 5.3. Append to an event path with event, target, targetOverride, 
+     * 5.3. Append to an event path with event, target, targetOverride,
      * relatedTarget, touchTargets, and false.
-     * 5.4. Let isActivationEvent be true, if event is a MouseEvent object 
+     * 5.4. Let isActivationEvent be true, if event is a MouseEvent object
      * and event's type attribute is "click", and false otherwise.
-     * 5.5. If isActivationEvent is true and target has activation behavior, 
+     * 5.5. If isActivationEvent is true and target has activation behavior,
      * then set activationTarget to target.
-     * 5.6. Let slotable be target, if target is a slotable and is assigned, 
+     * 5.6. Let slotable be target, if target is a slotable and is assigned,
      * and null otherwise.
      * 5.7. Let slot-in-closed-tree be false.
      * 5.8. Let parent be the result of invoking target's get the parent with
@@ -222,12 +222,12 @@ export function event_dispatch(event: Event, target: EventTarget,
       }
 
       /**
-       * 5.9.2 If parent is a slotable and is assigned, then set slotable to 
+       * 5.9.2 If parent is a slotable and is assigned, then set slotable to
        * parent.
-       * 5.9.3. Let relatedTarget be the result of retargeting event's 
+       * 5.9.3. Let relatedTarget be the result of retargeting event's
        * relatedTarget against parent.
        * 5.9.4. Let touchTargets be a new list.
-       * 5.9.4. For each touchTarget of event's touch target list, append the 
+       * 5.9.4. For each touchTarget of event's touch target list, append the
        * result of retargeting touchTarget against parent to touchTargets.
        */
       if (Guard.isSlotable(parent) && shadowTree_isAssigned(parent)) {
@@ -241,7 +241,7 @@ export function event_dispatch(event: Event, target: EventTarget,
       }
 
       /**
-       * 5.9.6. If parent is a Window object, or parent is a node and target's 
+       * 5.9.6. If parent is a Window object, or parent is a node and target's
        * root is a shadow-including inclusive ancestor of parent, then:
        */
       if (Guard.isWindow(parent) || (Guard.isNode(parent) && Guard.isNode(target) &&
@@ -250,7 +250,7 @@ export function event_dispatch(event: Event, target: EventTarget,
          * 5.9.6.1. If isActivationEvent is true, event's bubbles attribute
          * is true, activationTarget is null, and parent has activation
          * behavior, then set activationTarget to parent.
-         * 5.9.6.2. Append to an event path with event, parent, null, 
+         * 5.9.6.2. Append to an event path with event, parent, null,
          * relatedTarget, touchTargets, and slot-in-closed-tree.
          */
         if (isActivationEvent && event._bubbles && activationTarget === null &&
@@ -261,7 +261,7 @@ export function event_dispatch(event: Event, target: EventTarget,
           relatedTarget, touchTargets, slotInClosedTree)
       } else if (parent === relatedTarget) {
         /**
-         * 5.9.7. Otherwise, if parent is relatedTarget, 
+         * 5.9.7. Otherwise, if parent is relatedTarget,
          * then set parent to null.
          */
         parent = null
@@ -271,7 +271,7 @@ export function event_dispatch(event: Event, target: EventTarget,
          * 5.9.8.1. If isActivationEvent is true, activationTarget is null,
          * and target has activation behavior, then set activationTarget
          * to target.
-         * 5.9.8.2. Append to an event path with event, parent, target, 
+         * 5.9.8.2. Append to an event path with event, parent, target,
          * relatedTarget, touchTargets, and slot-in-closed-tree.
          */
         target = parent
@@ -284,7 +284,7 @@ export function event_dispatch(event: Event, target: EventTarget,
       }
 
       /**
-       * 5.9.9. If parent is non-null, then set parent to the result of 
+       * 5.9.9. If parent is non-null, then set parent to the result of
        * invoking parent's get the parent with event.
        * 5.9.10. Set slot-in-closed-tree to false.
        */
@@ -349,11 +349,11 @@ export function event_dispatch(event: Event, target: EventTarget,
     for (let i = path.length -1; i >= 0; i--) {
       const struct = path[i]
       /**
-       * 5.13.1. If struct's shadow-adjusted target is non-null, then set 
+       * 5.13.1. If struct's shadow-adjusted target is non-null, then set
        * event's eventPhase attribute to AT_TARGET.
-       * 5.13.2. Otherwise, set event's eventPhase attribute to 
+       * 5.13.2. Otherwise, set event's eventPhase attribute to
        * CAPTURING_PHASE.
-       * 5.13.3. Invoke with struct, event, "capturing", and 
+       * 5.13.3. Invoke with struct, event, "capturing", and
        * legacyOutputDidListenersThrowFlag if given.
        */
       if (struct.shadowAdjustedTarget !== null) {
@@ -377,7 +377,7 @@ export function event_dispatch(event: Event, target: EventTarget,
        * 5.14.2. Otherwise:
        * 5.14.2.1. If event's bubbles attribute is false, then continue.
        * 5.14.2.2. Set event's eventPhase attribute to BUBBLING_PHASE.
-       * 5.14.3. Invoke with struct, event, "bubbling", and 
+       * 5.14.3. Invoke with struct, event, "bubbling", and
        * legacyOutputDidListenersThrowFlag if given.
        */
       if (struct.shadowAdjustedTarget !== null) {
@@ -396,7 +396,7 @@ export function event_dispatch(event: Event, target: EventTarget,
    * 6. Set event's eventPhase attribute to NONE.
    * 7. Set event's currentTarget attribute to null.
    * 8. Set event's path to the empty list.
-   * 9. Unset event's dispatch flag, stop propagation flag, and stop 
+   * 9. Unset event's dispatch flag, stop propagation flag, and stop
    * immediate propagation flag.
    */
   event._eventPhase = EventPhase.None
@@ -420,9 +420,9 @@ export function event_dispatch(event: Event, target: EventTarget,
 
   /**
    * 11. If activationTarget is non-null, then:
-   * 11.1. If event's canceled flag is unset, then run activationTarget's 
+   * 11.1. If event's canceled flag is unset, then run activationTarget's
    * activation behavior with event.
-   * 11.2. Otherwise, if activationTarget has legacy-canceled-activation 
+   * 11.2. Otherwise, if activationTarget has legacy-canceled-activation
    * behavior, then run activationTarget's legacy-canceled-activation
    * behavior.
    */
@@ -442,9 +442,9 @@ export function event_dispatch(event: Event, target: EventTarget,
 
 /**
  * Appends a new struct to an event's path.
- * 
+ *
  * @param event - an event
- * @param invocationTarget - the target of the invocation 
+ * @param invocationTarget - the target of the invocation
  * @param shadowAdjustedTarget - shadow-root adjusted event target
  * @param relatedTarget - related event target
  * @param touchTargets - a list of touch targets
@@ -457,7 +457,7 @@ export function event_appendToAnEventPath(event: Event,
 
   /**
    * 1. Let invocationTargetInShadowTree be false.
-   * 2. If invocationTarget is a node and its root is a shadow root, then 
+   * 2. If invocationTarget is a node and its root is a shadow root, then
    * set invocationTargetInShadowTree to true.
    */
   let invocationTargetInShadowTree = false
@@ -498,7 +498,7 @@ export function event_appendToAnEventPath(event: Event,
 
 /**
  * Invokes an event.
- * 
+ *
  * @param struct - a struct defining event's path
  * @param event - the event to invoke
  * @param phase - event phase
@@ -510,8 +510,8 @@ export function event_invoke(struct: EventPathItem, event: Event,
   legacyOutputDidListenersThrowFlag: OutputFlag = { value: false }): void {
 
   /**
-   * 1. Set event's target to the shadow-adjusted target of the last struct 
-   * in event's path, that is either struct or preceding struct, whose 
+   * 1. Set event's target to the shadow-adjusted target of the last struct
+   * in event's path, that is either struct or preceding struct, whose
    * shadow-adjusted target is non-null.
    */
   const path: EventPathItem[] = event._path
@@ -542,7 +542,7 @@ export function event_invoke(struct: EventPathItem, event: Event,
    * target.
    * 6. Let listeners be a clone of event's currentTarget attribute value's
    * event listener list.
-   * 
+   *
    * _Note:_ This avoids event listeners added after this point from being
    * run. Note that removal still has an effect due to the removed field.
    */
@@ -571,7 +571,7 @@ export function event_invoke(struct: EventPathItem, event: Event,
      * in the first column in the following table, set event's type attribute
      * value to the string in the second column on the same row as the matching
      * string, and return otherwise.
-     * 
+     *
      * Event type           | Legacy event type
      * -------------------------------------------------
      * "animationend"       | "webkitAnimationEnd"
@@ -603,7 +603,7 @@ export function event_invoke(struct: EventPathItem, event: Event,
 
 /**
  * Invokes an event.
- * 
+ *
  * @param event - the event to invoke
  * @param listeners - event listeners
  * @param phase - event phase
@@ -652,7 +652,7 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
 
       /**
        * TODO: Implement realms
-       * 
+       *
        * 2.6. Let global be listener callback's associated Realm's global
        * object.
        */
@@ -676,7 +676,7 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
       /**
        * 2.9. If listener's passive is true, then set event's in passive
        * listener flag.
-       * 2.10. Call a user object's operation with listener's callback, 
+       * 2.10. Call a user object's operation with listener's callback,
        * "handleEvent", « event », and event's currentTarget attribute value.
        */
       if (listener.passive) event._inPassiveListenerFlag = true
@@ -687,8 +687,8 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
          * If this throws an exception, then:
          * 2.10.1. Report the exception.
          * 2.10.2. Set legacyOutputDidListenersThrowFlag if given.
-         * 
-         * _Note:_ The legacyOutputDidListenersThrowFlag is only used by 
+         *
+         * _Note:_ The legacyOutputDidListenersThrowFlag is only used by
          * Indexed Database API.
          * TODO: Report the exception
          * See: https://html.spec.whatwg.org/multipage/webappapis.html#runtime-script-errors-in-documents
@@ -728,7 +728,7 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
  * @param target - event target
  * @param eventConstructor - an event constructor, with a description of how
  * IDL attributes are to be initialized
- * @param idlAttributes - a dictionary describing how IDL attributes are 
+ * @param idlAttributes - a dictionary describing how IDL attributes are
  * to be initialized
  * @param legacyTargetOverrideFlag - legacy target override flag
  */
@@ -743,7 +743,7 @@ export function event_fireAnEvent(e: string, target: EventTarget,
   }
 
   /**
-   * 2. Let event be the result of creating an event given eventConstructor, 
+   * 2. Let event be the result of creating an event given eventConstructor,
    * in the relevant Realm of target.
    */
   const event = event_createAnEvent(eventConstructor)
@@ -754,7 +754,7 @@ export function event_fireAnEvent(e: string, target: EventTarget,
   event._type = e
 
   /**
-   * 4. Initialize any other IDL attributes of event as described in the 
+   * 4. Initialize any other IDL attributes of event as described in the
    * invocation of this algorithm.
    * _Note:_ This also allows for the isTrusted attribute to be set to false.
    */
@@ -766,7 +766,7 @@ export function event_fireAnEvent(e: string, target: EventTarget,
   }
 
   /**
-   * 5. Return the result of dispatching event at target, with legacy target 
+   * 5. Return the result of dispatching event at target, with legacy target
    * override flag set if set.
    */
   return event_dispatch(event, target, legacyTargetOverrideFlag)
@@ -774,7 +774,7 @@ export function event_fireAnEvent(e: string, target: EventTarget,
 
 /**
  * Creates an event.
- * 
+ *
  * @param eventInterface - the name of the event interface
  */
 export function event_createLegacyEvent(eventInterface: string): Event {
@@ -788,7 +788,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
    * 2. If interface is an ASCII case-insensitive match for any of the strings
    * in the first column in the following table, then set constructor to the
    * interface in the second column on the same row as the matching string:
-   * 
+   *
    * String | Interface
    * -------|----------
    * "beforeunloadevent" | BeforeUnloadEvent
@@ -805,7 +805,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
    * "keyboardevent" | KeyboardEvent
    * "messageevent" | MessageEvent
    * "mouseevent" | MouseEvent
-   * "mouseevents" | 
+   * "mouseevents" |
    * "storageevent" | StorageEvent
    * "svgevents" | Event
    * "textevent" | CompositionEvent
@@ -870,7 +870,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
    * 4. If the interface indicated by constructor is not exposed on the
    * relevant global object of the context object, then throw a
    * "NotSupportedError" DOMException.
-   * _Note:_ Typically user agents disable support for touch events in some 
+   * _Note:_ Typically user agents disable support for touch events in some
    * configurations, in which case this clause would be triggered for the
    * interface TouchEvent.
    */
@@ -879,7 +879,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
   /**
    * 5. Let event be the result of creating an event given constructor.
    * 6. Initialize event’s type attribute to the empty string.
-   * 7. Initialize event’s timeStamp attribute to a DOMHighResTimeStamp 
+   * 7. Initialize event’s timeStamp attribute to a DOMHighResTimeStamp
    * representing the high resolution time from the time origin to now.
    * 8. Initialize event’s isTrusted attribute to false.
    * 9. Unset event’s initialized flag.
@@ -898,7 +898,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
 
 /**
  * Getter of an event handler IDL attribute.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  */
@@ -920,7 +920,7 @@ export function event_getterEventHandlerIDLAttribute(thisObj: EventTarget,
 
 /**
  * Setter of an event handler IDL attribute.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  * @param value - event handler
@@ -946,56 +946,127 @@ export function event_setterEventHandlerIDLAttribute(thisObj: EventTarget,
     event_deactivateAnEventHandler(eventTarget, name)
   } else {
     const handlerMap = eventTarget._eventHandlerMap
-    const eventHandler = handlerMap["onabort"]
-    if (eventHandler !== undefined) {
-      eventHandler.value = value
-    }
+    const eventHandler = handlerMap[name] || (handlerMap[name] = { value: null, listener: null })
+    eventHandler.value = value
     event_activateAnEventHandler(eventTarget, name)
   }
 }
 
 /**
  * Determines the target of an event handler.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  */
 export function event_determineTheTargetOfAnEventHandler(eventTarget: EventTarget,
   name: string): EventTarget | null {
-  // TODO: Implement in HTML DOM
-  return null
+  /**
+   * 1. If eventTarget is not a body element or a frameset element, then return
+   * eventTarget.
+   */
+  return eventTarget
 }
 
 /**
  * Gets the current value of an event handler.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  */
 export function event_getTheCurrentValueOfAnEventHandler(eventTarget: EventTarget,
   name: string): EventHandler {
-  // TODO: Implement in HTML DOM
-  return null
+  /**
+   * 1. Let handlerMap be eventTarget's event handler map.
+   * 2. Let eventHandler be handlerMap[name].
+   * 3. If eventHandler's value is an internal raw uncompiled handler, then
+   * ... (content attributes are HTML only)
+   * 4. Return eventHandler's value.
+   */
+  const eventHandler = eventTarget._eventHandlerMap[name]
+  return eventHandler === undefined ? null : eventHandler.value
 }
 
 /**
  * Activates an event handler.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  */
 export function event_activateAnEventHandler(eventTarget: EventTarget,
   name: string): void {
-  // TODO: Implement in HTML DOM
+  /**
+   * 1. Let handlerMap be eventTarget's event handler map.
+   * 2. Let eventHandler be handlerMap[name].
+   * 3. If eventHandler's listener is not null, then return.
+   * 4. Let callback be the result of creating a Web IDL EventListener
+   * instance representing a reference to a function of one argument that
+   * executes the steps of the event handler processing algorithm, given
+   * eventTarget, name, and its argument.
+   * 5. Let listener be a new event listener whose type is the event handler
+   * event type corresponding to eventHandler and callback is callback.
+   * 6. Add an event listener with eventTarget and listener.
+   * 7. Set eventHandler's listener to listener.
+   */
+  const eventHandler = eventTarget._eventHandlerMap[name]
+  if (eventHandler === undefined || eventHandler.listener !== null) return
+  const listener: EventListenerEntry = {
+    type: name.substring(2),
+    callback: { handleEvent: (event: Event) => event_processEventHandler(eventTarget, name, event) },
+    capture: false, passive: false, once: false, removed: false
+  }
+  eventTarget_addEventListener(eventTarget, listener)
+  eventHandler.listener = listener
+}
+
+/**
+ * Runs the event handler processing algorithm.
+ *
+ * @param eventTarget - event target
+ * @param name - event name
+ * @param event - event
+ */
+function event_processEventHandler(eventTarget: EventTarget, name: string,
+  event: Event): void {
+  /**
+   * 1. Let callback be the result of getting the current value of the event
+   * handler given eventTarget and name.
+   * 2. If callback is null, then return.
+   * 3. Let special error event handling be true if event is an ErrorEvent
+   * object, ... (HTML only)
+   * 4. Process the Event object event: invoke callback with one argument,
+   * event, with callback this value set to event's currentTarget.
+   * 5. If return value is false, then set event's canceled flag.
+   */
+  const callback = event_getTheCurrentValueOfAnEventHandler(eventTarget, name)
+  if (callback === null) return
+  const returnValue = callback.call(event._currentTarget, event)
+  if (returnValue === false) event_setTheCanceledFlag(event)
 }
 
 /**
  * Deactivates an event handler.
- * 
+ *
  * @param eventTarget - event target
  * @param name - event name
  */
 export function event_deactivateAnEventHandler(eventTarget: EventTarget,
   name: string): void {
-  // TODO: Implement in HTML DOM
+  /**
+   * 1. Let handlerMap be eventTarget's event handler map.
+   * 2. Let eventHandler be handlerMap[name].
+   * 3. Set eventHandler's value to null.
+   * 4. Let listener be eventHandler's listener.
+   * 5. If listener is not null, then remove an event listener with
+   * eventTarget and listener.
+   * 6. Set eventHandler's listener to null.
+   */
+  const eventHandler = eventTarget._eventHandlerMap[name]
+  if (eventHandler === undefined) return
+  eventHandler.value = null
+  const listener = eventHandler.listener
+  if (listener !== null) {
+    const index = eventTarget._eventListenerList.indexOf(listener)
+    if (index !== -1) eventTarget_removeEventListener(eventTarget, listener, index)
+  }
+  eventHandler.listener = null
 }
