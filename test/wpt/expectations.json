@@ -6,5 +6,15 @@
   },
   "dom/collections/HTMLCollection-as-prototype.test.ts": {
     "HTMLCollection as a prototype should not allow getting .length on the base object": "no WebIDL brand checks"
+  },
+  "dom/lists/DOMTokenList-coverage-for-attributes.test.ts": {
+    "a.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
+    "area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
+    "link.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
+    "a.relList in http://www.w3.org/2000/svg namespace should be DOMTokenList.": "HTML-only attribute",
+    "a.relList in http://www.w3.org/1998/Math/MathML namespace should be DOMTokenList.": "HTML-only attribute",
+    "output.htmlFor in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
+    "iframe.sandbox in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
+    "link.sizes in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute"
   }
 }

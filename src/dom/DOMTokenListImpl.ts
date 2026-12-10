@@ -7,6 +7,7 @@ import {
   element_setAnAttributeValue, tokenList_updateSteps, tokenList_validationSteps,
   tokenList_serializeSteps, orderedSet_parse
 } from "../algorithm"
+import { legacyPlatformObject } from "../util/LegacyPlatformObject"
 
 /**
  * Represents a token set.
@@ -62,6 +63,9 @@ export class DOMTokenListImpl implements DOMTokenList {
     if (dom.features.steps) {
       dom_runAttributeChangeSteps(element, localName, value, value, null)
     }
+
+    return legacyPlatformObject(this, ['_element', '_attribute', '_tokenSet'],
+      () => null, () => [])
   }
 
   /** @inheritdoc */
@@ -82,7 +86,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      */
     let i = 0
     for (const token of this._tokenSet) {
-      if (i === index) return token
+      if (i === index >>> 0) return token
       i++
     }
     return null
@@ -248,17 +252,18 @@ export class DOMTokenListImpl implements DOMTokenList {
   }
 
   /**
-   * Returns an iterator for the token set.
+   * Returns the associated attribute's value.
    */
-  [Symbol.iterator](): Iterator<string> {
-    const it = this._tokenSet[Symbol.iterator]()
-
-    return {
-      next(): IteratorResult<string> {
-        return it.next()
-      }
-    }
+  toString(): string {
+    return this.value
   }
+
+  // iteration methods are defined on the prototype below
+  declare [Symbol.iterator]: () => IterableIterator<string>
+  declare keys: () => IterableIterator<number>
+  declare values: () => IterableIterator<string>
+  declare entries: () => IterableIterator<[number, string]>
+  declare forEach: (callback: (value: string, key: number, parent: DOMTokenList) => void, thisArg?: any) => void
 
   /**
    * Creates a new `DOMTokenList`.
@@ -271,3 +276,17 @@ export class DOMTokenListImpl implements DOMTokenList {
   }
 
 }
+
+/**
+ * WebIDL value iterator: an iterable interface with an indexed property getter
+ * uses Array.prototype's iteration methods.
+ */
+const proto = DOMTokenListImpl.prototype
+proto.keys = Array.prototype.keys
+proto.values = Array.prototype.values
+proto.entries = Array.prototype.entries
+proto.forEach = Array.prototype.forEach as any
+Object.defineProperty(proto, Symbol.iterator,
+  { value: Array.prototype[Symbol.iterator], writable: true, configurable: true })
+Object.defineProperty(proto, Symbol.toStringTag,
+  { value: "DOMTokenList", configurable: true })
