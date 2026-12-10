@@ -1,3 +1,4 @@
+import { dom } from "./DOMImpl"
 import {
   Event, EventListener, EventTarget, AddEventListenerOptions,
   EventListenerOptions, EventListenerEntry, EventHandlerEntry
@@ -32,6 +33,9 @@ export abstract class EventTargetImpl implements EventTarget {
   addEventListener(type: string,
     callback: EventListener | null | ((event: Event) => void),
     options?: AddEventListenerOptions | boolean): void {
+    // WebIDL: an operation of the [Global] Window called with a nullish this
+    // runs on the window
+    if (this === null || this === undefined) return dom.window.addEventListener(type, callback, options)
 
     /**
      * 1. Let capture, passive, once, and signal be the result of flattening
@@ -66,6 +70,9 @@ export abstract class EventTargetImpl implements EventTarget {
   removeEventListener(type: string,
     callback: EventListener | null | ((event: Event) => void),
     options?: EventListenerOptions | boolean): void {
+    // WebIDL: an operation of the [Global] Window called with a nullish this
+    // runs on the window
+    if (this === null || this === undefined) return dom.window.removeEventListener(type, callback, options)
 
     /**
      * TODO: Implement realms
@@ -99,6 +106,9 @@ export abstract class EventTargetImpl implements EventTarget {
 
   /** @inheritdoc */
   dispatchEvent(event: Event): boolean {
+    // WebIDL: an operation of the [Global] Window called with a nullish this
+    // runs on the window
+    if (this === null || this === undefined) return dom.window.dispatchEvent(event)
     /**
      * 1. If event’s dispatch flag is set, or if its initialized flag is not
      * set, then throw an "InvalidStateError" DOMException.

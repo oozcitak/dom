@@ -355,7 +355,7 @@ export interface EventTarget {
    */
   addEventListener(type: string,
     callback: | EventListener | null | ((event: Event) => void),
-    options?: { passive: boolean, once: boolean, capture: boolean } | boolean): void
+    options?: AddEventListenerOptions | boolean): void
 
   /**
    * Removes an event listener.
@@ -366,7 +366,7 @@ export interface EventTarget {
    */
   removeEventListener(type: string,
     callback: | EventListener | null | ((event: Event) => void),
-    options?: { capture: boolean } | boolean): void
+    options?: EventListenerOptions | boolean): void
 
   /**
    * Dispatches an event to this event target.
