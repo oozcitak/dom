@@ -431,6 +431,7 @@ export interface AbortSignal extends EventTarget {
   _dependent: boolean
   _sourceSignals: Set<AbortSignal>
   _dependentSignals: Set<WeakRef<AbortSignal>>
+  _observedDependentSignals: Set<AbortSignal>
 }
 
 /**

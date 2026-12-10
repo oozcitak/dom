@@ -15,6 +15,7 @@ export function abort_add(algorithm: ((...args: any[]) => any), signal: AbortSig
    */
   if (signal._abortReason !== undefined) return
   signal._abortAlgorithms.add(algorithm)
+  abort_updateDependentSignalReachability(signal)
 }
 
 /**
@@ -29,6 +30,7 @@ export function abort_remove(algorithm: ((...args: any[]) => any), signal: Abort
    * algorithm from signal’s abort algorithms.
    */
   signal._abortAlgorithms.delete(algorithm)
+  abort_updateDependentSignalReachability(signal)
 }
 
 /**
@@ -82,6 +84,31 @@ function abort_runTheAbortSteps(signal: AbortSignal): void {
   }
   signal._abortAlgorithms.clear()
   event_fireAnEvent("abort", signal)
+  abort_updateDependentSignalReachability(signal)
+}
+
+/**
+ * Keeps a dependent abort signal alive while it can still be aborted and
+ * something observes its abort:
+ * A non-aborted dependent AbortSignal object must not be garbage collected
+ * while its source signals is non-empty and it has registered event listeners
+ * for its abort event or its abort algorithms is non-empty.
+ * Sources only hold weak references to their dependent signals, so the signal
+ * is held strongly by its sources while this is true.
+ *
+ * @param signal - abort signal
+ */
+export function abort_updateDependentSignalReachability(signal: AbortSignal): void {
+  if (!signal._dependent) return
+  const observed = signal._abortReason === undefined && (signal._abortAlgorithms.size > 0 ||
+    signal._eventListenerList.some(listener => listener.type === "abort"))
+  for (const source of signal._sourceSignals) {
+    if (observed) {
+      source._observedDependentSignals.add(signal)
+    } else {
+      source._observedDependentSignals.delete(signal)
+    }
+  }
 }
 
 /**

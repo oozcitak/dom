@@ -3,7 +3,7 @@ import {
   AbortSignal
 } from "../dom/interfaces"
 import { isBoolean } from "@oozcitak/util"
-import { abort_add } from "./AbortAlgorithm"
+import { abort_add, abort_updateDependentSignalReachability } from "./AbortAlgorithm"
 
 /**
  * Flattens the given options argument.
@@ -93,6 +93,9 @@ export function eventTarget_addEventListener(eventTarget: EventTarget,
   }
 
   eventTarget._eventListenerList.push(listener)
+  if (listener.type === "abort" && (eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 
   /**
    * 6. If listener’s signal is non-null, then add the following abort steps
@@ -130,6 +133,9 @@ export function eventTarget_removeEventListener(eventTarget: EventTarget,
   listener.removed = true
 
   eventTarget._eventListenerList.splice(index, 1)
+  if (listener.type === "abort" && (eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 }
 
 /**
@@ -149,4 +155,7 @@ export function eventTarget_removeAllEventListeners(eventTarget: EventTarget): v
   }
 
   eventTarget._eventListenerList.length = 0
+  if ((eventTarget as AbortSignal)._dependent) {
+    abort_updateDependentSignalReachability(eventTarget as AbortSignal)
+  }
 }
