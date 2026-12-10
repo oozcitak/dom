@@ -104,6 +104,9 @@ export function observer_queueMutationRecord(type: "attributes" | "characterData
   addedNodes: Node[], removedNodes: Node[],
   previousSibling: Node | null, nextSibling: Node | null): void {
 
+  // transient observers only exist below a registered one, so none can be interested
+  if (!dom._hasObservers) return
+
   /**
    * 1. Let interestedObservers be an empty map.
    * 2. Let nodes be the inclusive ancestors of target.
@@ -260,6 +263,8 @@ export function observer_removeTransientRegisteredObservers(observer: MutationOb
  * @param parent - the node's old parent
  */
 export function observer_addTransientRegisteredObservers(node: Node, parent: Node): void {
+  if (!dom._hasObservers) return
+
   /**
    * 1. For each inclusive ancestor inclusiveAncestor of parent, and then for
    * each registered of inclusiveAncestor’s registered observer list:

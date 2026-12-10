@@ -379,6 +379,11 @@ export class XMLStringLexer implements XMLLexer {
    */
   private takeUntil(char: string, space: boolean = false): string {
     const startIndex = this._index
+    if (!space) {
+      const end = this._str.indexOf(char, startIndex)
+      this._index = (end === -1 ? this._length : end)
+      return this._str.slice(startIndex, this._index)
+    }
     while (this._index < this._length) {
       const c = this._str[this._index]
       if (c !== char && (!space || !XMLStringLexer.isSpace(c))) {
@@ -420,6 +425,11 @@ export class XMLStringLexer implements XMLLexer {
    */
   private takeUntilStartsWith(str: string, space: boolean = false): string {
     const startIndex = this._index
+    if (!space) {
+      const end = this._str.indexOf(str, startIndex)
+      this._index = (end === -1 ? this._length : end)
+      return this._str.slice(startIndex, this._index)
+    }
     const strLength = str.length
     while (this._index < this._length) {
       let match = true

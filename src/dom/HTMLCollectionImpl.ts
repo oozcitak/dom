@@ -2,7 +2,7 @@ import { Node, Element, HTMLCollection } from "./interfaces"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { tree_getFirstDescendantNode, tree_getNextDescendantNode } from "../algorithm"
 import { Guard } from "../util"
-import { legacyPlatformObject } from "../util/LegacyPlatformObject"
+import { legacyPlatformObjectHandler } from "../util/LegacyPlatformObject"
 
 /**
  * Represents a collection of elements.
@@ -23,8 +23,7 @@ export class HTMLCollectionImpl implements HTMLCollection {
     this._root = root
     this._filter = filter
 
-    return legacyPlatformObject(this, ['_live', '_root', '_filter'],
-      (name) => this.namedItem(name), () => this._supportedPropertyNames())
+    return new Proxy(this, handler)
   }
 
   /** @inheritdoc */
@@ -165,3 +164,6 @@ export class HTMLCollectionImpl implements HTMLCollection {
     return new HTMLCollectionImpl(root, filter)
   }
 }
+
+const handler = legacyPlatformObjectHandler(HTMLCollectionImpl.prototype,
+  ['_live', '_root', '_filter'], (t, name) => t.namedItem(name), (t) => t._supportedPropertyNames())

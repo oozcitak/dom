@@ -501,10 +501,8 @@ export function tree_rootNode(node: Node, shadow = false): Node {
     else
       return root
   } else {
-    if (!node._parent)
-      return node
-    else
-      return tree_rootNode(node._parent)
+    while (node._parent !== null) node = node._parent
+    return node
   }
 }
 
