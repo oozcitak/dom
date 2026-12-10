@@ -495,10 +495,11 @@ export class ElementImpl extends NodeImpl implements Element {
      * return element. [SELECTORS4]
      * 5. Return null.
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const s = selectors_parse(selectors)
     if (selectors_matchesElement(s, this)) return this
     for (let ele = this._parent; ele !== null && Guard.isElementNode(ele); ele = ele._parent) {
-      if (selectors_matchesElement(s, ele)) return ele
+      if (selectors_matchesElement(s, ele, this)) return ele
     }
     return null
   }
@@ -512,12 +513,14 @@ export class ElementImpl extends NodeImpl implements Element {
      * using s, element, and :scope element context object, returns success,
      * and false otherwise. [SELECTORS4]
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const s = selectors_parse(selectors)
     return selectors_matchesElement(s, this)
   }
 
   /** @inheritdoc */
   webkitMatchesSelector(selectors: string): boolean {
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     return this.matches(selectors)
   }
 

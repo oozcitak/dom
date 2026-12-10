@@ -142,6 +142,7 @@ export class ParentNodeImpl implements ParentNode {
      * result of running scope-match a selectors string selectors against
      * context object, if the result is not an empty list, and null otherwise.
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const node = Cast.asNode(this)
 
     const result = selectors_scopeMatchASelectorsString(selectors, node)
@@ -155,6 +156,7 @@ export class ParentNodeImpl implements ParentNode {
      * static result of running scope-match a selectors string selectors against
      * context object.
      */
+    if (arguments.length === 0) throw new TypeError("1 argument required.")
     const node = Cast.asNode(this)
 
     const result = selectors_scopeMatchASelectorsString(selectors, node)

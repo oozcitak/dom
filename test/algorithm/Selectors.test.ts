@@ -46,9 +46,22 @@ $$.suite('Selectors', () => {
     $$.deepEqual(all(' span , .x '), [p2, span])
   })
 
+  $$.test('combinators and pseudo-classes', () => {
+    $$.deepEqual(all('#main > p + .x ~ span'), [span])
+    $$.deepEqual(all('body p:first-child'), [p1])
+    $$.deepEqual(all('p:nth-child(2n+1 of p, span)'), [p1])
+    $$.deepEqual(all(':is(p, span):not([lang])'), [p2, span])
+    $$.deepEqual(all('div:has(> .x)'), [div])
+    $$.deepEqual(all('[title^=Hello i]'), [p1])
+    $$.deepEqual(all(':scope > p', div), [p1, p2])
+    $$.deepEqual(all('*|feBlend, |p'), [fe])
+    $$.deepEqual(all('#main::before'), [])
+  })
+
   $$.test('invalid selectors', () => {
-    for (const sel of ['', ' ', 'p,', ',p', 'p,,a', '#', '.1', '[a', '[a=]', 'p.x div',
-      'p > a', 'p:first-child', '::before', 'ns|p', '[a^=b]', '.x*', '[a]p']) {
+    for (const sel of ['', ' ', 'p,', ',p', 'p,,a', '#', '.1', '[a=]', 'ns|p', '.x*',
+      '[a]p', 'p >', '> p', ':nth-child(+ 2n)', ':has(:has(p))', ':not(::before)',
+      '::before p', ':enabled']) {
       $$.throws(() => doc.querySelector(sel), sel)
     }
   })
