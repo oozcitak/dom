@@ -104,15 +104,14 @@ export class TestContext {
       this.reject(err)
     }
   }
+  // like testharness.js, `this` in a step function is the test unless thisObj is given
   step_func(fn: Function, thisObj?: any): (...args: any[]) => any {
-    const t = this
-    return function (this: any, ...args: any[]) { return t.step(fn, thisObj ?? this, ...args) }
+    return (...args: any[]) => this.step(fn, thisObj ?? this, ...args)
   }
   step_func_done(fn?: Function, thisObj?: any): (...args: any[]) => any {
-    const t = this
-    return function (this: any, ...args: any[]) {
-      if (fn) t.step(fn, thisObj ?? this, ...args)
-      t.done()
+    return (...args: any[]) => {
+      if (fn) this.step(fn, thisObj ?? this, ...args)
+      this.done()
     }
   }
   unreached_func(msg?: string): () => void {
@@ -135,6 +134,11 @@ export function format_value(val: any): string {
   if (val && typeof val === "object" && typeof val.nodeType === "number") {
     const id = val.id ? `#${val.id}` : ""
     return val.nodeType === 1 ? `Element <${val.localName}${id}>` : `${val.constructor?.name ?? "Node"} ${JSON.stringify(val.nodeName)}`
+  }
+  if (val && typeof val === "object" && typeof val.constructor === "function" && val.constructor !== Object && !Array.isArray(val)) {
+    // a platform object (Window, Event, ...): its interface name, not its internal slots
+    const name = String(val.constructor.name).replace(/Impl$/, "")
+    return typeof val.type === "string" ? `${name} ${JSON.stringify(val.type)}` : `object "[object ${name}]"`
   }
   if (val && typeof val === "object") return inspect(val, { depth: 0, breakLength: Infinity }).slice(0, 100)
   return String(val)
@@ -198,6 +202,43 @@ export const assert_greater_than_equal = (actual: number, expected: number, msg?
   check(actual >= expected, msg, () => `expected a number greater than or equal to ${expected} but got ${actual}`)
 export const assert_approx_equals = (actual: number, expected: number, epsilon: number, msg?: string) =>
   check(Math.abs(actual - expected) <= epsilon, msg, () => `expected ${expected} +/- ${epsilon} but got ${actual}`)
+
+export const assert_implements = (condition: any, msg?: string) =>
+  check(!!condition, msg, () => "feature not implemented")
+export const assert_implements_optional = assert_implements
+
+/** testharness.js's EventWatcher: waits for events in order and fails the test on unexpected ones. */
+export class EventWatcher {
+  private waiting: { types: string[], events: Event[], record: boolean, resolve: (v: any) => void, reject: (e: any) => void } | null = null
+  private listener = (event: any) => {
+    const w = this.waiting
+    this.test.step(() => {
+      if (!w) assert_unreached(`Not expecting event, but got ${event.type} event`)
+      assert_equals(event.type, w!.types[0], `Expected ${w!.types[0]} event, but got ${event.type} event instead`)
+    })
+    if (!w || event.type !== w.types[0]) return
+    w.types.shift(); w.events.push(event)
+    if (w.types.length === 0) { this.waiting = null; w.resolve(w.record ? w.events : event) }
+  }
+
+  constructor(private test: TestContext, private target: any, private eventTypes: string | string[],
+    private timeoutPromise?: () => Promise<any>) {
+    for (const type of ([] as string[]).concat(eventTypes)) target.addEventListener(type, this.listener)
+  }
+
+  wait_for(types: string | string[], options?: { record?: "all" }): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.waiting = { types: ([] as string[]).concat(types), events: [], record: options?.record === "all", resolve, reject }
+      this.timeoutPromise?.().then(() => {
+        if (this.waiting) this.test.step(() => assert_unreached(`Timed out waiting for ${this.waiting!.types.join(", ")}`))
+      })
+    })
+  }
+
+  stop_watching(): void {
+    for (const type of ([] as string[]).concat(this.eventTypes)) this.target.removeEventListener(type, this.listener)
+  }
+}
 
 /** Legacy DOMException codes and their names, as testharness.js accepts either. */
 const codeNames: Record<string, string> = {
@@ -320,18 +361,22 @@ export const self: any = window
 export const location: any = { href: "about:blank", search: "", hash: "" }
 export const addEventListener = window.addEventListener.bind(window)
 export const removeEventListener = window.removeEventListener.bind(window)
+export const dispatchEvent = window.dispatchEvent.bind(window)
 
 // WPT tests eval() strings that name page globals; Node.js's own Event, AbortSignal etc. stay as they are
-Object.assign(globalThis, { document, location, addEventListener, removeEventListener })
+Object.assign(globalThis, { document, location, addEventListener, removeEventListener, dispatchEvent })
+for (const [name, value] of Object.entries(D)) {
+  if (typeof value !== "function" || name === "dom") continue
+  if (!(name in globalThis)) Object.assign(globalThis, { [name]: value })
+  // interface objects are non-enumerable properties of the window, as in a browser
+  if (!(name in window)) Object.defineProperty(window, name, { value, writable: true, configurable: true })
+}
 
 // the page finishes loading after the test file's own code has run
 setTimeout(() => {
   document.dispatchEvent(new D.Event("DOMContentLoaded", { bubbles: true }))
   window.dispatchEvent(new D.Event("load"))
 })
-for (const [name, value] of Object.entries(D)) {
-  if (typeof value === "function" && !(name in globalThis)) Object.assign(globalThis, { [name]: value })
-}
 
 /**
  * Stand in for the markup of a WPT test page: parse `markup` as XHTML and append it to the

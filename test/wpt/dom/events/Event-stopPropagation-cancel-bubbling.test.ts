@@ -1,0 +1,18 @@
+// https://github.com/web-platform-tests/wpt/blob/master/dom/events/Event-stopPropagation-cancel-bubbling.html
+import { test, document, head, body } from "../../harness"
+
+head(`<meta charset="utf-8"/><link rel="author" title="Joey Arhar" href="mailto:jarhar@chromium.org"/><script src="/resources/testharness.js"></script><script src="/resources/testharnessreport.js"></script>`)
+body(`<script></script>`)
+
+test(t => {
+  const element = document.createElement('div');
+
+  element.addEventListener('click', () => {
+    event.stopPropagation();
+  }, { capture: true });
+
+  element.addEventListener('click',
+    t.unreached_func('stopPropagation in the capture handler should have canceled this bubble handler.'));
+
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+});

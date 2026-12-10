@@ -2,6 +2,190 @@
   "dom/collections/HTMLCollection-as-prototype.test.ts": {
     "HTMLCollection as a prototype should not allow getting .length on the base object": "no WebIDL brand checks"
   },
+  "dom/events/AddEventListenerOptions-signal.any.test.ts": {
+    "Passing null as the signal should throw": "function did not throw",
+    "Passing null as the signal should throw (listener is also null)": "function did not throw"
+  },
+  "dom/events/CustomEvent.test.ts": {
+    "First parameter to initCustomEvent should be mandatory.": "function did not throw"
+  },
+  "dom/events/Event-constructors.any.test.ts": {
+    "Untitled 1": "function did not throw",
+    "Untitled 2": "function did not throw"
+  },
+  "dom/events/Event-defaultPrevented-after-dispatch.test.ts": {
+    "Default prevention via preventDefault": "expected Element <input#target> but got Element <html>",
+    "Default prevention via returnValue": "expected Element <input#target> but got Element <html>"
+  },
+  "dom/events/Event-dispatch-bubbles-false.test.ts": {
+    "In window.document with click event": "targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>",
+    "In window.document with load event": "targets: lengths differ, expected [DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>, Element <tbody#table-bod",
+    "In window.document.cloneNode(true)": "targets: lengths differ, expected [DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>, Element <tbody#table-bod",
+    "In new Document()": "targets: lengths differ, expected [DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>, Element <tbody#table-bod",
+    "In DOMImplementation.createHTMLDocument()": "targets: lengths differ, expected [DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>, Element <tbody#table-bod"
+  },
+  "dom/events/Event-dispatch-bubbles-true.test.ts": {
+    "In window.document with click event": "targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>",
+    "In window.document with load event": "phases: expected 1 but got 2 at index 1",
+    "In window.document.cloneNode(true)": "phases: expected 1 but got 2 at index 1",
+    "In new Document()": "phases: expected 1 but got 2 at index 1",
+    "In DOMImplementation.createHTMLDocument()": "phases: expected 1 but got 2 at index 1"
+  },
+  "dom/events/Event-dispatch-handlers-changed.test.ts": {
+    "Dispatch additional events inside an event listener": "actual_targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table"
+  },
+  "dom/events/Event-dispatch-multiple-cancelBubble.test.ts": {
+    "Multiple dispatchEvent() and cancelBubble": "lengths differ, expected [DocumentImpl \"#document\", object \"[object Window]\"] got [DocumentImpl \"#document\"]"
+  },
+  "dom/events/Event-dispatch-multiple-stopPropagation.test.ts": {
+    "Multiple dispatchEvent() and stopPropagation()": "lengths differ, expected [DocumentImpl \"#document\", object \"[object Window]\"] got [DocumentImpl \"#document\"]"
+  },
+  "dom/events/Event-dispatch-omitted-capture.test.ts": {
+    "EventTarget.addEventListener with the capture argument omitted": "targets: lengths differ, expected [Element <td#target>, Element <tr#parent>, Element <tbody#table-body>, Element <table#table>, Element <bod"
+  },
+  "dom/events/Event-dispatch-reenter.test.ts": {
+    "Dispatch additional events inside an event listener": "actual_targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table"
+  },
+  "dom/events/Event-dispatch-target-moved.test.ts": {
+    "Event propagation path when an element in it is moved within the DOM": "targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>"
+  },
+  "dom/events/Event-dispatch-target-removed.test.ts": {
+    "Event propagation path when an element in it is removed from the DOM": "targets: lengths differ, expected [object \"[object Window]\", DocumentImpl \"#document\", Element <html>, Element <body>, Element <table#table>"
+  },
+  "dom/events/Event-dispatch-throwing.test.ts": {
+    "Throwing in event listener with a single listeners": "expected 1 but got 0",
+    "Throwing in event listener with multiple listeners": "expected 1 but got 0"
+  },
+  "dom/events/event-global-event-targets.test.ts": {
+    "window.event is set when dispatching on EventTarget": "window.event is set during dispatch: expected Event \"test\" but got undefined",
+    "window.event is set when dispatching on AbortSignal": "window.event is set during dispatch: expected Event \"test\" but got undefined",
+    "window.event is set when dispatching on FileReader": "FileReader is not defined",
+    "window.event is set when dispatching on Performance": "The \"event\" argument must be an instance of Event. Received an instance of EventImpl",
+    "An event target's _document property does not affect window.event": "expected Event \"test\" but got undefined"
+  },
+  "dom/events/event-global-replaceable.test.ts": {
+    "Setting window.event replaces it": "expected \"foo\" but got undefined",
+    "Dispatching does not affect window.event after it's been replaced": "Still set before dispatch: expected \"foo\" but got undefined"
+  },
+  "dom/events/event-global-set-before-handleEvent-lookup.window.test.ts": {
+    "window.event is set before 'handleEvent' lookup": "expected Event \"foo\" but got undefined"
+  },
+  "dom/events/event-global.test.ts": {
+    "event exists on window, which is initially set to undefined": "expected own property event",
+    "window.event is only defined during dispatch": "window.event set to current event during dispatch: expected Event \"click\" but got undefined",
+    "window.event is undefined if the target is in a shadow tree (event dispatched outside shadow tree)": "expected Event \"test\" but got undefined",
+    "window.event is undefined if the target is in a shadow tree (event dispatched inside shadow tree)": "expected Event \"test\" but got undefined",
+    "window.event is undefined inside window.onerror if the target is in a shadow tree (ErrorEvent dispatched inside shadow tree)": "ErrorEvent is not defined",
+    "window.event is set to the current event during dispatch": "Cannot read properties of undefined (reading 'type')",
+    "window.event is set to the current event, which is the event passed to dispatch": "expected undefined but got Event \"click\"",
+    "window.event is set to the current event, which is the event passed to dispatch (2)": "XMLHttpRequest is not defined"
+  },
+  "dom/events/Event-init-while-dispatching.test.ts": {
+    "Calling initKeyboardEvent while dispatching.": "KeyboardEvent is not defined",
+    "Calling initMouseEvent while dispatching.": "MouseEvent is not defined",
+    "Calling initUIEvent while dispatching.": "UIEvent is not defined"
+  },
+  "dom/events/Event-initEvent.test.ts": {
+    "First parameter to initEvent should be mandatory.": "function did not throw"
+  },
+  "dom/events/Event-isTrusted.any.test.ts": {
+    "Untitled": "got disallowed value undefined"
+  },
+  "dom/events/Event-stopPropagation-cancel-bubbling.test.ts": {
+    "Untitled": "MouseEvent is not defined"
+  },
+  "dom/events/Event-timestamp-safe-resolution.test.ts": {
+    "Event timestamp should not have a resolution better than 5 microseconds": "MouseEvent is not defined"
+  },
+  "dom/events/EventListener-handleEvent-not-callable-after-caught-exception.test.ts": {
+    "reports a TypeError when the handleEvent getter caught an exception before returning a non-callable value": "exactly one error should be reported: expected 1 but got 0",
+    "reports a TypeError when a previous listener caught an exception": "exactly one error should be reported: expected 1 but got 0"
+  },
+  "dom/events/EventListener-handleEvent.test.ts": {
+    "calls `handleEvent` method of `EventListener`": "expected { handleEvent: [Function: handleEvent] } but got Element <div>",
+    "performs `Get` every time event is dispatched": "expected 0 but got 1",
+    "doesn't call `handleEvent` method on callable `EventListener`": "expected 1 but got 0",
+    "throws if `handleEvent` is falsy and not callable": "Timed out waiting for error",
+    "throws if `handleEvent` is thruthy and not callable": "Timed out waiting for error"
+  },
+  "dom/events/EventListenerOptions-capture.test.ts": {
+    "Capture boolean should be honored correctly": "Cannot read properties of null (reading 'capture')",
+    "Equivalence of option values": "equivalence of options {\"capture\":true} and {\"dummy\":false,\"capture\":1}: expected true but got false"
+  },
+  "dom/events/EventTarget-dispatchEvent.test.ts": {
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (BeforeUnloadEvent).": "The operation is not supported. Event constructor not found for interface BeforeUnloadEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (CompositionEvent).": "The operation is not supported. Event constructor not found for interface CompositionEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (DeviceMotionEvent).": "The operation is not supported. Event constructor not found for interface DeviceMotionEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (DeviceOrientationEvent).": "The operation is not supported. Event constructor not found for interface DeviceOrientationEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (DragEvent).": "The operation is not supported. Event constructor not found for interface DragEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (FocusEvent).": "The operation is not supported. Event constructor not found for interface FocusEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (HashChangeEvent).": "The operation is not supported. Event constructor not found for interface HashChangeEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (HTMLEvents).": "The operation is not supported. Event constructor not found for interface HTMLEvents.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (KeyboardEvent).": "The operation is not supported. Event constructor not found for interface KeyboardEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (MessageEvent).": "The operation is not supported. Event constructor not found for interface MessageEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (MouseEvent).": "The operation is not supported. Event constructor not found for interface MouseEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (MouseEvents).": "The operation is not supported. Event constructor not found for interface MouseEvents.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (StorageEvent).": "The operation is not supported. Event constructor not found for interface StorageEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (SVGEvents).": "The operation is not supported. Event constructor not found for interface SVGEvents.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (TextEvent).": "The operation is not supported. Event constructor not found for interface TextEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (UIEvent).": "The operation is not supported. Event constructor not found for interface UIEvent.",
+    "If the event's initialized flag is not set, an InvalidStateError must be thrown (UIEvents).": "The operation is not supported. Event constructor not found for interface UIEvents."
+  },
+  "dom/events/EventTarget-this-of-listener.test.ts": {
+    "addEventListener should not require handleEvent to be defined on object listeners": "expected 5 but got 0",
+    "handleEvent properties added to a function before addEventListener are not reached": "expected 5 but got 0"
+  },
+  "dom/events/EventTarget-window-constructor.test.ts": {
+    "Modifying window.constructor does not affect event dispatch": "expected Element <body> but got undefined"
+  },
+  "dom/events/non-cancelable-when-passive/synthetic-events-cancelable.test.ts": {
+    "Synthetic wheel event with interface WheelEvent is not cancelable": "WheelEvent should be supported: feature not implemented",
+    "Synthetic mousewheel event with interface WheelEvent is not cancelable": "WheelEvent should be supported: feature not implemented",
+    "Synthetic touchstart event with interface TouchEvent is not cancelable": "TouchEvent should be supported: feature not implemented",
+    "Synthetic touchmove event with interface TouchEvent is not cancelable": "TouchEvent should be supported: feature not implemented",
+    "Synthetic touchend event with interface TouchEvent is not cancelable": "TouchEvent should be supported: feature not implemented",
+    "Synthetic touchcancel event with interface TouchEvent is not cancelable": "TouchEvent should be supported: feature not implemented"
+  },
+  "dom/events/passive-by-default-non-node.test.ts": {
+    "wheel listeners on Performance are not passive by default": "The \"event\" argument must be an instance of Event. Received an instance of EventImpl"
+  },
+  "dom/events/passive-by-default.test.ts": {
+    "touchstart listener is passive by default for WindowImpl": "defaultPrevented: expected false but got true",
+    "touchstart listener is passive with {passive:undefined} for WindowImpl": "defaultPrevented: expected false but got true",
+    "touchstart listener is passive by default for DocumentImpl": "defaultPrevented: expected false but got true",
+    "touchstart listener is passive with {passive:undefined} for DocumentImpl": "defaultPrevented: expected false but got true",
+    "touchstart listener is passive by default for ElementImpl": "defaultPrevented: expected false but got true",
+    "touchstart listener is passive with {passive:undefined} for ElementImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive by default for WindowImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive with {passive:undefined} for WindowImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive by default for DocumentImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive with {passive:undefined} for DocumentImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive by default for ElementImpl": "defaultPrevented: expected false but got true",
+    "touchmove listener is passive with {passive:undefined} for ElementImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive by default for WindowImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive with {passive:undefined} for WindowImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive by default for DocumentImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive with {passive:undefined} for DocumentImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive by default for ElementImpl": "defaultPrevented: expected false but got true",
+    "wheel listener is passive with {passive:undefined} for ElementImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive by default for WindowImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive with {passive:undefined} for WindowImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive by default for DocumentImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive with {passive:undefined} for DocumentImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive by default for ElementImpl": "defaultPrevented: expected false but got true",
+    "mousewheel listener is passive with {passive:undefined} for ElementImpl": "defaultPrevented: expected false but got true"
+  },
+  "dom/events/relatedTarget.window.test.ts": {
+    "Reset if target pointed to a shadow tree": "XMLHttpRequest is not defined",
+    "Retarget a shadow-tree relatedTarget": "XMLHttpRequest is not defined",
+    "Reset if target pointed to a shadow tree pre-dispatch": "FocusEvent is not defined",
+    "Retarget a shadow-tree relatedTarget, part 2": "FocusEvent is not defined",
+    "Reset targets on early return": "FocusEvent is not defined",
+    "Reset targets before activation behavior": "MouseEvent is not defined"
+  },
+  "dom/events/window-event-restored-after-throwing-onerror.test.ts": {
+    "window.event is restored after a throwing window.onerror handler": "window.event is the outer event before the nested dispatch: expected Event \"outer\" but got undefined"
+  },
   "dom/lists/DOMTokenList-coverage-for-attributes.test.ts": {
     "a.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
     "area.relList in http://www.w3.org/1999/xhtml namespace should be DOMTokenList.": "HTML-only attribute",
