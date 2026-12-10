@@ -7,7 +7,8 @@ import {
   create_documentType, create_xmlDocument, create_document, create_text,
   namespace_isValidDoctypeName, document_internalCreateElementNS, element_createAnElement
 } from "../algorithm"
-import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
+import { idl_defineConst, idl_nullableString } from "../algorithm/WebIDLAlgorithm"
+import { Guard } from "../util"
 import { InvalidCharacterError } from "./DOMException"
 
 /**
@@ -48,6 +49,13 @@ export class DOMImplementationImpl implements DOMImplementation {
   /** @inheritdoc */
   createDocument(namespace: string | null, qualifiedName: string,
     doctype: DocumentType | null = null): XMLDocument {
+    // WebIDL: qualifiedName is a required [LegacyNullToEmptyString] DOMString
+    // and doctype a nullable DocumentType
+    if (arguments.length < 2) throw new TypeError("2 arguments required.")
+    namespace = idl_nullableString(namespace)
+    qualifiedName = qualifiedName === null ? "" : String(qualifiedName)
+    if (doctype !== null && doctype !== undefined && !Guard.isDocumentTypeNode(doctype))
+      throw new TypeError("doctype is not a DocumentType.")
     /**
      * 1. Let document be a new XMLDocument.
      */
@@ -60,7 +68,7 @@ export class DOMImplementationImpl implements DOMImplementation {
      * namespace, qualifiedName, and an empty dictionary.
      */
     let element: Element | null = null
-    if (qualifiedName) {
+    if (qualifiedName !== "") {
       element = document_internalCreateElementNS(document,
         namespace, qualifiedName)
     }

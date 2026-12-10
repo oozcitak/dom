@@ -23,6 +23,8 @@ export function pi_parsePseudoAttributes(data: string): [string, string][] | nul
    * PseudoAttValue ::= ('"' ([^"<&] | CharRef | PredefEntityRef)* '"' |
    * "'" ([^'<&] | CharRef | PredefEntityRef)* "'")
    */
+  // every character must match the XML Char production
+  if (!xml_isLegalChar(data)) return null
   const result: [string, string][] = []
   const att = /([^\s=]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"<]*)"|'([^'<]*)')/y
   const ws = /[ \t\r\n]+/y
@@ -39,7 +41,8 @@ export function pi_parsePseudoAttributes(data: string): [string, string][] | nul
     }
     att.lastIndex = pos
     const match = att.exec(data)
-    if (match === null || !xml_isName(match[1])) return null
+    // a name may not appear twice
+    if (match === null || !xml_isName(match[1]) || result.some(([name]) => name === match[1])) return null
     const value = pi_decodeValue(match[2] ?? match[3])
     if (value === null) return null
     result.push([match[1], value])

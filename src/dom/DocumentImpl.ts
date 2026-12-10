@@ -11,7 +11,7 @@ import {
 import { NodeImpl } from "./NodeImpl"
 import { Guard } from "../util"
 import { isString } from "@oozcitak/util"
-import { namespace as infraNamespace } from "@oozcitak/infra"
+import { namespace as infraNamespace, string as infraString } from "@oozcitak/infra"
 import { urlSerializer } from "@oozcitak/url/lib/URLAlgorithm"
 import {
   create_domImplementation, create_documentFragment, create_text,
@@ -22,7 +22,7 @@ import {
   namespace_isValidElementLocalName, namespace_isValidAttributeLocalName,
   element_createAnElement, document_internalCreateElementNS, document_adopt,
   node_listOfElementsWithQualifiedName, node_listOfElementsWithNamespace,
-  node_listOfElementsWithClassNames, node_clone
+  node_listOfElementsWithClassNames, node_clone, idl_nullableString
 } from "../algorithm"
 import { idl_defineConst } from "../algorithm/WebIDLAlgorithm"
 
@@ -175,6 +175,7 @@ export class DocumentImpl extends NodeImpl implements Document {
 
   /** @inheritdoc */
   createElement(localName: string, options?: string | { is: string }): Element {
+    localName = String(localName)
     /**
      * 1. If localName does not match the Name production, then throw an
      * "InvalidCharacterError" DOMException.
@@ -194,7 +195,7 @@ export class DocumentImpl extends NodeImpl implements Document {
     if (!namespace_isValidElementLocalName(localName))
       throw new InvalidCharacterError()
 
-    if (this._type === "html") localName = localName.toLowerCase()
+    if (this._type === "html") localName = infraString.asciiLowercase(localName)
 
     let is: string | null = null
     if (options !== undefined) {
@@ -221,8 +222,8 @@ export class DocumentImpl extends NodeImpl implements Document {
      * invoked, must return the result of running the internal createElementNS
      * steps, given context object, namespace, qualifiedName, and options.
      */
-    return document_internalCreateElementNS(this, namespace,
-      qualifiedName, options)
+    return document_internalCreateElementNS(this, idl_nullableString(namespace),
+      String(qualifiedName), options)
   }
 
   /** @inheritdoc */
@@ -240,7 +241,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * The createTextNode(data) method, when invoked, must return a new Text
      * node with its data set to data and node document set to the context object.
      */
-    return create_text(this, data)
+    return create_text(this, String(data))
   }
 
   /** @inheritdoc */
@@ -268,11 +269,13 @@ export class DocumentImpl extends NodeImpl implements Document {
      * The createComment(data) method, when invoked, must return a new Comment
      * node with its data set to data and node document set to the context object.
      */
-    return create_comment(this, data)
+    return create_comment(this, String(data))
   }
 
   /** @inheritdoc */
   createProcessingInstruction(target: string, data: string): ProcessingInstruction {
+    target = String(target)
+    data = String(data)
     /**
      * 1. If target does not match the Name production, then throw an
      * "InvalidCharacterError" DOMException.
@@ -334,6 +337,7 @@ export class DocumentImpl extends NodeImpl implements Document {
 
   /** @inheritdoc */
   createAttribute(localName: string): Attr {
+    localName = String(localName)
     /**
      * 1. If localName does not match the Name production in XML, then throw
      * an "InvalidCharacterError" DOMException.
@@ -346,7 +350,7 @@ export class DocumentImpl extends NodeImpl implements Document {
       throw new InvalidCharacterError()
 
     if (this._type === "html") {
-      localName = localName.toLowerCase()
+      localName = infraString.asciiLowercase(localName)
     }
 
     const attr = create_attr(this, localName)
@@ -363,7 +367,7 @@ export class DocumentImpl extends NodeImpl implements Document {
      * is prefix, local name is localName, and node document is context object.
      */
     const [ns, prefix, localName] = namespace_validateAndExtract(
-      namespace, qualifiedName, "attribute")
+      idl_nullableString(namespace), String(qualifiedName), "attribute")
 
     const attr = create_attr(this, localName)
     attr._namespace = ns

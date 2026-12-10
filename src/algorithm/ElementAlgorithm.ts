@@ -1,6 +1,6 @@
 import { dom } from "../dom/DOMImpl"
 import { Attr, Element, Document, Node } from "../dom/interfaces"
-import { namespace as infraNamespace } from "@oozcitak/infra"
+import { namespace as infraNamespace, string as infraString } from "@oozcitak/infra"
 import { Guard } from "../util"
 import { SyntaxError, InUseAttributeError, NotSupportedError } from "../dom/DOMException"
 import {
@@ -194,7 +194,7 @@ export function element_getAnAttributeByName(qualifiedName: string, element: Ele
    * name is qualifiedName, and null otherwise.
    */
   if (element._namespace === infraNamespace.HTML && element._nodeDocument._type === "html") {
-    qualifiedName = qualifiedName.toLowerCase()
+    qualifiedName = infraString.asciiLowercase(qualifiedName)
   }
 
   return element._attributeList.find(
@@ -587,7 +587,7 @@ export function element_insertAdjacent(element: Element,
    * - Otherwise
    * Throw a "SyntaxError" DOMException.
    */
-  switch (where.toLowerCase()) {
+  switch (infraString.asciiLowercase(String(where))) {
     case 'beforebegin':
       if (element._parent === null) return null
       return mutation_preInsert(node, element._parent,

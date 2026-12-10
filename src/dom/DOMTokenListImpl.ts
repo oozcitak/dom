@@ -98,7 +98,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      * The contains(token) method, when invoked, must return true if context 
      * object’s token set[token] exists, and false otherwise.
      */
-    return this._tokenSet.has(token)
+    return this._tokenSet.has(String(token))
   }
 
   /** @inheritdoc */
@@ -112,6 +112,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      * 2. For each token in tokens, append token to context object’s token set.
      * 3. Run the update steps.
      */
+    tokens = tokens.map(String)
     for (const token of tokens) {
       if (token === '') {
         throw new SyntaxError("Cannot add an empty token.")
@@ -135,6 +136,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      * 2. For each token in tokens, remove token from context object’s token set.
      * 3. Run the update steps.
      */
+    tokens = tokens.map(String)
     for (const token of tokens) {
       if (token === '') {
         throw new SyntaxError("Cannot remove an empty token.")
@@ -154,6 +156,8 @@ export class DOMTokenListImpl implements DOMTokenList {
      * 2. If token contains any ASCII whitespace, then throw an 
      * "InvalidCharacterError" DOMException.
      */
+    token = String(token)
+    if (force !== undefined) force = !!force
     if (token === '') {
       throw new SyntaxError("Cannot toggle an empty token.")
     } else if (infraCodePoint.ASCIIWhiteSpace.test(token)) {
@@ -202,6 +206,8 @@ export class DOMTokenListImpl implements DOMTokenList {
      * 2. If either token or newToken contains any ASCII whitespace, then throw
      * an "InvalidCharacterError" DOMException.
      */
+    token = String(token)
+    newToken = String(newToken)
     if (token === '' || newToken === '') {
       throw new SyntaxError("Cannot replace an empty token.")
     } else if (infraCodePoint.ASCIIWhiteSpace.test(token) || infraCodePoint.ASCIIWhiteSpace.test(newToken)) {
@@ -230,7 +236,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      * 1. Let result be the return value of validation steps called with token.
      * 2. Return result.
      */
-    return tokenList_validationSteps(this, token)
+    return tokenList_validationSteps(this, String(token))
   }
 
   /** @inheritdoc */
@@ -248,7 +254,7 @@ export class DOMTokenListImpl implements DOMTokenList {
      * value.
      */
     element_setAnAttributeValue(this._element,
-      this._attribute._localName, value)
+      this._attribute._localName, String(value))
   }
 
   /**

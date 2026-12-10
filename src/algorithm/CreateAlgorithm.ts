@@ -22,7 +22,6 @@ import { CommentImpl } from "../dom/CommentImpl"
 import { ProcessingInstructionImpl } from "../dom/ProcessingInstructionImpl"
 import { HTMLCollectionImpl } from "../dom/HTMLCollectionImpl"
 import { NodeListImpl } from "../dom/NodeListImpl"
-import { NodeListStaticImpl } from "../dom/NodeListStaticImpl"
 import { NamedNodeMapImpl } from "../dom/NamedNodeMapImpl"
 import { RangeImpl } from "../dom/RangeImpl"
 import { NodeIteratorImpl } from "../dom/NodeIteratorImpl"
@@ -227,7 +226,7 @@ export function create_nodeList(root: Node): NodeList {
  * @param items - a list of items to initialize the list
  */
 export function create_nodeListStatic(root: Node, items: Node[]): NodeList {
-  return NodeListStaticImpl._create(root, items)
+  return NodeListImpl._create(root, items)
 }
 
 /**

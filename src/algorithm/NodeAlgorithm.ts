@@ -1,11 +1,13 @@
+import { XMLDocumentImpl } from "../dom/XMLDocumentImpl"
+import { idl_nullableString } from "./WebIDLAlgorithm"
 import { dom } from "../dom/DOMImpl"
 import {
   Attr, Element, Node, Document, HTMLCollection
 } from "../dom/interfaces"
 import { Guard } from "../util"
-import { namespace as infraNamespace } from "@oozcitak/infra"
+import { namespace as infraNamespace, string as infraString } from "@oozcitak/infra"
 import {
-  create_text, create_document, create_documentType, create_attr,
+  create_text, create_document, create_xmlDocument, create_documentType, create_attr,
   create_cdataSection, create_comment, create_processingInstruction,
   create_documentFragment, create_htmlCollection
 } from "./CreateAlgorithm"
@@ -90,7 +92,8 @@ export function node_clone(node: Node, document: Document | null = null,
      * - Any other node
      */
     if (Guard.isDocumentNode(node)) {
-      const doc = create_document()
+      // a copy implements the same interfaces as node
+      const doc = node instanceof XMLDocumentImpl ? create_xmlDocument() : create_document()
       doc._encoding = node._encoding
       doc._contentType = node._contentType
       doc._URL = node._URL
@@ -257,6 +260,7 @@ export function node_equals(a: Node, b: Node): boolean {
  */
 export function node_listOfElementsWithQualifiedName(qualifiedName: string, root: Node):
   HTMLCollection {
+  qualifiedName = String(qualifiedName)
 
   /** 
    * 1. If qualifiedName is "*" (U+002A), return a HTMLCollection rooted at
@@ -276,7 +280,7 @@ export function node_listOfElementsWithQualifiedName(qualifiedName: string, root
   } else if (root._nodeDocument._type === "html") {
     return create_htmlCollection(root, function (ele) {
       if (ele._namespace === infraNamespace.HTML &&
-        ele._qualifiedName === qualifiedName.toLowerCase()) {
+        ele._qualifiedName === infraString.asciiLowercase(qualifiedName)) {
         return true
       } else if (ele._namespace !== infraNamespace.HTML &&
         ele._qualifiedName === qualifiedName) {
@@ -304,6 +308,8 @@ export function node_listOfElementsWithQualifiedName(qualifiedName: string, root
  */
 export function node_listOfElementsWithNamespace(namespace: string | null,
   localName: string, root: Node): HTMLCollection {
+  namespace = idl_nullableString(namespace)
+  localName = String(localName)
   /**
    * 1. If namespace is the empty string, set it to null.
    * 2. If both namespace and localName are "*" (U+002A), return a 
@@ -348,6 +354,7 @@ export function node_listOfElementsWithNamespace(namespace: string | null,
  */
 export function node_listOfElementsWithClassNames(classNames: string, root: Node):
   HTMLCollection {
+  classNames = String(classNames)
 
   /**
    * 1. Let classes be the result of running the ordered set parser

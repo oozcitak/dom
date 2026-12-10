@@ -1,3 +1,4 @@
+import { string as infraString } from "@oozcitak/infra"
 import { dom } from "../dom/DOMImpl"
 import {
   EventPhase, PotentialEventTarget, EventPathItem, EventListenerEntry,
@@ -862,7 +863,7 @@ export function event_createLegacyEvent(eventInterface: string): Event {
    * "uievent" | UIEvent
    * "uievents" | UIEvent
    */
-  switch (eventInterface.toLowerCase()) {
+  switch (infraString.asciiLowercase(String(eventInterface))) {
     case "beforeunloadevent":
       break
     case "compositionevent":

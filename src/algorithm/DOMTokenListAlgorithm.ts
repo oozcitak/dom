@@ -1,3 +1,4 @@
+import { string as infraString } from "@oozcitak/infra"
 import { DOMTokenList } from "../dom/interfaces"
 import { orderedSet_serialize } from "./OrderedSetAlgorithm"
 import { dom_hasSupportedTokens, dom_getSupportedTokens } from "./DOMAlgorithm"
@@ -24,7 +25,7 @@ export function tokenList_validationSteps(tokenList: DOMTokenList,
   if (!dom_hasSupportedTokens(tokenList._attribute._localName)) {
     throw new TypeError(`There are no supported tokens defined for attribute name: '${tokenList._attribute._localName}'.`)
   }
-  return dom_getSupportedTokens(tokenList._attribute._localName).has(token.toLowerCase())
+  return dom_getSupportedTokens(tokenList._attribute._localName).has(infraString.asciiLowercase(token))
 }
 
 /**

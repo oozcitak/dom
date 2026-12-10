@@ -84,53 +84,6 @@
   "dom/nodes/attributes.test.ts": {
     "Toggling element with inline style should make inline style disappear": "expected false but got true"
   },
-  "dom/nodes/case.test.ts": {
-    "createElement Ä": "expected \"Ä\" but got \"ä\"",
-    "setAttribute Ä": "expected \"Ä\" but got \"ä\"",
-    "getElementsByTagName Ä": "expected Element <Ä> but got Element <ä> at index 0"
-  },
-  "dom/nodes/CharacterData-appendData.test.ts": {
-    "Text.appendData()": "function did not throw",
-    "Comment.appendData()": "function did not throw"
-  },
-  "dom/nodes/CharacterData-data.test.ts": {
-    "Text.data = null": "expected \"\" but got \"null\"",
-    "Comment.data = null": "expected \"\" but got \"null\""
-  },
-  "dom/nodes/CharacterData-deleteData.test.ts": {
-    "Text.deleteData() out of bounds": "function did not throw",
-    "Text.deleteData() with small negative count": "expected \"te\" but got \"teest\"",
-    "Text.deleteData() with large negative count": "expected \"tt\" but got \"ttest\"",
-    "Comment.deleteData() out of bounds": "function did not throw",
-    "Comment.deleteData() with small negative count": "expected \"te\" but got \"teest\"",
-    "Comment.deleteData() with large negative count": "expected \"tt\" but got \"ttest\""
-  },
-  "dom/nodes/CharacterData-insertData.test.ts": {
-    "Text.insertData() negative out of bounds": "function did not throw",
-    "Text.insertData() negative in bounds": "expected \"teXst\" but got \"Xtest\"",
-    "Comment.insertData() negative out of bounds": "function did not throw",
-    "Comment.insertData() negative in bounds": "expected \"teXst\" but got \"Xtest\""
-  },
-  "dom/nodes/CharacterData-replaceData.test.ts": {
-    "Text.replaceData() with invalid offset": "function did not throw",
-    "Text.replaceData() with negative clamped count": "expected \"teyo\" but got \"teyoest\"",
-    "Comment.replaceData() with invalid offset": "function did not throw",
-    "Comment.replaceData() with negative clamped count": "expected \"teyo\" but got \"teyoest\""
-  },
-  "dom/nodes/CharacterData-substringData.test.ts": {
-    "Text.substringData() with too few arguments": "function did not throw",
-    "Text.substringData() with invalid offset": "function did not throw",
-    "Text.substringData() with very large offset": "The index is not in the allowed range. Offset exceeds character data length. Offset: 4294967296, Length: 4, Node is #text.",
-    "Text.substringData() with negative offset": "expected \"s\" but got \"t\"",
-    "Text.substringData() with very large count": "expected \"s\" but got \"st\"",
-    "Text.substringData() with negative count": "expected \"test\" but got \"\"",
-    "Comment.substringData() with too few arguments": "function did not throw",
-    "Comment.substringData() with invalid offset": "function did not throw",
-    "Comment.substringData() with very large offset": "The index is not in the allowed range. Offset exceeds character data length. Offset: 4294967296, Length: 4, Node is #comment.",
-    "Comment.substringData() with negative offset": "expected \"s\" but got \"t\"",
-    "Comment.substringData() with very large count": "expected \"s\" but got \"st\"",
-    "Comment.substringData() with negative count": "expected \"test\" but got \"\""
-  },
   "dom/nodes/ChildNode-after.test.ts": {
     "Comment.after() without any argument.": "innerHTML (HTML-only)",
     "Comment.after() with null as an argument.": "Cannot read properties of null (reading '_nodeType')",
@@ -249,9 +202,6 @@
     "Text.replaceWith() on a parentless child with two elements as arguments.": "innerHTML (HTML-only)"
   },
   "dom/nodes/Comment-constructor.test.ts": {
-    "new Comment(): null": "expected \"null\" but got null",
-    "new Comment(): 42": "expected \"42\" but got 42",
-    "new Comment(): two arguments": "expected \"text\" but got { toString: [Function: toString] }",
     "new Comment() should get the correct ownerDocument across globals": "expected DocumentImpl \"#document\" but got DocumentImpl \"#document\""
   },
   "dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.test.ts": {
@@ -268,12 +218,6 @@
     "new Document(): metadata": "Document.location (HTML-only)",
     "new Document(): URL parsing": "HTMLAnchorElement is not defined"
   },
-  "dom/nodes/Document-createAttribute.test.ts": {
-    "HTML document.createAttribute(null)": "Cannot read properties of null (reading 'toLowerCase')",
-    "XML document.createAttribute(null)": "localName: expected \"null\" but got null",
-    "HTML document.createAttribute(undefined)": "Cannot read properties of undefined (reading 'toLowerCase')",
-    "XML document.createAttribute(undefined)": "localName: expected \"undefined\" but got undefined"
-  },
   "dom/nodes/Document-createCDATASection-xhtml.test.ts": {
     "createCDATASection(\"\\u000b\")": "The operation is not supported. ",
     "createCDATASection(\"a -- b\")": "The operation is not supported. ",
@@ -282,55 +226,10 @@
     "createCDATASection(null)": "The operation is not supported. ",
     "createCDATASection(undefined)": "The operation is not supported. "
   },
-  "dom/nodes/Document-createComment.test.ts": {
-    "createComment(null)": "data: expected \"null\" but got null",
-    "createComment(undefined)": "data: expected \"undefined\" but got \"\""
-  },
   "dom/nodes/Document-createElement-namespace.test.ts": {
     "Created element's namespace in created HTML document by DOMParser ('text/html')": "HTML parser not implemented."
   },
-  "dom/nodes/Document-createElement.test.ts": {
-    "createElement(undefined) in HTML document": "Cannot read properties of undefined (reading 'toLowerCase')",
-    "createElement(undefined) in XML document": "localName: expected \"undefined\" but got undefined",
-    "createElement(undefined) in XHTML document": "localName: expected \"undefined\" but got undefined",
-    "createElement(null) in HTML document": "Cannot read properties of null (reading 'toLowerCase')",
-    "createElement(null) in XML document": "localName: expected \"null\" but got null",
-    "createElement(null) in XHTML document": "localName: expected \"null\" but got null",
-    "createElement(\"marK\") in HTML document": "localName: expected \"marK\" but got \"mark\"",
-    "createElement(\"İnput\") in HTML document": "localName: expected \"İnput\" but got \"i̇nput\"",
-    "createElement(\"ınput\") in HTML document": "tagName: expected \"ıNPUT\" but got \"INPUT\""
-  },
   "dom/nodes/Document-createElementNS.test.ts": {
-    "createElementNS test in HTML document: null,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: null,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: null,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: null,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in XML document: null,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in XHTML document: null,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in HTML document: \"\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: undefined,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: undefined,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: undefined,null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: undefined,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in XML document: undefined,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in XHTML document: undefined,undefined,null": "Cannot read properties of undefined (reading 'indexOf')",
-    "createElementNS test in HTML document: \"http://example.com/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"http://example.com/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"http://example.com/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: \"/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"/\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"": "expected DOMException NamespaceError but got TypeError: Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"": "expected DOMException NamespaceError but got TypeError: Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"": "expected DOMException NamespaceError but got TypeError: Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in HTML document: \"foo:\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XML document: \"foo:\",null,null": "Cannot read properties of null (reading 'indexOf')",
-    "createElementNS test in XHTML document: \"foo:\",null,null": "Cannot read properties of null (reading 'indexOf')",
     "Lower-case HTML element without a prefix": "HTMLElement is not defined",
     "Lower-case HTML element with a prefix": "HTMLElement is not defined",
     "Lower-case non-HTML element without a prefix": "HTMLElement is not defined",
@@ -453,31 +352,13 @@
     "TOUCHEVENT should be an alias for TouchEvent.": "'expose legacy touch event APIs': feature not implemented",
     "createEvent('TOUCHEVENT') should be initialized correctly.": "'expose legacy touch event APIs': feature not implemented"
   },
-  "dom/nodes/Document-createProcessingInstruction-xhtml.test.ts": {
-    "Should throw an INVALID_CHARACTER_ERR for target \"\" and data \"x\".": "function did not throw",
-    "Should throw an INVALID_CHARACTER_ERR for target 0 and data \"x\".": "function did not throw"
-  },
-  "dom/nodes/Document-createProcessingInstruction.test.ts": {
-    "Should throw an INVALID_CHARACTER_ERR for target \"\" and data \"x\".": "function did not throw",
-    "Should throw an INVALID_CHARACTER_ERR for target 0 and data \"x\".": "function did not throw"
-  },
-  "dom/nodes/Document-createTextNode.test.ts": {
-    "createTextNode(null)": "data: expected \"null\" but got null",
-    "createTextNode(undefined)": "data: expected \"undefined\" but got \"\""
-  },
   "dom/nodes/Document-getElementById.test.ts": {
-    "Calling document.getElementById with a null argument.": "expected Element <div#null> but got null",
-    "Calling document.getElementById with an undefined argument.": "expected Element <div#undefined> but got Element <html>",
     "on static page": "HTMLDivElement is not defined",
     "Document.getElementById with a script-inserted element": "HTMLDivElement is not defined",
     "add id attribute via innerHTML": "Cannot read properties of null (reading 'tagName')",
     "remove id attribute via innerHTML": "should be null.: expected null but got Element <div#test9>",
     "add id attribute via outerHTML": "should not be null: got disallowed value null",
     "remove id attribute via outerHTML": "should be null.: expected null but got Element <div#test11>"
-  },
-  "dom/nodes/Document-getElementsByTagName.test.ts": {
-    "Element in HTML namespace, no prefix, non-ascii characters in name": "expected \"aÇ\" but got \"aç\"",
-    "Element in HTML namespace, prefix, non-ascii characters in name": "All uppercase input: lengths differ, expected [Element <aÇ>] got []"
   },
   "dom/nodes/DocumentFragment-getElementById.test.ts": {
     "It must return the first element when there are matches, using a template": "Cannot read properties of null (reading 'content')"
@@ -487,7 +368,6 @@
   },
   "dom/nodes/DOMImplementation-createDocument.test.ts": {
     "createDocument test: metadata for null,null,null": "Document.location (HTML-only)",
-    "createDocument test: null,undefined,null,null": "got disallowed value null",
     "createDocument test: metadata for null,undefined,null": "Document.location (HTML-only)",
     "createDocument test: metadata for null,\"foo\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for null,\"f1oo\",null": "Document.location (HTML-only)",
@@ -504,7 +384,6 @@
     "createDocument test: metadata for null,\"xmlfoo\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for \"\",null,null": "Document.location (HTML-only)",
     "createDocument test: metadata for undefined,null,null": "Document.location (HTML-only)",
-    "createDocument test: undefined,undefined,null,null": "got disallowed value null",
     "createDocument test: metadata for undefined,undefined,null": "Document.location (HTML-only)",
     "createDocument test: metadata for undefined,\"foo\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for undefined,\"f1oo\",null": "Document.location (HTML-only)",
@@ -569,10 +448,8 @@
     "createDocument test: metadata for \"foo:\",\"xml\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for \"foo:\",\"xmlfoo\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for \"foo:\",\"xmlfoo:bar\",null": "Document.location (HTML-only)",
-    "createDocument test: null,null,false,function TypeError() { [native code] }": "function did not throw",
     "createDocument test: metadata for null,\"\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for undefined,null,undefined": "Document.location (HTML-only)",
-    "createDocument test: undefined,undefined,undefined,null": "got disallowed value null",
     "createDocument test: metadata for undefined,undefined,undefined": "Document.location (HTML-only)",
     "createDocument test: metadata for undefined,\"\",undefined": "Document.location (HTML-only)",
     "createDocument test: metadata for \"http://example.com/\",null,null": "Document.location (HTML-only)",
@@ -598,8 +475,7 @@
     "createDocument test: metadata for \"http://www.w3.org/1998/Math/MathML\",\"\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for null,\"html\",null": "Document.location (HTML-only)",
     "createDocument test: metadata for null,\"svg\",null": "Document.location (HTML-only)",
-    "createDocument test: metadata for null,\"math\",null": "Document.location (HTML-only)",
-    "createDocument with missing arguments": "createDocument() should throw: function did not throw"
+    "createDocument test: metadata for null,\"math\",null": "Document.location (HTML-only)"
   },
   "dom/nodes/DOMImplementation-createHTMLDocument.test.ts": {
     "createHTMLDocument test 0: \"\",\"\",\"\"": "HTMLHtmlElement is not defined",
@@ -613,103 +489,6 @@
     "Missing title argument": "HTMLHtmlElement is not defined",
     "createHTMLDocument(): URL parsing": "expected \"http://example.org/?%C3%A4\" but got \"http://example.org/?ä\"",
     "createHTMLDocument(): document location getter is null": "Document.location (HTML-only)"
-  },
-  "dom/nodes/Element-classlist.test.ts": {
-    "Assigning to classList (HTML node)": "Cannot set property classList of #<ElementImpl> which has only a getter",
-    "classList.contains(null) when set to \"null undefined\" (HTML node)": "classList.contains(\"null\"): expected true but got false",
-    "classList.contains(undefined) when set to \"null undefined\" (HTML node)": "classList.contains(\"undefined\"): expected true but got false",
-    "classList.add(null) with attribute value null (HTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(null, true) with attribute value null (HTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.add(undefined) with attribute value null (HTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.toggle(undefined, true) with attribute value null (HTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.remove(null) with attribute value \"null\" (HTML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.toggle(null, false) with attribute value \"null\" (HTML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.remove(undefined) with attribute value \"undefined\" (HTML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(undefined, false) with attribute value \"undefined\" (HTML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(null) with attribute value \"null\" (HTML node)": "wrong return value: expected false but got true",
-    "classList.toggle(null) with attribute value \"\" (HTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(undefined) with attribute value \"undefined\" (HTML node)": "wrong return value: expected false but got true",
-    "classList.toggle(undefined) with attribute value \"\" (HTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.replace(null, \"b\") with attribute value \"a null\" (HTML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", null) with attribute value \"a b\" (HTML node)": "wrong class after modification: expected \"null b\" but got \" b\"",
-    "classList.replace(undefined, \"b\") with attribute value \"a undefined\" (HTML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", undefined) with attribute value \"a b\" (HTML node)": "wrong class after modification: expected \"undefined b\" but got \" b\"",
-    "Assigning to classList (XHTML node)": "Cannot set property classList of #<ElementImpl> which has only a getter",
-    "classList.contains(null) when set to \"null undefined\" (XHTML node)": "classList.contains(\"null\"): expected true but got false",
-    "classList.contains(undefined) when set to \"null undefined\" (XHTML node)": "classList.contains(\"undefined\"): expected true but got false",
-    "classList.add(null) with attribute value null (XHTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(null, true) with attribute value null (XHTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.add(undefined) with attribute value null (XHTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.toggle(undefined, true) with attribute value null (XHTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.remove(null) with attribute value \"null\" (XHTML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.toggle(null, false) with attribute value \"null\" (XHTML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.remove(undefined) with attribute value \"undefined\" (XHTML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(undefined, false) with attribute value \"undefined\" (XHTML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(null) with attribute value \"null\" (XHTML node)": "wrong return value: expected false but got true",
-    "classList.toggle(null) with attribute value \"\" (XHTML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(undefined) with attribute value \"undefined\" (XHTML node)": "wrong return value: expected false but got true",
-    "classList.toggle(undefined) with attribute value \"\" (XHTML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.replace(null, \"b\") with attribute value \"a null\" (XHTML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", null) with attribute value \"a b\" (XHTML node)": "wrong class after modification: expected \"null b\" but got \" b\"",
-    "classList.replace(undefined, \"b\") with attribute value \"a undefined\" (XHTML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", undefined) with attribute value \"a b\" (XHTML node)": "wrong class after modification: expected \"undefined b\" but got \" b\"",
-    "Assigning to classList (MathML node)": "Cannot set property classList of #<ElementImpl> which has only a getter",
-    "classList.contains(null) when set to \"null undefined\" (MathML node)": "classList.contains(\"null\"): expected true but got false",
-    "classList.contains(undefined) when set to \"null undefined\" (MathML node)": "classList.contains(\"undefined\"): expected true but got false",
-    "classList.add(null) with attribute value null (MathML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(null, true) with attribute value null (MathML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.add(undefined) with attribute value null (MathML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.toggle(undefined, true) with attribute value null (MathML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.remove(null) with attribute value \"null\" (MathML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.toggle(null, false) with attribute value \"null\" (MathML node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.remove(undefined) with attribute value \"undefined\" (MathML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(undefined, false) with attribute value \"undefined\" (MathML node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(null) with attribute value \"null\" (MathML node)": "wrong return value: expected false but got true",
-    "classList.toggle(null) with attribute value \"\" (MathML node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(undefined) with attribute value \"undefined\" (MathML node)": "wrong return value: expected false but got true",
-    "classList.toggle(undefined) with attribute value \"\" (MathML node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.replace(null, \"b\") with attribute value \"a null\" (MathML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", null) with attribute value \"a b\" (MathML node)": "wrong class after modification: expected \"null b\" but got \" b\"",
-    "classList.replace(undefined, \"b\") with attribute value \"a undefined\" (MathML node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", undefined) with attribute value \"a b\" (MathML node)": "wrong class after modification: expected \"undefined b\" but got \" b\"",
-    "Assigning to classList (XML node with null namespace)": "Cannot set property classList of #<ElementImpl> which has only a getter",
-    "classList.contains(null) when set to \"null undefined\" (XML node with null namespace)": "classList.contains(\"null\"): expected true but got false",
-    "classList.contains(undefined) when set to \"null undefined\" (XML node with null namespace)": "classList.contains(\"undefined\"): expected true but got false",
-    "classList.add(null) with attribute value null (XML node with null namespace)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(null, true) with attribute value null (XML node with null namespace)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.add(undefined) with attribute value null (XML node with null namespace)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.toggle(undefined, true) with attribute value null (XML node with null namespace)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.remove(null) with attribute value \"null\" (XML node with null namespace)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.toggle(null, false) with attribute value \"null\" (XML node with null namespace)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.remove(undefined) with attribute value \"undefined\" (XML node with null namespace)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(undefined, false) with attribute value \"undefined\" (XML node with null namespace)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(null) with attribute value \"null\" (XML node with null namespace)": "wrong return value: expected false but got true",
-    "classList.toggle(null) with attribute value \"\" (XML node with null namespace)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(undefined) with attribute value \"undefined\" (XML node with null namespace)": "wrong return value: expected false but got true",
-    "classList.toggle(undefined) with attribute value \"\" (XML node with null namespace)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.replace(null, \"b\") with attribute value \"a null\" (XML node with null namespace)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", null) with attribute value \"a b\" (XML node with null namespace)": "wrong class after modification: expected \"null b\" but got \" b\"",
-    "classList.replace(undefined, \"b\") with attribute value \"a undefined\" (XML node with null namespace)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", undefined) with attribute value \"a b\" (XML node with null namespace)": "wrong class after modification: expected \"undefined b\" but got \" b\"",
-    "Assigning to classList (foo node)": "Cannot set property classList of #<ElementImpl> which has only a getter",
-    "classList.contains(null) when set to \"null undefined\" (foo node)": "classList.contains(\"null\"): expected true but got false",
-    "classList.contains(undefined) when set to \"null undefined\" (foo node)": "classList.contains(\"undefined\"): expected true but got false",
-    "classList.add(null) with attribute value null (foo node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(null, true) with attribute value null (foo node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.add(undefined) with attribute value null (foo node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.toggle(undefined, true) with attribute value null (foo node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.remove(null) with attribute value \"null\" (foo node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.toggle(null, false) with attribute value \"null\" (foo node)": "wrong class after modification: expected \"\" but got \"null\"",
-    "classList.remove(undefined) with attribute value \"undefined\" (foo node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(undefined, false) with attribute value \"undefined\" (foo node)": "wrong class after modification: expected \"\" but got \"undefined\"",
-    "classList.toggle(null) with attribute value \"null\" (foo node)": "wrong return value: expected false but got true",
-    "classList.toggle(null) with attribute value \"\" (foo node)": "wrong class after modification: expected \"null\" but got \"\"",
-    "classList.toggle(undefined) with attribute value \"undefined\" (foo node)": "wrong return value: expected false but got true",
-    "classList.toggle(undefined) with attribute value \"\" (foo node)": "wrong class after modification: expected \"undefined\" but got \"\"",
-    "classList.replace(null, \"b\") with attribute value \"a null\" (foo node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", null) with attribute value \"a b\" (foo node)": "wrong class after modification: expected \"null b\" but got \" b\"",
-    "classList.replace(undefined, \"b\") with attribute value \"a undefined\" (foo node)": "Should have a mutation exactly when replace() returns true: expected true but got false",
-    "classList.replace(\"a\", undefined) with attribute value \"a b\" (foo node)": "wrong class after modification: expected \"undefined b\" but got \" b\""
   },
   "dom/nodes/Element-closest.test.ts": {
     "Element.closest with context node 'test13' and selector 'div:not(.div1)'": "The string did not match the expected pattern. Invalid selector: div:not(.div1)",
@@ -734,10 +513,6 @@
   },
   "dom/nodes/Element-firstElementChild-entity.test.ts": {
     "Entity References": "expected true got false"
-  },
-  "dom/nodes/Element-getElementsByTagName.test.ts": {
-    "Element in HTML namespace, no prefix, non-ascii characters in name": "expected \"aÇ\" but got \"aç\"",
-    "Element in HTML namespace, prefix, non-ascii characters in name": "All uppercase input: lengths differ, expected [Element <aÇ>] got []"
   },
   "dom/nodes/Element-insertAdjacentElement.test.ts": {
     "Adding more than one child to document should cause a HierarchyRequestError exception": "Cannot set properties of undefined (setting 'visibility')"
@@ -1822,18 +1597,6 @@
   "dom/nodes/getElementsByClassName-14.test.ts": {
     "document.getElementsByClassName(): case-insensitive (quirks mode)": "lengths differ, expected [Element <html>, Element <body>] got [Element <html>]"
   },
-  "dom/nodes/getElementsByClassName-15.test.ts": {
-    "document.getElementsByClassName(array): \"a\\n\"": "lengths differ, expected [Element <html>, Element <body>] got []"
-  },
-  "dom/nodes/getElementsByClassName-16.test.ts": {
-    "document.getElementsByClassName(array): \"b\",\"a\"": "lengths differ, expected [Element <body>] got []"
-  },
-  "dom/nodes/getElementsByClassName-17.test.ts": {
-    "document.getElementsByClassName(array): \"b a\"": "lengths differ, expected [Element <body>] got []"
-  },
-  "dom/nodes/getElementsByClassName-18.test.ts": {
-    "element.getElementsByClassName(array): \"a\", \"b\"": "lengths differ, expected [Element <body>] got []"
-  },
   "dom/nodes/getElementsByClassName-20.test.ts": {
     "get elements in document then add element to collection": "Cannot read properties of undefined (reading '0')"
   },
@@ -1849,16 +1612,7 @@
   "dom/nodes/getElementsByClassName-whitespace-class-names.test.ts": {
     "Passing a LINE TABULATION to getElementsByClassName still finds the span": "Sanity check: the class name was retrieved and is a single character: expected 1 but got 0"
   },
-  "dom/nodes/insert-adjacent.test.ts": {
-    "invalid object argument insertAdjacentElement": "expected TypeError but got HierarchyRequestError: The operation would yield an incorrect node tree. A document type node can only be inserte"
-  },
-  "dom/nodes/live-collections-batched-mutations.window.test.ts": {
-    "children on Element instances remains live across batched mutations and supported access methods": "expected object \"[object HTMLCollection]\" but got object \"[object HTMLCollection]\"",
-    "childNodes on Node instances remains live across batched mutations and supported access methods": "expected Element <span> but got undefined"
-  },
   "dom/nodes/moveBefore/Node-moveBefore.test.ts": {
-    "Calling moveBefore with a non-Node first argument must throw TypeError.": "expected TypeError but got HierarchyRequestError: The operation would yield an incorrect node tree. The node to be moved must be in the same",
-    "Calling moveBefore with second argument missing, or other than Node, null, or undefined, must throw TypeError.": "expected TypeError but got HierarchyRequestError: The operation would yield an incorrect node tree. The node to be moved must be in the same",
     "moveBefore() with a non-{Element, CharacterData} throws a HierarchyRequestError": "expected true got false",
     "No custom element callbacks are run during disconnected moveBefore()": "customElements is not defined"
   },
@@ -1901,9 +1655,6 @@
     "A namespaced type attribute does not change an input's state": "expected \"text\" but got undefined",
     "A namespaced selected attribute does not change an option's selectedness": "Cannot read properties of undefined (reading '0')"
   },
-  "dom/nodes/Node-appendChild.test.ts": {
-    "WebIDL tests": "expected TypeError but got HierarchyRequestError: The operation would yield an incorrect node tree. Only document fragment, document type, e"
-  },
   "dom/nodes/Node-childNodes.test.ts": {
     "Iterator behavior of Node.childNodes": "expected function values() { [native code] } but got [Symbol.iterator](){return new ChildNodesIterator(this._root._firstChild)}"
   },
@@ -1920,9 +1671,6 @@
   "dom/nodes/Node-cloneNode-svg.test.ts": {
     "cloned <svg> should have the right properties": "expected \"http://www.w3.org/2000/svg\" but got \"http://www.w3.org/1999/xhtml\"",
     "cloned <use> should have the right properties": "expected \"http://www.w3.org/2000/svg\" but got \"http://www.w3.org/1999/xhtml\""
-  },
-  "dom/nodes/Node-cloneNode-XMLDocument.test.ts": {
-    "Created with createDocument": "expected class XMLDocumentImpl extends DocumentImpl{static{__name(this,\"XMLDocumentImpl\")}constructor(){super()}} but got class DocumentImpl"
   },
   "dom/nodes/Node-cloneNode.test.ts": {
     "createElement(a)": "HTMLAnchorElement is not supported: expected true got false",
@@ -2051,62 +1799,6 @@
     "node with children": "HTMLDivElement is not defined",
     "Node with custom prototype": "HTMLElement is not defined"
   },
-  "dom/nodes/Node-contains-xml.test.ts": {
-    "Should throw TypeError if the arguments are wrong.": "function did not throw"
-  },
-  "dom/nodes/Node-insertBefore.test.ts": {
-    "Calling insertBefore with a non-Node first argument must throw TypeError.": "expected TypeError but got HierarchyRequestError: The operation would yield an incorrect node tree. Only document fragment, document type, e",
-    "Calling insertBefore with second argument missing, or other than Node, null, or undefined, must throw TypeError.": "expected TypeError but got NotFoundError: The object can not be found here. The reference child node cannot be found under parent node. Chil"
-  },
-  "dom/nodes/Node-removeChild.test.ts": {
-    "Passing a value that is not a Node reference to removeChild should throw TypeError.": "expected TypeError but got NotFoundError: The object can not be found here. The child node cannot be found under parent node. Child node is "
-  },
-  "dom/nodes/Node-textContent.test.ts": {
-    "Element without children set to undefined": "expected null but got TextImpl \"#text\"",
-    "Element with empty text node as child set to undefined": "expected null but got TextImpl \"#text\"",
-    "Element with children set to undefined": "expected null but got TextImpl \"#text\"",
-    "Element with descendants set to undefined": "expected null but got TextImpl \"#text\"",
-    "DocumentFragment without children set to undefined": "expected null but got TextImpl \"#text\"",
-    "DocumentFragment with empty text node as child set to undefined": "expected null but got TextImpl \"#text\"",
-    "DocumentFragment with children set to undefined": "expected null but got TextImpl \"#text\"",
-    "DocumentFragment with descendants set to undefined": "expected null but got TextImpl \"#text\"",
-    "Element without children set to 42": "expected \"42\" but got 42",
-    "Element with empty text node as child set to 42": "expected \"42\" but got 42",
-    "Element with children set to 42": "expected \"42\" but got 42",
-    "Element with descendants set to 42": "expected \"42\" but got 42",
-    "DocumentFragment without children set to 42": "expected \"42\" but got 42",
-    "DocumentFragment with empty text node as child set to 42": "expected \"42\" but got 42",
-    "DocumentFragment with children set to 42": "expected \"42\" but got 42",
-    "DocumentFragment with descendants set to 42": "expected \"42\" but got 42"
-  },
-  "dom/nodes/NodeList-static-length-getter-tampered-2.test.ts": {
-    "NodeList (static collection) \"length\" getter tampered": "t.item is not a function"
-  },
-  "dom/nodes/NodeList-static-length-getter-tampered-3.test.ts": {
-    "NodeList (static collection) \"length\" getter tampered": "expected -1 but got 50"
-  },
-  "dom/nodes/NodeList-static-length-getter-tampered-indexOf-2.test.ts": {
-    "NodeList (static collection) \"length\" getter tampered (Array.prototype.indexOf)": "t.item is not a function"
-  },
-  "dom/nodes/NodeList-static-length-getter-tampered-indexOf-3.test.ts": {
-    "NodeList (static collection) \"length\" getter tampered (Array.prototype.indexOf)": "expected -1 but got 50"
-  },
-  "dom/nodes/ParentNode-append.test.ts": {
-    "Element.append() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "Element.append() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "Element.append() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.append() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.append() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "DocumentFragment.append() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')"
-  },
-  "dom/nodes/ParentNode-prepend.test.ts": {
-    "Element.prepend() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "Element.prepend() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "Element.prepend() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.prepend() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.prepend() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "DocumentFragment.prepend() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')"
-  },
   "dom/nodes/ParentNode-querySelector-All-multiple-not.test.ts": {
     ":not() with multiple selectors in the list": "The string did not match the expected pattern. Invalid selector: :not(svg, svg *)"
   },
@@ -2120,10 +1812,6 @@
     "querySelectorAll with :scope in document where element moved": "The string did not match the expected pattern. Invalid selector: :scope > child-bars"
   },
   "dom/nodes/ParentNode-querySelector-All-xht.test.ts": {
-    "Document.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "Detached Element.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "Fragment.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "In-document Element.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
     "Document.querySelectorAll null": "Cannot read properties of null (reading 'replace')",
     "Document.querySelectorAll undefined": "Cannot read properties of undefined (reading 'replace')",
     "Document.querySelector null": "Cannot read properties of null (reading 'replace')",
@@ -3568,10 +3256,6 @@
     "In-document Element.querySelector: Slotted selector (no matching closing paren): ::slotted(foo": "The string did not match the expected pattern. Invalid selector: ::slotted(foo"
   },
   "dom/nodes/ParentNode-querySelector-All.test.ts": {
-    "Document.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "Detached Element.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "Fragment.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
-    "In-document Element.querySelectorAll returns NodeList instance": "The result should be an instance of a NodeList: expected true got false",
     "Document.querySelectorAll null": "Cannot read properties of null (reading 'replace')",
     "Document.querySelectorAll undefined": "Cannot read properties of undefined (reading 'replace')",
     "Document.querySelector null": "Cannot read properties of null (reading 'replace')",
@@ -5217,12 +4901,6 @@
     "querySelectorAll must work with namespace attribute selectors on SVG": "The string did not match the expected pattern. Invalid selector: [*|href]"
   },
   "dom/nodes/ParentNode-replaceChildren.test.ts": {
-    "Element.replaceChildren() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "Element.replaceChildren() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "Element.replaceChildren() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.replaceChildren() with null as an argument, on a parent having no child.": "Cannot read properties of null (reading '_nodeType')",
-    "DocumentFragment.replaceChildren() with undefined as an argument, on a parent having no child.": "Cannot read properties of undefined (reading '_nodeType')",
-    "DocumentFragment.replaceChildren() with null as an argument, on a parent having a child.": "Cannot read properties of null (reading '_nodeType')",
     "There should be a MutationRecord for the node removed from another parent node.": "Cannot read properties of null (reading 'lastChild')",
     "There should be MutationRecords for the nodes removed from another parent node.": "Cannot read properties of null (reading 'lastChild')"
   },
@@ -5230,7 +4908,6 @@
     "Script post-connection steps run in a newly-connected shadow tree": "script runs when its shadow-including tree becomes connected: expected 1 but got 0"
   },
   "dom/nodes/processing-instruction-attributes-clone-and-range.test.ts": {
-    "Range extractContents() with start inside the processing instruction updates the attributes of both processing instructions (source: html-dom)": "Parent node is null.",
     "cloneNode() preserves processing instruction attributes (source: html-parser)": "Cannot read properties of null (reading 'cloneNode')",
     "Cloned processing instruction has an independent attribute list (source: html-parser)": "Cannot read properties of null (reading 'cloneNode')",
     "cloneNode() reflects attributes modified before cloning (source: html-parser)": "Cannot read properties of null (reading 'setAttribute')",
@@ -5264,59 +4941,9 @@
     "insertData() updates processing instruction attributes (source: html-parser)": "Cannot read properties of null (reading 'insertData')",
     "deleteData() updates processing instruction attributes (source: html-parser)": "Cannot read properties of null (reading 'deleteData')",
     "replaceData() updates processing instruction attributes (source: html-parser)": "Cannot read properties of null (reading 'replaceData')",
-    "CharacterData methods can make processing instruction data unparsable and parsable again (source: html-parser)": "Cannot read properties of null (reading 'deleteData')",
-    "Range extractContents() with start inside the processing instruction updates the attributes of both processing instructions (source: xml-dom)": "Parent node is null.",
-    "Range extractContents() with start inside the processing instruction updates the attributes of both processing instructions (source: xml-parser)": "Parent node is null."
+    "CharacterData methods can make processing instruction data unparsable and parsable again (source: html-parser)": "Cannot read properties of null (reading 'deleteData')"
   },
   "dom/nodes/processing-instruction-attributes.test.ts": {
-    "Malformed pseudo-attributes \"name=\\\"p\\\" name=\\\"q\\\"\" yield no attributes (source: html-dom)": "expected false got true",
-    "Invalid attribute value: \"\\u0000\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"a\\u0000b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u000b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\f\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u000e\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u001f\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\ud800\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\udfff\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"a\\ud800b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"\\udc00\\ud800\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"￾\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"￿\" (source: html-dom)": "function did not throw",
-    "Invalid attribute value: \"a￾b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"$\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"$foo\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a$b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a\\\"b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a'b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a<b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a&b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a?b\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"-\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"-foo\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \".\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \".foo\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"0\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"0foo\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"·\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"·a\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"̀a\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"‿a\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"ª\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"aª\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"º\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"aº\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"×\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a×\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"÷\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"a÷\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \";\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \" \" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"\\ud800\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"￾\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"￿\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"󰀀\" (source: html-dom)": "function did not throw",
-    "Invalid attribute name: \"􏿿\" (source: html-dom)": "function did not throw",
     "Processing instruction attribute parsing rejects unquoted attributes from html-parser": "Cannot read properties of null (reading 'hasAttributes')",
     "Malformed pseudo-attributes \"name=\\\"p\\\" name=\\\"q\\\"\" yield no attributes (source: html-parser)": "Cannot read properties of null (reading 'data')",
     "Malformed pseudo-attributes \"name=\\\"p\\\" junk\" yield no attributes (source: html-parser)": "Cannot read properties of null (reading 'data')",
@@ -5504,105 +5131,7 @@
     "Valid pseudo-attribute: \"a=\\\">\\\"\" (source: html-parser)": "Cannot read properties of null (reading 'data')",
     "Invalid pseudo-attribute: \"a=\\\"<\\\"\" (source: html-parser)": "Cannot read properties of null (reading 'data')",
     "Removing a non-existent PI attribute doesn't normalize data from html-parser": "Cannot read properties of null (reading 'data')",
-    "Malformed pseudo-attributes \"name=\\\"p\\\" name=\\\"q\\\"\" yield no attributes (source: xml-dom)": "expected false got true",
-    "Invalid attribute value: \"\\u0000\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"a\\u0000b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u000b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\f\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u000e\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\u001f\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\ud800\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\udfff\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"a\\ud800b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"\\udc00\\ud800\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"￾\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"￿\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute value: \"a￾b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"$\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"$foo\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a$b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a\\\"b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a'b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a<b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a&b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a?b\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"-\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"-foo\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \".\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \".foo\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"0\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"0foo\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"·\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"·a\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"̀a\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"‿a\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"ª\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"aª\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"º\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"aº\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"×\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a×\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"÷\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"a÷\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \";\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \" \" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"\\ud800\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"￾\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"￿\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"󰀀\" (source: xml-dom)": "function did not throw",
-    "Invalid attribute name: \"􏿿\" (source: xml-dom)": "function did not throw",
-    "Malformed pseudo-attributes \"name=\\\"p\\\" name=\\\"q\\\"\" yield no attributes (source: xml-parser)": "expected false got true",
-    "Invalid attribute value: \"\\u0000\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"a\\u0000b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\u000b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\f\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\u000e\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\u001f\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\ud800\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\udfff\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"a\\ud800b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"\\udc00\\ud800\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"￾\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"￿\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute value: \"a￾b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"$\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"$foo\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a$b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a\\\"b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a'b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a<b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a&b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a?b\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"-\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"-foo\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \".\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \".foo\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"0\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"0foo\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"·\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"·a\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"̀a\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"‿a\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"ª\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"aª\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"º\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"aº\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"×\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a×\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"÷\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"a÷\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \";\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \" \" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"\\ud800\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"￾\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"￿\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"󰀀\" (source: xml-parser)": "function did not throw",
-    "Invalid attribute name: \"􏿿\" (source: xml-parser)": "function did not throw",
-    "U+0000 NULL in processing instruction data is replaced with U+FFFD in HTML parser": "Cannot read properties of null (reading 'data')",
-    "U+0000 NULL in processing instruction data invalidates pseudo-attributes from html-dom": "expected false got true",
-    "U+0000 NULL in processing instruction data invalidates pseudo-attributes from xml-dom": "expected false got true"
+    "U+0000 NULL in processing instruction data is replaced with U+FFFD in HTML parser": "Cannot read properties of null (reading 'data')"
   },
   "dom/nodes/ProcessingInstruction-escapes-1.test.ts": {
     "ProcessingInstruction numeric escapes": "Cannot read properties of undefined (reading 'href')"
@@ -5628,20 +5157,12 @@
   "dom/nodes/rootNode.test.ts": {
     "getRootNode() must return context object's shadow-including root if options's composed is true, and context object's root otherwise": "Cannot read properties of null (reading 'getRootNode')"
   },
-  "dom/nodes/SameObject-collections.window.test.ts": {
-    "ParentNode.children is [SameObject] (on Document)": "expected object \"[object HTMLCollection]\" but got object \"[object HTMLCollection]\"",
-    "ParentNode.children is [SameObject] (on DocumentFragment)": "expected object \"[object HTMLCollection]\" but got object \"[object HTMLCollection]\"",
-    "ParentNode.children is [SameObject] (on Element)": "expected object \"[object HTMLCollection]\" but got object \"[object HTMLCollection]\""
-  },
   "dom/nodes/svg-template-querySelector.test.ts": {
     "querySelector works on template contents fragments with HTML elements (sanity check)": "Cannot read properties of null (reading 'content')",
     "querySelector works on template contents fragments with SVG elements": "Cannot read properties of null (reading 'content')",
     "querySelector works on template contents fragments with nested SVG elements": "Cannot read properties of null (reading 'content')"
   },
   "dom/nodes/Text-constructor.test.ts": {
-    "new Text(): null": "expected \"null\" but got null",
-    "new Text(): 42": "expected \"42\" but got 42",
-    "new Text(): two arguments": "expected \"text\" but got { toString: [Function: toString] }",
     "new Text() should get the correct ownerDocument across globals": "expected DocumentImpl \"#document\" but got DocumentImpl \"#document\""
   },
   "dom/ranges/Range-cloneContents-around-shadow.tentative.test.ts": {

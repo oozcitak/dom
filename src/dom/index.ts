@@ -29,7 +29,6 @@ import { NodeFilterImpl } from "./NodeFilterImpl"
 import { NodeImpl } from "./NodeImpl"
 import { NodeIteratorImpl } from "./NodeIteratorImpl"
 import { NodeListImpl } from "./NodeListImpl"
-import { NodeListStaticImpl } from "./NodeListStaticImpl"
 import { NonDocumentTypeChildNodeImpl } from "./NonDocumentTypeChildNodeImpl"
 import { NonElementParentNodeImpl } from "./NonElementParentNodeImpl"
 import { ParentNodeImpl } from "./ParentNodeImpl"
@@ -78,7 +77,7 @@ const classStrings: [{ prototype: object }, string][] = [
   [EventTargetImpl, "EventTarget"], [HTMLCollectionImpl, "HTMLCollection"],
   [MutationObserverImpl, "MutationObserver"], [MutationRecordImpl, "MutationRecord"],
   [NamedNodeMapImpl, "NamedNodeMap"], [NodeImpl, "Node"], [NodeIteratorImpl, "NodeIterator"],
-  [NodeListImpl, "NodeList"], [NodeListStaticImpl, "NodeList"],
+  [NodeListImpl, "NodeList"],
   [ProcessingInstructionImpl, "ProcessingInstruction"], [RangeImpl, "Range"],
   [ShadowRootImpl, "ShadowRoot"], [StaticRangeImpl, "StaticRange"], [TextImpl, "Text"],
   [TreeWalkerImpl, "TreeWalker"], [WindowImpl, "Window"], [XMLDocumentImpl, "XMLDocument"]
@@ -115,7 +114,6 @@ export {
   NodeImpl as Node,
   NodeIteratorImpl as NodeIterator,
   NodeListImpl as NodeList,
-  NodeListStaticImpl as NodeListStatic,
   ProcessingInstructionImpl as ProcessingInstruction,
   RangeImpl as Range,
   ShadowRootImpl as ShadowRoot,

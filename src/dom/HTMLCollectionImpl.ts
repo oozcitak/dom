@@ -107,11 +107,17 @@ export class HTMLCollectionImpl implements HTMLCollection {
   [Symbol.iterator](): Iterator<Element> {
     const root = this._root
     const filter = this._filter
-    let currentNode: Element | null = tree_getFirstDescendantNode(root, 
-      false, false, (e) => Guard.isElementNode(e) && filter(e)) as Element | null
+    // the first element is found on the first call, as the collection is live
+    let started = false
+    let currentNode: Element | null = null
 
     return {
       next(): IteratorResult<Element> {
+        if (!started) {
+          started = true
+          currentNode = tree_getFirstDescendantNode(root,
+            false, false, (e) => Guard.isElementNode(e) && filter(e)) as Element | null
+        }
         if (currentNode === null) {
           return { done: true, value: null }
         } else {

@@ -310,7 +310,7 @@ export function range_extract(range: AbstractRange): DocumentFragment {
      */
     let referenceNode = originalStartNode
     while (referenceNode._parent !== null &&
-      !tree_isAncestorOf(originalEndNode, referenceNode._parent)) {
+      !tree_isAncestorOf(originalEndNode, referenceNode._parent, true)) {
       referenceNode = referenceNode._parent
     }
     /* istanbul ignore next */

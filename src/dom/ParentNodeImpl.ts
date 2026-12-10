@@ -4,7 +4,7 @@ import {
   create_htmlCollection, create_nodeListStatic,
   parentNode_convertNodesIntoANode, selectors_scopeMatchASelectorsString,
   mutation_preInsert, mutation_append, mutation_ensurePreInsertionValidity,
-  mutation_replaceAll, mutation_move, tree_childNodes
+  mutation_replaceAll, mutation_move, tree_childNodes, idl_node
 } from "../algorithm"
 
 /**
@@ -20,8 +20,12 @@ export class ParentNodeImpl implements ParentNode {
      * The children attribute’s getter must return an HTMLCollection collection 
      * rooted at context object matching only element children.
      */
-    const node = Cast.asNode(this)
-    return create_htmlCollection(node, (ele) => ele._parent === node)
+    // WebIDL [SameObject]
+    const node = Cast.asNode(this) as Node & { _children?: HTMLCollection }
+    if (node._children === undefined) {
+      node._children = create_htmlCollection(node, (ele) => ele._parent === node)
+    }
+    return node._children
   }
 
   /** @inheritdoc */
@@ -124,6 +128,9 @@ export class ParentNodeImpl implements ParentNode {
      * sibling.
      * 3. Move node into this before referenceChild.
      */
+    if (arguments.length < 2) throw new TypeError("2 arguments required.")
+    node = idl_node(node)
+    child = idl_node(child, true)
     const referenceChild = child === node ? node._nextSibling : child
     mutation_move(node, Cast.asNode(this), referenceChild)
   }

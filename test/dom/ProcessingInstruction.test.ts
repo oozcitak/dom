@@ -75,12 +75,12 @@ $$.suite('ProcessingInstruction', () => {
     $$.throws(() => pi.setAttribute('a=b', 'x'))
   })
 
-  $$.test('setAttribute() keeps names the data parser would reject', () => {
+  $$.test('setAttribute() rejects names and values that are not XML', () => {
     const doc = $$.dom.createDocument(null, 'root')
     const pi = doc.createProcessingInstruction('t', '')
-    pi.setAttribute('1a', 'x')
-    $$.deepEqual(pi.getAttribute('1a'), 'x')
-    $$.deepEqual(pi.data, '1a="x"')
+    $$.throws(() => pi.setAttribute('1a', 'x'), /InvalidCharacterError/)
+    $$.throws(() => pi.setAttribute('a', '\u0000'), /InvalidCharacterError/)
+    $$.deepEqual(pi.data, '')
   })
 
   $$.test('toggleAttribute()', () => {
