@@ -3,10 +3,9 @@ import {
   EventListenerOptions, EventListenerEntry, EventHandlerEntry
 } from "./interfaces"
 import { InvalidStateError } from "./DOMException"
-import { Guard } from "../util"
 import {
   eventTarget_removeEventListener, eventTarget_flatten, eventTarget_flattenMore,
-  eventTarget_addEventListener, event_dispatch
+  eventTarget_addEventListener, eventTarget_defaultPassiveValue, event_dispatch
 } from "../algorithm"
 
 /**
@@ -32,7 +31,7 @@ export abstract class EventTargetImpl implements EventTarget {
   /** @inheritdoc */
   addEventListener(type: string,
     callback: EventListener | null | ((event: Event) => void),
-    options: AddEventListenerOptions | boolean = { passive: false, once: false, capture: false }): void {
+    options?: AddEventListenerOptions | boolean): void {
 
     /**
      * 1. Let capture, passive, once, and signal be the result of flattening
@@ -40,14 +39,10 @@ export abstract class EventTargetImpl implements EventTarget {
      */
     const [capture, passive, once, signal] = eventTarget_flattenMore(options)
 
-    // convert callback function to EventListener, return if null
-    let listenerCallback: EventListener
-    if (!callback) {
-      return
-    } else if (Guard.isEventListener(callback)) {
-      listenerCallback = callback
-    } else {
-      listenerCallback = { handleEvent: <((event: Event) => void)>callback }
+    // WebIDL: callback is a nullable callback interface, kept as given
+    if (callback === null || callback === undefined) return
+    if (typeof callback !== "object" && typeof callback !== "function") {
+      throw new TypeError("callback is not an object.")
     }
 
     /**
@@ -55,11 +50,12 @@ export abstract class EventTargetImpl implements EventTarget {
      * type, callback is callback, capture is capture, passive is passive,
      * once is once, and signal is signal.
      */
+    type = String(type)
     eventTarget_addEventListener(this, {
       type: type,
-      callback: listenerCallback,
+      callback: callback,
       capture: capture,
-      passive: passive,
+      passive: passive ?? eventTarget_defaultPassiveValue(type, this),
       once: once,
       signal: signal,
       removed: false
@@ -69,7 +65,7 @@ export abstract class EventTargetImpl implements EventTarget {
   /** @inheritdoc */
   removeEventListener(type: string,
     callback: EventListener | null | ((event: Event) => void),
-    options: EventListenerOptions | boolean = { capture: false }): void {
+    options?: EventListenerOptions | boolean): void {
 
     /**
      * TODO: Implement realms
@@ -84,7 +80,8 @@ export abstract class EventTargetImpl implements EventTarget {
      */
     const capture = eventTarget_flatten(options)
 
-    if (!callback) return
+    if (callback === null || callback === undefined) return
+    type = String(type)
 
     /**
      * 3. If the context object’s event listener list contains an event listener 
@@ -93,11 +90,7 @@ export abstract class EventTargetImpl implements EventTarget {
      */
     for (let i = 0; i < this._eventListenerList.length; i++) {
       const entry = this._eventListenerList[i]
-      if (entry.type !== type || entry.capture !== capture) continue
-      if (Guard.isEventListener(callback) && entry.callback === callback) {
-        eventTarget_removeEventListener(this, entry, i)
-        break
-      } else if (callback && entry.callback.handleEvent === callback) {
+      if (entry.type === type && entry.capture === capture && entry.callback === callback) {
         eventTarget_removeEventListener(this, entry, i)
         break
       }

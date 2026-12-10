@@ -5,6 +5,7 @@ import {
 } from "../dom/interfaces"
 import { Guard } from "../util"
 import { CustomEventImpl } from "../dom/CustomEventImpl"
+import { ErrorEventImpl } from "../dom/ErrorEventImpl"
 import { EventImpl } from "../dom/EventImpl"
 import { NotSupportedError } from "../dom/DOMException"
 import { tree_rootNode, tree_retarget, tree_isAncestorOf } from "./TreeAlgorithm"
@@ -202,7 +203,7 @@ export function event_dispatch(event: Event, target: EventTarget,
     /**
      * 5.9. While parent is non-null:
      */
-    while (parent !== null && Guard.isNode(parent)) {
+    while (parent !== null) {
       /**
        * 5.9.1 If slotable is non-null:
        * 5.9.1.1. Assert: parent is a slot.
@@ -245,7 +246,7 @@ export function event_dispatch(event: Event, target: EventTarget,
        * root is a shadow-including inclusive ancestor of parent, then:
        */
       if (Guard.isWindow(parent) || (Guard.isNode(parent) && Guard.isNode(target) &&
-        tree_isAncestorOf(tree_rootNode(target, true), parent, true, true))) {
+        tree_isAncestorOf(parent, tree_rootNode(target, true), true, true))) {
         /**
          * 5.9.6.1. If isActivationEvent is true, event's bubbles attribute
          * is true, activationTarget is null, and parent has activation
@@ -651,12 +652,11 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
       }
 
       /**
-       * TODO: Implement realms
-       *
        * 2.6. Let global be listener callback's associated Realm's global
        * object.
        */
-      const globalObject: any = undefined
+      // there is a single realm
+      const globalObject: any = dom.window
 
       /**
        * 2.7. Let currentEvent be undefined.
@@ -681,8 +681,21 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
        */
       if (listener.passive) event._inPassiveListenerFlag = true
       try {
-        listener.callback.handleEvent.call(event._currentTarget, event)
-      } catch {
+        /**
+         * Call a user object's operation: a callable callback is called with
+         * event's currentTarget as this value, otherwise its handleEvent
+         * property is looked up on each call and called with the callback as
+         * this value.
+         */
+        const callback = listener.callback
+        if (typeof callback === "function") {
+          callback.call(event._currentTarget, event)
+        } else {
+          const handleEvent = callback.handleEvent
+          if (typeof handleEvent !== "function") throw new TypeError("handleEvent is not a function.")
+          handleEvent.call(callback, event)
+        }
+      } catch (err) {
         /**
          * If this throws an exception, then:
          * 2.10.1. Report the exception.
@@ -690,9 +703,8 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
          *
          * _Note:_ The legacyOutputDidListenersThrowFlag is only used by
          * Indexed Database API.
-         * TODO: Report the exception
-         * See: https://html.spec.whatwg.org/multipage/webappapis.html#runtime-script-errors-in-documents
          */
+        event_reportAnException(err)
         legacyOutputDidListenersThrowFlag.value = true
       }
 
@@ -720,6 +732,43 @@ export function event_innerInvoke(event: Event, listeners: EventListenerEntry[],
    * 3. Return found.
    */
   return found
+}
+
+/**
+ * Reports an exception thrown by an event listener (from the HTML standard).
+ * See: https://html.spec.whatwg.org/multipage/webappapis.html#report-an-exception
+ *
+ * @param exception - the exception
+ */
+export function event_reportAnException(exception: any): void {
+  /**
+   * 1. Let notHandled be true.
+   * 2. Let errorInfo be the result of extracting error information from
+   * exception.
+   * 3. If global is not in error reporting mode, then:
+   * 3.1. Set global's in error reporting mode to true.
+   * 3.2. Set notHandled to the result of firing an event named error at
+   * global, using ErrorEvent, with the cancelable attribute initialized to
+   * true, and additional attributes initialized according to errorInfo.
+   * 3.3. Set global's in error reporting mode to false.
+   * 4. If notHandled is true, then report exception to the developer console.
+   */
+  // there is no developer console; an unhandled exception is not reported further
+  const global = dom.window
+  if (global._errorReportingMode) return
+  let message: string
+  try {
+    message = "Uncaught " + String(exception)
+  } catch {
+    message = "Uncaught exception"
+  }
+  global._errorReportingMode = true
+  try {
+    event_dispatch(new ErrorEventImpl("error",
+      { cancelable: true, message: message, error: exception }), global)
+  } finally {
+    global._errorReportingMode = false
+  }
 }
 
 /**
@@ -1011,7 +1060,7 @@ export function event_activateAnEventHandler(eventTarget: EventTarget,
   if (eventHandler === undefined || eventHandler.listener !== null) return
   const listener: EventListenerEntry = {
     type: name.substring(2),
-    callback: { handleEvent: (event: Event) => event_processEventHandler(eventTarget, name, event) },
+    callback: (event: Event) => event_processEventHandler(eventTarget, name, event),
     capture: false, passive: false, once: false, removed: false
   }
   eventTarget_addEventListener(eventTarget, listener)
@@ -1032,15 +1081,35 @@ function event_processEventHandler(eventTarget: EventTarget, name: string,
    * handler given eventTarget and name.
    * 2. If callback is null, then return.
    * 3. Let special error event handling be true if event is an ErrorEvent
-   * object, ... (HTML only)
-   * 4. Process the Event object event: invoke callback with one argument,
-   * event, with callback this value set to event's currentTarget.
-   * 5. If return value is false, then set event's canceled flag.
+   * object, event's type is "error", and event's currentTarget implements the
+   * WindowOrWorkerGlobalScope mixin. Otherwise, let special error event
+   * handling be false.
+   * 4. Process the Event object event as follows:
+   * - If special error event handling is true: invoke callback with five
+   * arguments, the first one having the value of event's message attribute,
+   * the second having the value of event's filename attribute, the third
+   * having the value of event's lineno attribute, the fourth having the value
+   * of event's colno attribute, the fifth having the value of event's error
+   * attribute, and with callback this value set to event's currentTarget.
+   * - Otherwise: invoke callback with one argument, the value of which is the
+   * Event object event, with callback this value set to event's
+   * currentTarget.
+   * 5. If return value is false (or true for special error event handling),
+   * then set event's canceled flag.
    */
   const callback = event_getTheCurrentValueOfAnEventHandler(eventTarget, name)
   if (callback === null) return
-  const returnValue = callback.call(event._currentTarget, event)
-  if (returnValue === false) event_setTheCanceledFlag(event)
+  const specialErrorEventHandling = event instanceof ErrorEventImpl &&
+    event._type === "error" && Guard.isWindow(event._currentTarget)
+  if (specialErrorEventHandling) {
+    const errorEvent = event as ErrorEventImpl
+    const returnValue = (callback as (...args: any[]) => any).call(event._currentTarget, errorEvent._message,
+      errorEvent._filename, errorEvent._lineno, errorEvent._colno, errorEvent._error)
+    if (returnValue === true) event_setTheCanceledFlag(event)
+  } else {
+    const returnValue = callback.call(event._currentTarget, event)
+    if (returnValue === false) event_setTheCanceledFlag(event)
+  }
 }
 
 /**

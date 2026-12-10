@@ -1,5 +1,5 @@
 import {
-  NodeType, RegisteredObserver, TransientRegisteredObserver, EventListener,
+  NodeType, RegisteredObserver, TransientRegisteredObserver, AbortSignal,
   MouseEvent, Slotable, Node, Text, Element, ShadowRoot, CharacterData,
   Document, DocumentType, Attr, Comment, ProcessingInstruction, Slot, Window,
   CDATASection, DocumentFragment
@@ -181,7 +181,7 @@ export class Guard {
    * @param a - the object to check
    */
   static isWindow(a: any): a is Window {
-    return (!!a && a.navigator !== undefined)
+    return (!!a && a._associatedDocument !== undefined)
   }
 
   /**
@@ -189,8 +189,8 @@ export class Guard {
    * 
    * @param a - the object to check
    */
-  static isEventListener(a: any): a is EventListener {
-    return (!!a && a.handleEvent !== undefined)
+  static isAbortSignal(a: any): a is AbortSignal {
+    return (!!a && a._abortAlgorithms instanceof Set)
   }
 
   /**

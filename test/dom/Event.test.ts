@@ -58,7 +58,7 @@ $$.suite('Event', () => {
     ele.appendChild(childEle)
 
     let propagated = false
-    const event = new $$.Event("custom")
+    const event = new $$.Event("custom", { bubbles: true })
     ele.addEventListener('custom', function (e) {
       propagated = true
     }, false)
@@ -71,7 +71,7 @@ $$.suite('Event', () => {
     ele.appendChild(childEle)
 
     let propagated = false
-    const event = new $$.Event("custom")
+    const event = new $$.Event("custom", { bubbles: true })
     ele.addEventListener('custom', function (e) {
       propagated = true
     }, false)
@@ -88,7 +88,7 @@ $$.suite('Event', () => {
     ele.appendChild(childEle)
 
     let propagated = false
-    const event = new $$.Event("custom")
+    const event = new $$.Event("custom", { bubbles: true })
     ele.addEventListener('custom', function (e) {
       propagated = true
     }, false)

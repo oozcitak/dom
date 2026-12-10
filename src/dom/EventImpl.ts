@@ -55,12 +55,16 @@ export class EventImpl implements Event {
      * 2. Initialize event’s type attribute to type.
      * 3. Return event.
      */
-    this._type = type
+    // WebIDL: type is a required DOMString
+    if (arguments.length === 0) throw new TypeError("The type argument is required.")
+    this._type = String(type)
     if (eventInit) {
-      this._bubbles = eventInit.bubbles || false
-      this._cancelable = eventInit.cancelable || false
-      this._composedFlag = eventInit.composed || false
+      this._bubbles = !!eventInit.bubbles
+      this._cancelable = !!eventInit.cancelable
+      this._composedFlag = !!eventInit.composed
     }
+    // WebIDL [LegacyUnforgeable]: an own property of each event, sharing one getter
+    Object.defineProperty(this, "isTrusted", isTrustedDescriptor)
     this._initializedFlag = true
     this._timeStamp = new Date().getTime()
   }
@@ -277,13 +281,14 @@ export class EventImpl implements Event {
   get composed(): boolean { return this._composedFlag }
 
   /** @inheritdoc */
-  get isTrusted(): boolean { return this._isTrusted }
+  declare readonly isTrusted: boolean
 
   /** @inheritdoc */
   get timeStamp(): number { return this._timeStamp }
 
   /** @inheritdoc */
   initEvent(type: string, bubbles = false, cancelable = false): void {
+    if (arguments.length === 0) throw new TypeError("The type argument is required.")
     /**
      * 1. If the context object’s dispatch flag is set, then return.
      */
@@ -292,9 +297,14 @@ export class EventImpl implements Event {
     /**
      * 2. Initialize the context object with type, bubbles, and cancelable.
      */
-    event_initialize(this, type, bubbles, cancelable)
+    event_initialize(this, String(type), !!bubbles, !!cancelable)
   }
 
+}
+
+const isTrustedDescriptor: PropertyDescriptor = {
+  get(this: EventImpl): boolean { return this._isTrusted },
+  enumerable: true, configurable: false
 }
 
 /**

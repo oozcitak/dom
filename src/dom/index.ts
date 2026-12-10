@@ -10,6 +10,7 @@ import { CharacterDataImpl } from "./CharacterDataImpl"
 import { ChildNodeImpl } from "./ChildNodeImpl"
 import { CommentImpl } from "./CommentImpl"
 import { CustomEventImpl } from "./CustomEventImpl"
+import { ErrorEventImpl } from "./ErrorEventImpl"
 import { DocumentFragmentImpl } from "./DocumentFragmentImpl"
 import { DocumentImpl } from "./DocumentImpl"
 import { DocumentOrShadowRootImpl } from "./DocumentOrShadowRootImpl"
@@ -70,7 +71,7 @@ const classStrings: [{ prototype: object }, string][] = [
   [AbortControllerImpl, "AbortController"], [AbortSignalImpl, "AbortSignal"],
   [AbstractRangeImpl, "AbstractRange"], [AttrImpl, "Attr"],
   [CDATASectionImpl, "CDATASection"], [CharacterDataImpl, "CharacterData"],
-  [CommentImpl, "Comment"], [CustomEventImpl, "CustomEvent"],
+  [CommentImpl, "Comment"], [CustomEventImpl, "CustomEvent"], [ErrorEventImpl, "ErrorEvent"],
   [DocumentFragmentImpl, "DocumentFragment"], [DocumentImpl, "Document"],
   [DocumentTypeImpl, "DocumentType"], [DOMImplementationImpl, "DOMImplementation"],
   [DOMTokenListImpl, "DOMTokenList"], [ElementImpl, "Element"], [EventImpl, "Event"],
@@ -96,6 +97,7 @@ export {
   CharacterDataImpl as CharacterData,
   CommentImpl as Comment,
   CustomEventImpl as CustomEvent,
+  ErrorEventImpl as ErrorEvent,
   DocumentFragmentImpl as DocumentFragment,
   DocumentImpl as Document,
   DocumentTypeImpl as DocumentType,

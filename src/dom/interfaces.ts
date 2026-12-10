@@ -43,7 +43,13 @@ export interface Window extends EventTarget {
    */
   readonly document: Document
 
+  /**
+   * Gets or sets the handler of the error event.
+   */
+  onerror: EventHandler
+
   _currentEvent?: Event
+  _errorReportingMode: boolean
   _signalSlots: Set<Slot>
   _mutationObserverMicrotaskQueued: boolean
   _pendingMutationObservers: Set<MutationObserver>
@@ -188,6 +194,36 @@ export interface Event {
   _bubbles: boolean
   _cancelable: boolean
   _timeStamp: number
+}
+
+/**
+ * Represents an event that carries information about an error.
+ */
+export interface ErrorEvent extends Event {
+  /**
+   * Gets the error message.
+   */
+  readonly message: string
+
+  /**
+   * Gets the URL of the script where the error occurred.
+   */
+  readonly filename: string
+
+  /**
+   * Gets the line number where the error occurred.
+   */
+  readonly lineno: number
+
+  /**
+   * Gets the column number where the error occurred.
+   */
+  readonly colno: number
+
+  /**
+   * Gets the error object.
+   */
+  readonly error: any
 }
 
 /**
@@ -2481,6 +2517,17 @@ export interface CustomEventInit extends EventInit {
 }
 
 /**
+ * Defines `ErrorEvent` initialization parameters.
+ */
+export interface ErrorEventInit extends EventInit {
+  message?: string
+  filename?: string
+  lineno?: number
+  colno?: number
+  error?: any
+}
+
+/**
  * Defines event listener options.
  */
 export interface EventListenerOptions {
@@ -2514,7 +2561,7 @@ export interface MutationObserverInit {
  */
 export type EventListenerEntry = {
   type: string
-  callback: EventListener
+  callback: EventListener | ((event: Event) => any)
   capture: boolean
   passive: boolean
   once: boolean
