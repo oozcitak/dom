@@ -45,7 +45,6 @@ export function async_test(fn: ((t: TestContext) => void) | string, name?: strin
   if (typeof fn === "string") { name = fn; fn = () => { } }
   name ??= defaultName()
   const t = new TestContext(name)
-  t.finished.catch(() => { }) // reported by node:test below
   t.step(fn, t, t)
   nodeTest(name!, { todo: todoFor(name!), timeout: 5000 }, () => t.finished.finally(() => t.cleanup()))
   return t
@@ -103,7 +102,11 @@ process.setUncaughtExceptionCaptureCallback(error => {
 
 /** A subset of testharness.js's Test object. */
 export class TestContext {
-  constructor(readonly name: string = "") { }
+  constructor(readonly name: string = "") {
+    // failures are reported through node:test; unhandled, these would set the exit code to 1
+    this.finished.catch(() => { })
+    this.failed.catch(() => { })
+  }
   private cleanups: (() => void)[] = []
   private resolve!: () => void
   private reject!: (err: any) => void
