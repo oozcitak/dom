@@ -357,6 +357,14 @@ $$.suite('XMLParser', () => {
 
     $$.deepEqual(parse('<!DOCTYPE r [<!ENTITY a "x&#65;"><!ENTITY a "ignored">]><r v="&a;">&a;</r>'),
       '<!DOCTYPE r><r v="xA">xA</r>')
+    // declarations in comments and processing instructions are ignored
+    $$.deepEqual(parse('<!DOCTYPE r [<!-- <!ENTITY a "x"> --><?p <!ENTITY a "y"> ?><!ENTITY a "z">]><r>&a;</r>'),
+      '<!DOCTYPE r><r>z</r>')
+    $$.deepEqual(error('<!DOCTYPE r [<!-- <!ENTITY a "x"> -->]><r>&a;</r>'), true)
+    $$.deepEqual(parse(`<!DOCTYPE r [<!-- it's --><!ENTITY b "<!--"><!ENTITY % p "<!--"><!ENTITY a "x">]><r>&a;</r>`),
+      '<!DOCTYPE r><r>x</r>')
+    $$.deepEqual(parse(`<!DOCTYPE r [<!ENTITY % p "<!ENTITY a 'x'>"> %p;]><r>&a;</r>`),
+      '<!DOCTYPE r><r>x</r>')
     $$.deepEqual(error('<r>&constructor;</r>'), true)
     $$.deepEqual(error('<r>a & b</r>'), true)
     $$.deepEqual(error('<r>&#x110000;</r>'), true)

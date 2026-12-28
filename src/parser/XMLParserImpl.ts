@@ -12,8 +12,10 @@ import {
 } from "../algorithm"
 import { LocalNameSet } from "../serializer/LocalNameSet"
 
-// internal general entity declarations; first capture group is the name, second or third is the value
-const entityDeclRegex = /<!ENTITY\s+([^\s%]+)\s+(?:"([^"]*)"|'([^']*)')\s*>/g
+// comments, processing instructions, internal general entity declarations and other literals
+// for entities; first capture group is the name, second or third is the value
+// for other literals; fourth or fifth capture group is the value
+const entityDeclRegex = /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!ENTITY\s+([^\s%]+)\s+(?:"([^"]*)"|'([^']*)')\s*>|"([^"]*)"|'([^']*)'/g
 // predefined entities
 const predefinedEntities: { [key: string]: string } = { amp: "&", lt: "<", gt: ">", apos: "'", quot: '"' }
 
@@ -57,14 +59,7 @@ export class XMLParserImpl {
             throw new Error("DocType system identifier contains invalid characters.")
           }
           if (doctype.internalSubset !== undefined) {
-            // shortcut: only internal general entities are read, and their values are inserted as text
-            // even if they contain markup; parse the replacement text if markup in entities is needed
-            for (const [, name, value1, value2] of doctype.internalSubset.matchAll(entityDeclRegex)) {
-              // the first declaration of an entity is binding
-              if (!Object.hasOwn(this._entities, name)) {
-                this._entities[name] = this._decodeText(value1 ?? value2)
-              }
-            }
+            this._readEntities(doctype.internalSubset)
           }
           context.appendChild(doc.implementation.createDocumentType(
             doctype.name, doctype.pubId, doctype.sysId))
@@ -212,6 +207,29 @@ export class XMLParserImpl {
       throw new Error("Missing closing tag: " + context.nodeName)
     }
     return doc
+  }
+
+  /**
+   * Reads entity declarations.
+   *
+   * @param subset - internal subset of the document type declaration
+   */
+  private _readEntities(subset: string): void {
+    // shortcut: only internal general entities are read, and their values are inserted as text
+    // even if they contain markup; parse the replacement text if markup in entities is needed
+    for (const [, name, value1, value2, literal1, literal2] of subset.matchAll(entityDeclRegex)) {
+      const literal = literal1 ?? literal2
+      if (name !== undefined) {
+        // the first declaration of an entity is binding
+        if (!Object.hasOwn(this._entities, name)) {
+          this._entities[name] = this._decodeText(value1 ?? value2)
+        }
+      } else if (literal !== undefined) {
+        // shortcut: declarations in a parameter entity are read even if it is not referenced;
+        // expand parameter entity references if that matters
+        this._readEntities(literal)
+      }
+    }
   }
 
   /**
