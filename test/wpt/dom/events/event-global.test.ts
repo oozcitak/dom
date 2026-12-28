@@ -1,5 +1,5 @@
 // https://github.com/web-platform-tests/wpt/blob/master/dom/events/event-global.html
-import { test, async_test, setup, assert_true, assert_equals, assert_not_equals, assert_own_property, document, Event, window, head, body } from "../../harness"
+import { test, async_test, setup, assert_true, assert_equals, assert_not_equals, assert_own_property, document, Event, ErrorEvent, window, head, body } from "../../harness"
 
 head(`<title>window.event tests</title><link rel="author" title="Mike Taylor" href="mailto:miketaylr@gmail.com"/><script src="/resources/testharness.js"></script><script src="/resources/testharnessreport.js"></script>`)
 body(`<div id="log"></div>

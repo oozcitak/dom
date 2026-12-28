@@ -1,5 +1,5 @@
 // https://github.com/web-platform-tests/wpt/blob/master/dom/events/window-event-restored-after-throwing-onerror.html
-import { test, setup, assert_equals, Event, window, head, body } from "../../harness"
+import { test, setup, assert_equals, Event, ErrorEvent, window, head, body } from "../../harness"
 
 head(`<meta charset="utf-8"/><title>window.event is restored after a throwing window.onerror handler</title><link rel="help" href="https://dom.spec.whatwg.org/#concept-event-listener-inner-invoke"/><script src="/resources/testharness.js"></script><script src="/resources/testharnessreport.js"></script>`)
 body(`<script></script>`)
