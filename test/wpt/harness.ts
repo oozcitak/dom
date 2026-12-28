@@ -354,6 +354,7 @@ export const StaticRange: any = D.StaticRange
 export const AbstractRange: any = D.AbstractRange
 export const Event: any = D.Event
 export const CustomEvent: any = D.CustomEvent
+export const ErrorEvent: any = D.ErrorEvent
 export const EventTarget: any = D.EventTarget
 export const AbortController: any = D.AbortController
 export const AbortSignal: any = D.AbortSignal
