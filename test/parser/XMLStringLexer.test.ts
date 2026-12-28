@@ -150,6 +150,31 @@ $$.suite('XMLStringLexer', () => {
     $$.deepEqual(lexerTokens, tokens)
   })
 
+  $$.test('DTD with brackets inside internal subset', () => {
+    for (const internalSubset of [
+      '<!ENTITY e "]><e>">',
+      "<!ENTITY e ']><e>'>",
+      `<!ENTITY e "'"><!ENTITY f "]">`,
+      '<!ATTLIST r a CDATA "]">',
+      '<!-- ]><e> -->',
+      `<!-- it's --><!ENTITY e "]">`,
+      '<?pi ]><e> ?>',
+      `<?pi " ?><!ENTITY e "<!-- ]">`,
+      ''
+    ]) {
+      $$.deepEqual([...new $$.XMLStringLexer(`<!DOCTYPE r [${internalSubset}]><r/>`)], [
+        { type: TokenType.DocType, name: 'r', pubId: '', sysId: '', internalSubset },
+        { type: TokenType.Element, name: 'r', attributes: [], selfClosing: true }
+      ])
+    }
+  })
+
+  $$.test('unclosed constructs inside internal subset', () => {
+    for (const internalSubset of ['<!ENTITY e "]>', "<!ENTITY e ']>", '<!-- ]>', '<?pi ]>']) {
+      $$.throws(() => [...new $$.XMLStringLexer(`<!DOCTYPE r [${internalSubset}<r/>`)])
+    }
+  })
+
   $$.test('whitespace before tag name', () => {
     $$.throws(() => [...new $$.XMLStringLexer('< root/>')])
     $$.throws(() => [...new $$.XMLStringLexer('<root></ root>')])

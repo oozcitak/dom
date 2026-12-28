@@ -139,7 +139,7 @@ export class XMLStringLexer implements XMLLexer {
     let internalSubset: string | undefined = undefined
     this.skipSpace()
     if (this.skipIfStartsWith('[')) {
-      internalSubset = this.takeUntil(']')
+      internalSubset = this.takeInternalSubset()
       if (!this.skipIfStartsWith(']')) {
         this.throwError('Missing end bracket of DTD internal subset')
       }
@@ -152,6 +152,32 @@ export class XMLStringLexer implements XMLLexer {
     return internalSubset === undefined ?
       { type: TokenType.DocType, name: name, pubId: pubId, sysId: sysId } :
       { type: TokenType.DocType, name: name, pubId: pubId, sysId: sysId, internalSubset: internalSubset }
+  }
+
+  /**
+   * Takes characters until the closing bracket of the internal subset. Brackets
+   * inside quoted literals, comments and processing instructions are skipped.
+   */
+  private takeInternalSubset(): string {
+    const startIndex = this._index
+    const delimiter = /[\]"']|<!--|<\?/g
+    delimiter.lastIndex = startIndex
+    let match: RegExpExecArray | null
+    while ((match = delimiter.exec(this._str)) !== null) {
+      const start = match[0]
+      if (start === ']') {
+        this._index = match.index
+        return this._str.slice(startIndex, this._index)
+      }
+
+      const end = start === '<!--' ? '-->' : start === '<?' ? '?>' : start
+      const endIndex = this._str.indexOf(end, delimiter.lastIndex)
+      if (endIndex === -1) break
+      delimiter.lastIndex = endIndex + end.length
+    }
+
+    this._index = this._length
+    return this._str.slice(startIndex)
   }
 
   /**
